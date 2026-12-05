@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>XEVQOR // NANO V2 — Adaptive Deflate-Raw &amp; Hybrid X25519 Text Cipher</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mhkjN4BpD+SPA++WzOaDPC9NMoV9l9ntXb5doTXe7Dk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Client-side adaptive deflate-raw compression and authenticated encryption (XN2) with PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, air-gapped QR, and .txt export.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<link rel="canonical" href="https://xevqor.org/nano/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XEVQOR">
+<meta property="og:title" content="XEVQOR // NANO V2 — Adaptive Deflate-Raw &amp; Hybrid X25519 Text Cipher">
+<meta property="og:description" content="Client-side adaptive deflate-raw compression and authenticated encryption (XN2) with PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, air-gapped QR, and .txt export.">
+<meta property="og:url" content="https://xevqor.org/nano/">
+<meta property="og:image" content="https://xevqor.org/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XEVQOR // NANO V2 — Adaptive Deflate-Raw &amp; Hybrid X25519 Text Cipher">
+<meta name="twitter:description" content="Client-side adaptive deflate-raw compression and authenticated encryption (XN2) with PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, air-gapped QR, and .txt export.">
+<meta name="twitter:image" content="https://xevqor.org/icon-512.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://xevqor.org/nano/#app","name":"XEVQOR // NANO V2","url":"https://xevqor.org/nano/","applicationCategory":"SecurityApplication","applicationSubCategory":"Client-Side Adaptive Text Compression & Hybrid Encryption","operatingSystem":"Any (Web Browser / Offline PWA)","description":"Client-side adaptive deflate-raw compression and authenticated encryption (XN2) with PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, air-gapped QR, and .txt export.","featureList":["Adaptive deflate-raw payload compression (XN2)","PBKDF2-SHA512 (1,000,000 iterations) + RFC 7748 X25519 UKS + Hybrid mode","Dual-Vault (:S1/:S2) plausible deniability with CSPRNG padding","AAD-bound AES-256-GCM authentication, air-gapped QR, and zero-clipboard .txt export"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@id":"https://xevqor.org/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XEVQOR","item":"https://xevqor.org/"},{"@type":"ListItem","position":2,"name":"NANO","item":"https://xevqor.org/nano/"}]}]}
+</script>
+<style>
+:root{--platinum:#e8ebf2;--silver:#8a8c92;--ice:#fff;--bg:#000;--card:#050505;--panel:#0a0a0c;--border:#1e1e24;--alert:#ff5555;--ok:#4dff88}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--bg);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:14px;position:relative}
+body::before{content:"";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,640px);height:min(85vh,640px);background:radial-gradient(ellipse at center,rgba(220,225,240,.05) 0%,transparent 70%);filter:blur(50px);z-index:0;pointer-events:none}
+.box{width:100%;max-width:560px;background:var(--card);padding:1.45rem;border-radius:1.4rem;border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 60px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.header-ambient{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--platinum),transparent);box-shadow:0 0 10px rgba(255,255,255,.2)}
+.top-bar{display:flex;justify-content:space-between;align-items:center}
+.back-link{color:var(--silver);text-decoration:none;font-size:.62rem;letter-spacing:2px;text-transform:uppercase;border:1px solid #222;padding:4px 10px;border-radius:99px;transition:.2s}
+.back-link:hover{color:#fff;border-color:var(--platinum)}
+.badge-v2{font-size:.58rem;letter-spacing:2px;color:var(--platinum);border:1px solid rgba(232,235,242,.22);padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.03)}
+h1{margin:2px 0 0;font-family:'Cinzel',Georgia,serif;font-weight:500;letter-spacing:5px;font-size:1.45rem;text-align:center;text-transform:uppercase;background:linear-gradient(180deg,#fff 0%,#a8adb8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#xqrClock{text-align:center;font-size:.54rem;color:var(--silver);letter-spacing:2.5px;text-transform:uppercase}
+.pill-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pill-row-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.seg-btn{background:var(--panel);border:1px solid #222;color:var(--silver);padding:7px 6px;border-radius:.7rem;font-size:.58rem;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;transition:.2s}
+.seg-btn.active{border-color:var(--platinum);color:#fff;background:rgba(232,235,242,.08);box-shadow:0 0 12px rgba(255,255,255,.08)}
+.drawer{background:var(--panel);border:1px solid var(--border);border-radius:.9rem;padding:10px;display:flex;flex-direction:column;gap:8px}
+.hidden{display:none!important}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.56rem;letter-spacing:1.6px;color:var(--silver);text-transform:uppercase}
+.head-actions{display:flex;gap:5px}
+.mini-btn{background:#111;border:1px solid #2e2e36;color:var(--platinum);padding:4px 9px;border-radius:.5rem;font-size:.55rem;letter-spacing:1.2px;cursor:pointer;text-transform:uppercase}
+.mini-btn:hover{border-color:var(--platinum);color:#fff}
+.pass-wrapper{position:relative;width:100%}
+input.field{width:100%;padding:.72rem 3.6rem .72rem .85rem;background:#000;border:1px solid #24242a;color:var(--ice);border-radius:.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.74rem;outline:none;transition:.2s}
+input.field.has-2btn{padding-right:6.2rem}
+input.field:focus,textarea:focus{border-color:var(--platinum);box-shadow:0 0 14px rgba(255,255,255,.08)}
+.field-btns{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;background:#000;padding-left:6px}
+.eye-btn{background:transparent;border:none;color:var(--silver);cursor:pointer;font-size:.6rem;letter-spacing:1px;font-weight:600;padding:3px 2px;text-transform:uppercase}
+.eye-btn:hover{color:#fff}
+textarea{width:100%;height:130px;background:#000;border:1px solid #24242a;color:var(--platinum);padding:.85rem;border-radius:.9rem;resize:vertical;font-size:.8rem;line-height:1.48;outline:none;transition:.2s;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+textarea::placeholder,input.field::placeholder{color:#4a4a52}
+.telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#08080a;border:1px solid #18181e;border-radius:.75rem;padding:7px 8px;text-align:center}
+.tel-item span{display:block;font-size:.5rem;color:#666;letter-spacing:1.2px}
+.tel-item strong{font-size:.66rem;color:var(--platinum);font-family:monospace}
+.banner{font-size:.63rem;padding:8px 11px;border-radius:.7rem;letter-spacing:.4px;border:1px solid #2a2a32;background:#0c0c10;color:var(--platinum);line-height:1.4}
+.banner.err{border-color:rgba(255,85,85,.45);color:var(--alert);background:rgba(255,85,85,.06)}
+.banner.ok{border-color:rgba(77,255,136,.4);color:var(--ok);background:rgba(77,255,136,.05)}
+.btn-group{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button.action-btn{padding:.76rem 4px;background:transparent;border-radius:.85rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:1.1px;transition:.2s;font-size:.59rem;border:1px solid #2e2e36;color:var(--platinum)}
+button.action-btn:hover{background:rgba(255,255,255,.05);border-color:var(--platinum);color:#fff}
+.btn-primary{border-color:rgba(232,235,242,.35);background:rgba(255,255,255,.03)}
+.btn-wipe{border-color:rgba(255,85,85,.4);color:var(--alert)}
+.btn-wipe:hover{border-color:var(--alert);background:rgba(255,85,85,.12)}
+.footer-status{font-size:.54rem;color:#555;display:flex;justify-content:space-between;border-top:1px solid #141418;padding-top:.75rem;letter-spacing:1.5px;text-transform:uppercase}
+#status{font-weight:700;color:var(--silver)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:#08080a;border:1px solid #2c2c35;border-radius:1.2rem;padding:1.2rem;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+#qrCanvas{background:#fff;padding:10px;border-radius:.6rem;max-width:100%;height:auto}
+#msg2{height:90px}
+.qr-head{width:100%}
+#qrInfo{font-size:.58rem;color:var(--silver);letter-spacing:1px}
+@media(max-width:480px){.box{padding:1.1rem}.action-grid{grid-template-columns:repeat(2,1fr)}.telemetry{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="header-ambient"></div>
+  <div class="top-bar">
+    <a href="/" class="back-link">&larr; VAULT</a>
+    <span class="badge-v2">XN2 &bull; ADAPTIVE SQUEEZE</span>
+  </div>
+  <h1>NANO XEVQOR</h1>
+  <div id="xqrClock">SYNCING...</div>
+  <div class="pill-row" role="group" aria-label="Cryptographic Mode">
+    <button type="button" class="seg-btn active" data-mode="0">PASSKEY</button>
+    <button type="button" class="seg-btn" data-mode="1">X25519</button>
+    <button type="button" class="seg-btn" data-mode="2">HYBRID</button>
+  </div>
+  <div class="pill-row-2">
+    <div class="pill-row-2" role="group" aria-label="Vault Mode">
+      <button type="button" class="seg-btn active" data-vault="single">SINGLE</button>
+      <button type="button" class="seg-btn" data-vault="dual">DUAL :S1/:S2</button>
+    </div>
+    <div class="pill-row-2" role="group" aria-label="Output Format">
+      <button type="button" class="seg-btn active" data-fmt="compact">COMPACT</button>
+      <button type="button" class="seg-btn" data-fmt="armored">ARMORED</button>
+    </div>
+  </div>
+  <div id="passDrawer" class="drawer">
+    <div class="drawer-head"><span>SLOT :S1 MASTER PASSKEY (PBKDF2-SHA512 1M)</span></div>
+    <div class="pass-wrapper">
+      <input type="password" id="pass1" class="field" placeholder="Enter Slot :S1 passkey..." autocomplete="off">
+      <div class="field-btns"><button type="button" class="eye-btn" data-eye="pass1">SHOW</button></div>
+    </div>
+    <div id="pass2Wrap" class="pass-wrapper hidden">
+      <input type="password" id="pass2" class="field" placeholder="Enter Slot :S2 hidden passkey..." autocomplete="off">
+      <div class="field-btns"><button type="button" class="eye-btn" data-eye="pass2">SHOW</button></div>
+    </div>
+  </div>
+  <div id="x25519Drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <span>RFC 7748 X25519 KEYRING</span>
+      <div class="head-actions">
+        <button type="button" id="mintKeyBtn" class="mini-btn">+ MINT PAIR</button>
+        <button type="button" id="mintS2Btn" class="mini-btn hidden">+ MINT :S2</button>
+      </div>
+    </div>
+    <div class="pass-wrapper">
+      <input type="text" id="recipPk1" class="field" placeholder="Recipient Public Key :S1 (xqrpk1_...)" autocomplete="off">
+      <div class="field-btns"><button type="button" class="eye-btn" data-copy="recipPk1">COPY</button></div>
+    </div>
+    <div id="recipPk2Wrap" class="pass-wrapper hidden">
+      <input type="text" id="recipPk2" class="field" placeholder="Recipient Public Key :S2 Hidden (xqrpk1_...)" autocomplete="off">
+      <div class="field-btns"><button type="button" class="eye-btn" data-copy="recipPk2">COPY</button></div>
+    </div>
+    <div class="pass-wrapper">
+      <input type="password" id="selfSk" class="field has-2btn" placeholder="Your Secret Key to Decrypt (xqrsk1_...)" autocomplete="off">
+      <div class="field-btns">
+        <button type="button" class="eye-btn" data-eye="selfSk">SHOW</button>
+        <button type="button" class="eye-btn" data-copy="selfSk">COPY</button>
+      </div>
+    </div>
+  </div>
+  <textarea id="msg1" placeholder="Enter confidential message (Slot :S1) or paste XN2 / ARMORED / V1 payload to decrypt..."></textarea>
+  <textarea id="msg2" class="hidden" placeholder="Enter hidden plausible-deniability payload (Slot :S2)..."></textarea>
+  <div class="telemetry">
+    <div class="tel-item"><span>RAW INPUT</span><strong id="tRaw">0 B</strong></div>
+    <div class="tel-item"><span>ENGINE</span><strong id="tCodec">AUTO</strong></div>
+    <div class="tel-item"><span>PACKED</span><strong id="tPacked">0 B</strong></div>
+    <div class="tel-item"><span>OUTPUT</span><strong id="tOut">0 CH</strong></div>
+  </div>
+  <div id="banner" class="banner">Adaptive deflate-raw + AES-256-GCM (AAD-bound XN2) in volatile RAM. Zero network egress.</div>
+  <div class="btn-group">
+    <button type="button" id="btnEnc" class="action-btn btn-primary">SQUEEZE &amp; SEAL</button>
+    <button type="button" id="btnDec" class="action-btn btn-primary">UNSEAL &amp; EXPAND</button>
+  </div>
+  <div class="action-grid">
+    <button type="button" id="btnCopy" class="action-btn">COPY</button>
+    <button type="button" id="btnTxt" class="action-btn">EXPORT .TXT</button>
+    <button type="button" id="btnQr" class="action-btn">QR AIR-GAP</button>
+    <button type="button" id="btnWipe" class="action-btn btn-wipe">WIPE RAM</button>
+  </div>
+  <div class="footer-status">
+    <span>XN2 &bull; SHA512-1M &bull; X25519-UKS</span>
+    <span id="status">READY</span>
+  </div>
+</div>
+<div id="qrModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="drawer-head qr-head">
+      <span>AIR-GAP OPTICAL QR</span>
+      <button type="button" id="closeQrBtn" class="mini-btn">CLOSE</button>
+    </div>
+    <canvas id="qrCanvas" width="280" height="280"></canvas>
+    <div id="qrInfo"></div>
+  </div>
+</div>
+<script>
+(()=>{
+"use strict";
+const te=new TextEncoder(),td=new TextDecoder();
+let cryptoMode=0,vaultMode="single",outFormat="compact",clipTimer=null,clipTick=null,busy=false;
+const $=id=>document.getElementById(id);
+const zeroize=(...a)=>{for(const x of a)if(x&&x.fill)x.fill(0);};
+function setStatus(t,tone="neutral"){const s=$("status");s.textContent=t;s.style.color=tone==="ok"?"var(--ok)":tone==="err"?"var(--alert)":"var(--silver)";}
+function notify(m,tone="neutral"){const b=$("banner");b.textContent=m;b.className="banner"+(tone==="err"?" err":tone==="ok"?" ok":"");}
+function updateClock(){const n=new Date(),d=["SUN","MON","TUE","WED","THU","FRI","SAT"][n.getUTCDay()],m=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][n.getUTCMonth()],p=v=>String(v).padStart(2,"0");$("xqrClock").textContent=`${d}, ${p(n.getUTCDate())} ${m} ${n.getUTCFullYear()} | ${p(n.getUTCHours())}:${p(n.getUTCMinutes())}:${p(n.getUTCSeconds())} UTC`;}
+setInterval(updateClock,1000);updateClock();
+
+function setMode(m){
+  cryptoMode=Number(m);
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",Number(b.dataset.mode)===cryptoMode));
+  $("passDrawer").classList.toggle("hidden",cryptoMode===1);
+  $("x25519Drawer").classList.toggle("hidden",cryptoMode===0);
+}
+
+function toB64Url(u8){let b="",c=0x8000;for(let i=0;i<u8.length;i+=c)b+=String.fromCharCode.apply(null,u8.subarray(i,i+c));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function fromB64Url(str){let s=str.replace(/\s+/g,"").replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=atob(s),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+
+const P25519=(1n<<255n)-19n,A24=121665n;
+const modP=x=>{const r=x%P25519;return r>=0n?r:r+P25519;};
+function invP(x){let r=1n,b=modP(x),e=P25519-2n;while(e>0n){if(e&1n)r=(r*b)%P25519;b=(b*b)%P25519;e>>=1n;}return r;}
+function clampScalar(sk){const c=new Uint8Array(sk);c[0]&=248;c[31]&=127;c[31]|=64;return c;}
+function bytesToBigLE(u8){let r=0n;for(let i=31;i>=0;i--)r=(r<<8n)|BigInt(u8[i]);return r;}
+function bigToBytesLE(n){const o=new Uint8Array(32);let x=modP(n);for(let i=0;i<32;i++){o[i]=Number(x&0xffn);x>>=8n;}return o;}
+function x25519(scalarBytes,uBytes){
+  const kA=clampScalar(scalarBytes),k=bytesToBigLE(kA);zeroize(kA);
+  const uA=new Uint8Array(uBytes);uA[31]&=127;const u=bytesToBigLE(uA);
+  let x1=u,x2=1n,z2=0n,x3=u,z3=1n,swap=0n;
+  for(let t=254n;t>=0n;t--){
+    const kt=(k>>t)&1n;swap^=kt;
+    if(swap){[x2,x3]=[x3,x2];[z2,z3]=[z3,z2];}
+    swap=kt;
+    const A=modP(x2+z2),AA=modP(A*A),B=modP(x2-z2),BB=modP(B*B),E=modP(AA-BB);
+    const C=modP(x3+z3),D=modP(x3-z3),DA=modP(D*A),CB=modP(C*B);
+    const d1=modP(DA+CB),d2=modP(DA-CB);
+    x3=modP(d1*d1);z3=modP(x1*modP(d2*d2));x2=modP(AA*BB);z2=modP(E*modP(AA+modP(A24*E)));
+  }
+  if(swap){[x2,x3]=[x3,x2];[z2,z3]=[z3,z2];}
+  const out=bigToBytesLE(modP(x2*invP(z2)));
+  let nz=0;for(let i=0;i<32;i++)nz|=out[i];
+  if(!nz)throw new Error("Invalid X25519 low-order public key");
+  return out;
+}
+const BASE_U=new Uint8Array(32);BASE_U[0]=9;
+function parseXKey(str,prefix){const s=(str||"").trim();if(!s.startsWith(prefix))throw new Error(`Key must start with ${prefix}`);const raw=fromB64Url(s.slice(prefix.length));if(raw.length!==32)throw new Error(`Invalid ${prefix} key length`);return raw;}
+
+async function smartCompress(raw){
+  if(raw.length<36||typeof CompressionStream==="undefined")return{bytes:raw,compressed:false};
+  const cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(raw);w.close();
+  const comp=new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  return comp.length<raw.length?{bytes:comp,compressed:true}:{bytes:raw,compressed:false};
+}
+async function smartDecompress(bytes,isComp){
+  if(!isComp)return td.decode(bytes);
+  if(typeof DecompressionStream==="undefined")throw new Error("Browser lacks DecompressionStream (deflate-raw) support.");
+  const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(bytes);w.close();
+  return await new Response(ds.readable).text();
+}
+
+async function deriveSlotAesKey(mode,pass,salt,ephPub,recipPk,selfSk,slotId,aad){
+  const parts=[];
+  if(mode===0||mode===2){
+    if(!pass)throw new Error(`Passkey required for Slot :S${slotId}`);
+    const pb=te.encode(pass),bk=await crypto.subtle.importKey("raw",pb,"PBKDF2",false,["deriveBits"]);zeroize(pb);
+    parts.push(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:1000000,hash:"SHA-512"},bk,256)));
+  }
+  if(mode===1||mode===2){
+    let shared,pubRecip;
+    if(typeof selfSk==="string"){
+      if(!selfSk.trim())throw new Error("Secret Key (xqrsk1_...) required to decrypt.");
+      const sk=parseXKey(selfSk,"xqrsk1_");pubRecip=x25519(sk,BASE_U);shared=x25519(sk,ephPub);zeroize(sk);
+    }else{
+      pubRecip=parseXKey(recipPk,"xqrpk1_");shared=x25519(selfSk._ephSk,pubRecip);
+    }
+    parts.push(shared,new Uint8Array(ephPub),pubRecip);
+  }
+  let len=0;for(const p of parts)len+=p.length;
+  const ikm=new Uint8Array(len);let off=0;for(const p of parts){ikm.set(p,off);off+=p.length;}
+  const hk=await crypto.subtle.importKey("raw",ikm,"HKDF",false,["deriveKey"]);
+  const info=new Uint8Array(18+aad.length);info.set(te.encode(`XEVQOR-NANO-XN2-S${slotId}`),0);info.set(aad,18);
+  const key=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-512",salt,info},hk,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  zeroize(ikm,...parts);
+  return key;
+}
+
+const packU24=n=>[(n>>>16)&0xff,(n>>>8)&0xff,n&0xff];
+const readU24=(b,o)=>(b[o]<<16)|(b[o+1]<<8)|b[o+2];
+
+async function encryptSlot(plainText,mode,pass,recipPk,slotId,aad){
+  const raw=te.encode(plainText),{bytes,compressed}=await smartCompress(raw);
+  const inner=new Uint8Array(1+bytes.length);inner[0]=compressed?1:0;inner.set(bytes,1);
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  let ephPub=new Uint8Array(0),ephHolder=null;
+  if(mode===1||mode===2){const ephSk=crypto.getRandomValues(new Uint8Array(32));ephPub=x25519(ephSk,BASE_U);ephHolder={_ephSk:ephSk};}
+  try{
+    const key=await deriveSlotAesKey(mode,pass,salt,ephPub,recipPk,ephHolder,slotId,aad);
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad},key,inner));
+    const out=new Uint8Array(28+ephPub.length+ct.length);
+    out.set(salt,0);out.set(iv,16);if(ephPub.length)out.set(ephPub,28);out.set(ct,28+ephPub.length);
+    zeroize(inner,raw);if(bytes!==raw)zeroize(bytes);
+    return{blob:out,rawLen:raw.length,packedLen:bytes.length,compressed};
+  }finally{if(ephHolder)zeroize(ephHolder._ephSk);}
+}
+
+async function decryptSlot(blob,mode,pass,selfSk,slotId,aad){
+  const ephLen=(mode===1||mode===2)?32:0;
+  if(blob.length<28+ephLen+17)throw new Error("Corrupt slot");
+  const salt=blob.subarray(0,16),iv=blob.subarray(16,28),ephPub=ephLen?blob.subarray(28,60):new Uint8Array(0),ct=blob.subarray(28+ephLen);
+  const key=await deriveSlotAesKey(mode,pass,salt,ephPub,null,selfSk,slotId,aad);
+  const dec=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:aad},key,ct));
+  const isComp=(dec[0]&1)===1,packedLen=dec.length-1,text=await smartDecompress(dec.subarray(1),isComp);
+  zeroize(dec);
+  return{text,compressed:isComp,packedLen};
+}
+
+function formatOutput(b64u){if(outFormat==="compact")return b64u;const lines=b64u.match(/.{1,64}/g)||[b64u];return`-----BEGIN XEVQOR NANO V2-----\n${lines.join("\n")}\n-----END XEVQOR NANO V2-----`;}
+function unwrapInput(rawStr){const s=rawStr.trim();if(s.startsWith("-----BEGIN XEVQOR NANO V2-----"))return s.replace(/-----BEGIN XEVQOR NANO V2-----/g,"").replace(/-----END XEVQOR NANO V2-----/g,"").replace(/\s+/g,"");return s;}
+
+async function decryptLegacyV1(b64Str,pass){
+  if(!pass)throw new Error("Legacy V1 packet requires Master Passkey.");
+  let bin;
+  try{bin=atob(b64Str.replace(/\s+/g,""));}catch(_){throw new Error("Invalid payload: not a recognized XN2 or V1 ciphertext.");}
+  const c=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)c[i]=bin.charCodeAt(i);
+  if(c.length<29)throw new Error("Invalid V1 ciphertext length.");
+  const km=await crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:c.subarray(0,16),iterations:600000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const dec=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:c.subarray(16,28)},key,c.subarray(28)));
+  return await smartDecompress(dec,true);
+}
+
+async function handleSeal(){if(busy)return notify("Operation already running.","err");
+  const m1=$("msg1").value,m2=$("msg2").value;
+  if(!m1){notify("Slot :S1 message cannot be empty.","err");return;}
+  if(vaultMode==="dual"){
+    if(!m2){notify("Dual-Vault mode requires hidden message in Slot :S2.","err");return;}
+    const samePass=$("pass1").value===$("pass2").value;
+    const samePk=$("recipPk1").value.trim()===$("recipPk2").value.trim();
+    if((cryptoMode===0&&samePass)||(cryptoMode===1&&samePk)||(cryptoMode===2&&samePass&&samePk)){
+      notify("Dual-Vault requires distinct :S1 and :S2 credentials so :S2 stays reachable.","err");return;
+    }
+  }
+  setStatus("SEALING...");notify("Deriving keys (PBKDF2-SHA512 1M / X25519 UKS) & running adaptive squeeze...");busy=true;
+  await new Promise(r=>setTimeout(r,20));
+  try{
+    const isDual=vaultMode==="dual",flags=((cryptoMode&3)<<2)|(isDual?2:0),aad=new Uint8Array([0x58,0x4e,0x32,flags]);
+    const s1=await encryptSlot(m1,cryptoMode,$("pass1").value,$("recipPk1").value,1,aad);
+    let s2Blob;
+    if(isDual){s2Blob=(await encryptSlot(m2,cryptoMode,$("pass2").value,$("recipPk2").value,2,aad)).blob;}
+    else{const padLen=36+(crypto.getRandomValues(new Uint8Array(1))[0]%64);s2Blob=crypto.getRandomValues(new Uint8Array(padLen));}
+    const total=new Uint8Array(10+s1.blob.length+s2Blob.length);
+    total.set(aad,0);total.set(packU24(s1.blob.length),4);total.set(s1.blob,7);total.set(packU24(s2Blob.length),7+s1.blob.length);total.set(s2Blob,10+s1.blob.length);
+    const enc=formatOutput(toB64Url(total));
+    $("msg1").value=enc;$("msg2").value="";
+    $("tRaw").textContent=`${s1.rawLen} B`;$("tCodec").textContent=s1.compressed?"DEFLATE":"RAW-OPT";$("tPacked").textContent=`${s1.packedLen} B`;$("tOut").textContent=`${enc.length} CH`;
+    setStatus("XN2 SEALED","ok");notify(`Sealed ${isDual?"Dual-Vault (:S1+:S2)":"Single-Vault"} XN2 packet (${s1.compressed?"deflate-raw active":"raw bypass optimal"}).`,"ok");
+  }catch(err){setStatus("SEAL FAILED","err");notify(err.message||"Encryption failed.","err");}finally{busy=false;}
+}
+
+async function handleUnseal(){if(busy)return notify("Operation already running.","err");
+  const rawIn=unwrapInput($("msg1").value);
+  if(!rawIn){notify("Paste an XN2, ARMORED, or legacy V1 payload to unseal.","err");return;}
+  setStatus("UNSEALING...");notify("Verifying AAD header & deriving decryption keys...");busy=true;
+  await new Promise(r=>setTimeout(r,20));
+  try{
+    let bytes=null;try{bytes=fromB64Url(rawIn);}catch(_){}
+    if(bytes&&bytes.length>=14&&bytes[0]===0x58&&bytes[1]===0x4e&&bytes[2]===0x32){
+      const flags=bytes[3],mode=(flags>>2)&3,isDual=(flags&2)===2,aad=bytes.subarray(0,4),s1Len=readU24(bytes,4);
+      if(mode!==cryptoMode)setMode(mode);if(isDual&&vaultMode!=="dual"){vaultMode="dual";document.querySelectorAll("[data-vault]").forEach(b=>b.classList.toggle("active",b.dataset.vault==="dual"));["pass2Wrap","recipPk2Wrap","mintS2Btn","msg2"].forEach(i=>$(i).classList.remove("hidden"));}
+      if(7+s1Len+3>bytes.length)throw new Error("Truncated XN2 packet");
+      const s1Blob=bytes.subarray(7,7+s1Len),s2Len=readU24(bytes,7+s1Len),s2Start=10+s1Len;
+      if(s2Start+s2Len!==bytes.length)throw new Error("Packet length mismatch");
+      const s2Blob=bytes.subarray(s2Start,s2Start+s2Len);
+      const p1=$("pass1").value,p2=$("pass2").value,sk=$("selfSk").value;
+      if((mode===1||mode===2)&&!sk.trim())throw new Error("Packet requires your X25519 Secret Key (xqrsk1_...).");
+      let res=null,slot=1;
+      try{if(isDual&&p2&&p2!==p1)throw new Error("S2-KEY-SUPPLIED");res=await decryptSlot(s1Blob,mode,p1,sk,1,aad);slot=1;}
+      catch(_){if(isDual){if(!p2&&!sk.trim())throw new Error("DUAL-VAULT PACKET - :S1 key failed. Enter the :S2 passkey (field now visible) and unseal again.");res=await decryptSlot(s2Blob,mode,p2||p1,sk,2,aad);slot=2;}else throw new Error("Authentication failed: wrong key/passkey or tampered AAD.");}
+      $("msg1").value=res.text;$("tRaw").textContent=`${te.encode(res.text).length} B`;$("tCodec").textContent=res.compressed?"DEFLATE":"RAW-OPT";$("tPacked").textContent=`${res.packedLen} B`;$("tOut").textContent=`${res.text.length} CH`;
+      setStatus(`SLOT :S${slot} OPEN`,"ok");notify(`Authenticated & unsealed Slot :S${slot} (${res.compressed?"deflate-raw":"raw UTF-8"}).`,"ok");
+    }else{
+      const v1=await decryptLegacyV1(rawIn,$("pass1").value);
+      $("msg1").value=v1;$("tRaw").textContent=`${te.encode(v1).length} B`;$("tCodec").textContent="V1-LEGACY";$("tPacked").textContent="-";$("tOut").textContent=`${v1.length} CH`;
+      setStatus("V1 UNSEALED","ok");notify("Legacy NANO V1 payload decrypted via backward-compatible PBKDF2-SHA256 path.","ok");
+    }
+  }catch(err){setStatus("ACCESS DENIED","err");notify(err.message||"Decryption failed: invalid credentials or corrupted ciphertext.","err");}finally{busy=false;}
+}
+
+function exportTxt(){
+  const content=$("msg1").value;
+  if(!content){notify("Nothing to export.","err");return;}
+  const hex=Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const blob=new Blob([content],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=`xevqor-nano-${hex}.txt`;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setStatus("TXT EXPORTED","ok");notify(`Exported xevqor-nano-${hex}.txt directly from RAM (clipboard bypassed).`,"ok");
+}
+
+function copyTextWithWipe(val,label,triggerBtn){
+  if(!val){notify(`${label} is empty.`,"err");return;}
+  const start=()=>{
+    if(clipTimer)clearTimeout(clipTimer);if(clipTick)clearInterval(clipTick);
+    if(triggerBtn){const orig=triggerBtn.textContent;triggerBtn.textContent="OK";setTimeout(()=>{triggerBtn.textContent=orig;},1400);}
+    let rem=30;setStatus(`COPIED (${rem}S)`,"ok");notify(`${label} copied to clipboard. Auto-wipe armed (30s).`,"ok");
+    clipTick=setInterval(()=>{rem--;if(rem>0)setStatus(`CLIP WIPE ${rem}S`,"ok");},1000);
+    clipTimer=setTimeout(async()=>{clearInterval(clipTick);try{if(navigator.clipboard&&navigator.clipboard.readText){const c=await navigator.clipboard.readText();if(c===val)await navigator.clipboard.writeText("");}}catch(_){}setStatus("CLIP WIPED");},30000);
+  };
+  const fallback=()=>{
+    const ta=document.createElement("textarea");ta.value=val;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(_){}
+    document.body.removeChild(ta);
+    if(ok)start();else{setStatus("COPY BLOCKED","err");notify("Clipboard blocked by browser; copy manually or use EXPORT .TXT.","err");}
+  };
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(val).then(start).catch(fallback);
+  else fallback();
+}
+
+function renderQrModal(){
+  const text=$("msg1").value.trim();if(!text){notify("Generate or enter text before opening QR Air-Gap.","err");return;}
+  const data=te.encode(text);
+  if(data.length>858){notify(`Payload (${data.length} B) exceeds single QR optical limit (858 B). Use EXPORT .TXT instead.`,"err");return;}
+  try{
+    const mat=buildQrMatrix(data),canvas=$("qrCanvas"),ctx=canvas.getContext("2d"),n=mat.length,scale=Math.max(3,Math.floor(280/(n+8))),size=(n+8)*scale;
+    canvas.width=size;canvas.height=size;ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#000";
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(mat[r][c])ctx.fillRect((c+4)*scale,(r+4)*scale,scale,scale);
+    $("qrInfo").textContent=`ENCODED ${data.length} BYTES • ${n}x${n} MODULES • AIR-GAPPED`;$("qrModal").classList.remove("hidden");
+  }catch(e){notify(e.message||"QR render error.","err");}
+}
+
+function buildQrMatrix(bytes){
+  const SPECS=[[1,26,7,1,19,0,0,[]],[2,44,10,1,34,0,0,[6,18]],[3,70,15,1,55,0,0,[6,22]],[4,100,20,1,80,0,0,[6,26]],[5,134,26,1,108,0,0,[6,30]],[6,172,18,2,68,0,0,[6,34]],[7,196,20,2,78,0,0,[6,22,38]],[8,242,24,2,97,0,0,[6,24,42]],[9,292,30,2,116,0,0,[6,26,46]],[10,346,18,2,68,2,69,[6,28,50]],[12,466,24,2,92,2,93,[6,32,58]],[15,655,22,5,87,1,88,[6,26,48,70]],[20,1085,28,3,107,5,108,[6,34,62,90]]];
+  let spec=null;for(const s of SPECS){const cap=s[3]*s[4]+s[5]*s[6]-(s[0]>=10?3:2);if(bytes.length<=cap){spec=s;break;}}
+  if(!spec)throw new Error("Payload too large for optical QR");
+  const[ver,,ecLen,g1B,g1D,g2B,g2D,align]=spec,totalData=g1B*g1D+g2B*g2D,bits=[],pushBits=(v,l)=>{for(let i=l-1;i>=0;i--)bits.push((v>>>i)&1);};
+  pushBits(0b0100,4);pushBits(bytes.length,ver>=10?16:8);for(const b of bytes)pushBits(b,8);
+  for(let i=0;i<4&&bits.length<totalData*8;i++)pushBits(0,1);while(bits.length%8)pushBits(0,1);
+  const dataCw=[];for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];dataCw.push(v);}
+  let pad=0;while(dataCw.length<totalData){dataCw.push(pad?0x11:0xec);pad^=1;}
+  const exp=new Uint8Array(512),log=new Uint8Array(256);let x=1;
+  for(let i=0;i<255;i++){exp[i]=x;log[x]=i;x=(x<<1)^(x&128?0x11d:0);}for(let i=255;i<512;i++)exp[i]=exp[i-255];
+  const gfMul=(a,b)=>(a===0||b===0)?0:exp[log[a]+log[b]];
+  let poly=[1];for(let i=0;i<ecLen;i++){const nx=new Array(poly.length+1).fill(0);for(let j=0;j<poly.length;j++){nx[j]^=poly[j];nx[j+1]^=gfMul(poly[j],exp[i]);}poly=nx;}
+  const rsEnc=msg=>{const rem=new Array(ecLen).fill(0);for(const b of msg){const f=b^rem[0];rem.shift();rem.push(0);for(let j=0;j<ecLen;j++)rem[j]^=gfMul(poly[j+1],f);}return rem;};
+  const blocks=[],ecBlocks=[];let idx=0;
+  for(let i=0;i<g1B;i++){const b=dataCw.slice(idx,idx+g1D);idx+=g1D;blocks.push(b);ecBlocks.push(rsEnc(b));}
+  for(let i=0;i<g2B;i++){const b=dataCw.slice(idx,idx+g2D);idx+=g2D;blocks.push(b);ecBlocks.push(rsEnc(b));}
+  const finalCw=[],maxD=Math.max(g1D,g2D);
+  for(let i=0;i<maxD;i++)for(const b of blocks)if(i<b.length)finalCw.push(b[i]);
+  for(let i=0;i<ecLen;i++)for(const e of ecBlocks)finalCw.push(e[i]);
+  const size=ver*4+17,mat=Array.from({length:size},()=>new Int8Array(size).fill(-1)),func=Array.from({length:size},()=>new Uint8Array(size));
+  const setMod=(r,c,v,f=true)=>{if(r>=0&&r<size&&c>=0&&c<size){mat[r][c]=v?1:0;if(f)func[r][c]=1;}};
+  const drawFinder=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const inB=r>=0&&r<=6&&c>=0&&c<=6;setMod(r0+r,c0+c,inB&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4)));}};
+  drawFinder(0,0);drawFinder(0,size-7);drawFinder(size-7,0);
+  for(const r of align)for(const c of align){if((r===6&&c===6)||(r===6&&c===size-7)||(r===size-7&&c===6))continue;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)setMod(r+dr,c+dc,Math.abs(dr)===2||Math.abs(dc)===2||(dr===0&&dc===0));}
+  for(let i=8;i<size-8;i++){if(!func[6][i])setMod(6,i,i%2===0);if(!func[i][6])setMod(i,6,i%2===0);}setMod(size-8,8,1);
+  for(let i=0;i<9;i++)if(i!==6){func[8][i]=1;func[i][8]=1;}for(let i=0;i<8;i++){func[8][size-1-i]=1;func[size-1-i][8]=1;}
+  if(ver>=7){const VB={7:0x07c94,8:0x085bc,9:0x09a99,10:0x0a4d3,12:0x0c762,15:0x0f928,20:0x149a6}[ver];for(let i=0;i<18;i++){const bit=(VB>>>i)&1,a=Math.floor(i/3),b=i%3;setMod(a,size-11+b,bit);setMod(size-11+b,a,bit);}}
+  const streamBits=[];for(const cw of finalCw)for(let i=7;i>=0;i--)streamBits.push((cw>>>i)&1);
+  let bIdx=0,up=true;
+  for(let col=size-1;col>0;col-=2){if(col===6)col--;for(let i=0;i<size;i++){const r=up?size-1-i:i;for(let dc=0;dc<2;dc++){const c=col-dc;if(!func[r][c]){const bit=bIdx<streamBits.length?streamBits[bIdx++]:0;mat[r][c]=bit^(((r+c)%2===0)?1:0);}}}up=!up;}
+  const fmt=0x77c4;
+  for(let i=0;i<15;i++){const bit=(fmt>>>(14-i))&1;if(i<6)setMod(8,i,bit);else if(i===6)setMod(8,7,bit);else if(i===7)setMod(8,8,bit);else if(i===8)setMod(7,8,bit);else setMod(14-i,8,bit);if(i<7)setMod(size-1-i,8,bit);else setMod(8,size-15+i,bit);}
+  return mat;
+}
+
+document.querySelectorAll("[data-mode]").forEach(btn=>btn.addEventListener("click",()=>setMode(btn.dataset.mode)));
+document.querySelectorAll("[data-vault]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-vault]").forEach(b=>b.classList.remove("active"));btn.classList.add("active");vaultMode=btn.dataset.vault;const d=vaultMode==="dual";$("pass2Wrap").classList.toggle("hidden",!d);$("recipPk2Wrap").classList.toggle("hidden",!d);$("mintS2Btn").classList.toggle("hidden",!d);$("msg2").classList.toggle("hidden",!d);}));
+document.querySelectorAll("[data-fmt]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-fmt]").forEach(b=>b.classList.remove("active"));btn.classList.add("active");outFormat=btn.dataset.fmt;}));
+document.querySelectorAll("[data-eye]").forEach(btn=>btn.addEventListener("click",()=>{const inp=$(btn.dataset.eye),s=inp.type==="password";inp.type=s?"text":"password";btn.textContent=s?"HIDE":"SHOW";}));
+document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.copy,names={recipPk1:"Public Key :S1",recipPk2:"Public Key :S2",selfSk:"Secret Key"};copyTextWithWipe($(id).value,names[id]||"Key",btn);}));
+$("msg1").addEventListener("input",()=>{$("tRaw").textContent=`${te.encode($("msg1").value).length} B`;});
+
+$("mintKeyBtn").addEventListener("click",()=>{
+  const sk=crypto.getRandomValues(new Uint8Array(32)),pk=x25519(sk,BASE_U);
+  $("recipPk1").value="xqrpk1_"+toB64Url(pk);$("selfSk").value="xqrsk1_"+toB64Url(sk);zeroize(sk,pk);
+  setStatus("X25519 MINTED","ok");notify("Fresh X25519 keypair minted into :S1 Public & Secret fields. Use COPY buttons beside each key.","ok");
+});
+$("mintS2Btn").addEventListener("click",()=>{
+  const sk=crypto.getRandomValues(new Uint8Array(32)),pk=x25519(sk,BASE_U);
+  $("recipPk2").value="xqrpk1_"+toB64Url(pk);$("selfSk").value="xqrsk1_"+toB64Url(sk);zeroize(sk,pk);
+  setStatus(":S2 PAIR MINTED","ok");notify("S2 keypair minted. Public key in :S2 field. SECRET KEY IS NOW IN YOUR SECRET KEY FIELD - copy and save it before wiping, or Slot :S2 becomes permanently unopenable.","ok");
+});
+$("btnEnc").addEventListener("click",handleSeal);
+$("btnDec").addEventListener("click",handleUnseal);
+$("btnCopy").addEventListener("click",()=>copyTextWithWipe($("msg1").value,"Vault output",null));
+$("btnTxt").addEventListener("click",exportTxt);
+$("btnQr").addEventListener("click",renderQrModal);
+$("closeQrBtn").addEventListener("click",()=>$("qrModal").classList.add("hidden"));
+$("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal"))$("qrModal").classList.add("hidden");});
+$("btnWipe").addEventListener("click",()=>{
+  if(clipTimer)clearTimeout(clipTimer);if(clipTick)clearInterval(clipTick);
+  ["pass1","pass2","recipPk1","recipPk2","selfSk","msg1","msg2"].forEach(id=>$(id).value="");
+  $("qrModal").classList.add("hidden");
+  $("tRaw").textContent="0 B";$("tCodec").textContent="AUTO";$("tPacked").textContent="0 B";$("tOut").textContent="0 CH";
+  setStatus("RAM WIPED","err");notify("All input fields, key buffers, and modals zeroized from DOM.","err");
+});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});
+})();
+</script>
+</body>
+</html>

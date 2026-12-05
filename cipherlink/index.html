@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>XEVQOR // CIPHERLINK — URL-Fragment Zero-Knowledge Encrypted Links</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root { --bg:#000; --card:#050505; --platinum:#e8ebf2; --platinum-glow:rgba(220,225,240,.14); --ice:#fff; --silver:#8a8c92; --alert:#ff4d4d; --ok:#4dff88; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100dvh; background:#000; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; display:flex; align-items:center; justify-content:center; color:#f5f5f7; padding:12px; overflow-x:hidden; position:relative; }
+    body::before { content:""; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(100vw,560px); height:min(80vh,560px); background:radial-gradient(ellipse at center,rgba(220,225,240,.05) 0%,transparent 70%); filter:blur(50px); z-index:0; pointer-events:none; }
+    .vault { width:100%; max-width:520px; background:var(--card); padding:1.45rem 1.55rem; border-radius:1.5rem; border:1px solid rgba(255,255,255,.08); box-shadow:0 30px 60px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.05); display:flex; flex-direction:column; position:relative; z-index:1; }
+    .header-ambient { width:100%; height:1px; margin-bottom:.9rem; background:linear-gradient(90deg,transparent,var(--platinum),transparent); box-shadow:0 0 10px rgba(255,255,255,.2); }
+    h1 { margin:0; font-size:1.65rem; font-family:'Cinzel','Didot','Bodoni MT',Georgia,serif; font-weight:500; letter-spacing:5px; background:linear-gradient(180deg,#fff 0%,#a8adb8 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-align:center; text-transform:uppercase; }
+    #nexusClock { text-align:center; font-size:.55rem; color:var(--silver); letter-spacing:2.5px; margin-top:5px; font-weight:500; text-transform:uppercase; }
+    .main-area { display:flex; flex-direction:column; gap:.65rem; margin-top:1rem; }
+    .pill-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .pill { flex:1; text-align:center; padding:.42rem .5rem; border-radius:2rem; border:1px solid #222; background:#000; color:var(--silver); font-size:.6rem; font-weight:600; letter-spacing:1.2px; cursor:pointer; text-transform:uppercase; transition:.2s; user-select:none; white-space:nowrap; }
+    .pill:hover { border-color:#444; color:var(--platinum); }
+    .pill.on { border-color:var(--platinum); color:#fff; background:rgba(255,255,255,.06); box-shadow:0 0 12px rgba(255,255,255,.08); }
+    .pill.accent { flex:0 0 auto; padding:.42rem .75rem; color:var(--platinum); border-color:#2f3138; }
+    .ttl-row { display:flex; gap:5px; align-items:center; }
+    .ttl-lbl { font-size:.55rem; color:var(--silver); letter-spacing:1.5px; text-transform:uppercase; margin-right:2px; }
+    .ttl-pill { flex:1; text-align:center; padding:.34rem .4rem; border-radius:1.5rem; border:1px solid #1c1c20; background:#000; color:#6c6e75; font-size:.56rem; font-weight:600; letter-spacing:1px; cursor:pointer; transition:.2s; }
+    .ttl-pill.on { border-color:var(--platinum); color:var(--platinum); background:rgba(255,255,255,.04); }
+    .key-drawer { background:#020203; border:1px solid #222; border-radius:.9rem; padding:.65rem; display:flex; flex-direction:column; gap:.45rem; }
+    .mini-row { display:flex; gap:6px; align-items:center; }
+    .mini-in { flex:1; background:#000; border:1px solid #1e1e22; color:var(--platinum); padding:.45rem .65rem; border-radius:.65rem; font-size:.66rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; outline:none; }
+    .mini-btn { padding:.45rem .65rem; border-radius:.65rem; border:1px solid #2a2a30; background:#08080a; color:var(--platinum); font-size:.56rem; letter-spacing:1px; cursor:pointer; text-transform:uppercase; white-space:nowrap; }
+    .mini-btn:hover { border-color:var(--platinum); }
+    textarea { width:100%; background:#000; border:1px solid #222; color:var(--platinum); padding:.8rem .95rem; border-radius:.95rem; font-size:.85rem; line-height:1.45; outline:none; transition:.25s; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; height:94px; resize:none; }
+    textarea::placeholder { color:#444; font-weight:300; letter-spacing:.8px; }
+    textarea:focus,input.field:focus { border-color:var(--platinum); box-shadow:0 0 16px var(--platinum-glow); }
+    input.field { width:100%; background:#000; border:1px solid #222; color:var(--ice); padding:.72rem .95rem; border-radius:.95rem; font-size:.78rem; line-height:1.4; outline:none; transition:.25s; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .pass-wrapper { position:relative; width:100%; }
+    input.pass-input { padding-right:3.4rem; letter-spacing:1.5px; }
+    .eye-btn { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--silver); cursor:pointer; font-size:.56rem; letter-spacing:1px; font-weight:600; opacity:.75; outline:none; }
+    button.btn-exec { width:100%; padding:.85rem; background:transparent; border:1px solid #333; color:var(--platinum); font-weight:600; cursor:pointer; text-transform:uppercase; letter-spacing:2px; transition:.25s ease; font-size:.72rem; outline:none; border-radius:2rem; }
+    button.btn-exec:hover { border-color:var(--platinum); background:rgba(255,255,255,.04); color:#fff; box-shadow:0 0 18px rgba(255,255,255,.1); }
+    .btn-red { border-color:rgba(255,77,77,.45)!important; color:var(--alert)!important; }
+    #resultArea { display:none; text-align:center; }
+    .link-box { background:#000; border:1px dashed rgba(255,255,255,.22); padding:.85rem; font-size:.7rem; word-break:break-all; margin-bottom:.75rem; color:var(--platinum); border-radius:.95rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; line-height:1.45; max-height:115px; overflow-y:auto; text-align:left; }
+    .action-row { display:flex; gap:7px; }
+    .btn-util { flex:1; padding:.72rem .5rem; background:transparent; color:var(--silver); border:1px solid #242428; font-size:.6rem; text-transform:uppercase; cursor:pointer; border-radius:2rem; font-weight:600; transition:.2s; letter-spacing:1px; }
+    .btn-util:hover,.btn-util.pri { color:var(--platinum); border-color:var(--platinum); }
+    .pkt-badge { text-align:center; font-size:.58rem; color:var(--platinum); letter-spacing:1.5px; padding:.4rem .75rem; border:1px solid #222; border-radius:2rem; background:#020203; text-transform:uppercase; }
+    #contentReveal { padding:1rem; background:#000; border:1px solid var(--platinum); border-radius:.95rem; display:none; white-space:pre-wrap; font-size:.88rem; line-height:1.55; color:var(--platinum); word-break:break-word; max-height:190px; overflow-y:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .status-bar { font-size:.54rem; color:#555; margin-top:1rem; display:flex; justify-content:space-between; border-top:1px solid #141416; padding-top:.75rem; letter-spacing:1.5px; text-transform:uppercase; }
+    #status { font-weight:600; color:var(--silver); }
+    .hid { display:none!important; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.84); backdrop-filter:blur(10px); z-index:2000; display:none; align-items:center; justify-content:center; padding:15px; }
+    .modal-card { width:min(92%,340px); background:#050505; border:1px solid #333; border-radius:1.4rem; padding:1.6rem 1.3rem; box-shadow:0 25px 50px rgba(0,0,0,.95); text-align:center; }
+    .modal-icon { font-size:1.7rem; margin-bottom:.4rem; }
+    .modal-title { color:var(--platinum); font-family:'Cinzel',Georgia,serif; font-size:1.05rem; font-weight:600; text-transform:uppercase; letter-spacing:2.5px; margin-bottom:.6rem; }
+    .modal-message { color:var(--silver); font-size:.76rem; margin-bottom:1.2rem; word-break:break-word; line-height:1.45; }
+    .modal-btn { background:transparent; border:1px solid #333; color:var(--platinum); padding:.6rem 1.8rem; border-radius:2rem; font-weight:600; text-transform:uppercase; letter-spacing:1.8px; font-size:.65rem; cursor:pointer; }
+    #qrCanvas { border-radius:.75rem; max-width:100%; height:auto; margin:.5rem auto .75rem; display:block; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0a0a0c; border:1px solid var(--platinum); border-radius:3rem; padding:.65rem 1.3rem; color:var(--platinum); font-size:.64rem; font-weight:600; text-transform:uppercase; letter-spacing:1.8px; z-index:3000; opacity:0; transition:opacity .25s ease; pointer-events:none; white-space:nowrap; }
+    @media (max-width:480px){ .vault{padding:1.25rem 1.15rem;} h1{font-size:1.38rem;letter-spacing:3.5px;} .pill{font-size:.55rem;padding:.4rem .35rem;letter-spacing:.8px;} }
+  </style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+tqSDKcZJvTGiEofU9+Lamt7lvChe6K3d9VbQBntYcE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
+</head>
+<body>
+<div class="modal-overlay" id="modalOverlay"><div class="modal-card"><div class="modal-icon" id="modalIcon">💎</div><div class="modal-title" id="modalTitle">INFO</div><div class="modal-message" id="modalMessage"></div><button class="modal-btn" data-act="closemodal">CLOSE</button></div></div>
+<div class="modal-overlay" id="qrOverlay"><div class="modal-card"><div class="modal-title">AIR-GAPPED QR</div><canvas id="qrCanvas"></canvas><div class="modal-message" id="qrMeta" style="margin-bottom:.9rem;font-size:.65rem;letter-spacing:1px;"></div><button class="modal-btn" data-act="closeqr">CLOSE</button></div></div>
+<div class="toast" id="toastMsg">COPIED</div>
+<div class="vault">
+  <div class="header-ambient"></div>
+  <h1 id="pageTitle">XEVQOR CIPHERLINK</h1>
+  <div id="nexusClock">ZERO-KNOWLEDGE FRAGMENT</div>
+  <div class="main-area" id="createMode">
+    <div class="pill-row">
+      <div class="pill on" data-mode="pass">PASSKEY</div>
+      <div class="pill" data-mode="x25519">X25519</div>
+      <div class="pill" data-mode="hybrid">HYBRID</div>
+      <div class="pill" id="dualPill" data-act="dual">SINGLE VAULT</div>
+      <div class="pill accent" data-act="keydrawer">+ KEY</div>
+    </div>
+    <div class="key-drawer hid" id="keyDrawer">
+      <div class="mini-row"><button class="mini-btn" data-act="genkey" style="border-color:var(--platinum);">MINT X25519 PAIR</button><button class="mini-btn" data-act="wipe">WIPE RAM</button></div>
+      <div class="mini-row"><input class="mini-in" id="myPk" readonly placeholder="PUBLIC: xqrpk1_..."><button class="mini-btn" data-act="copyid" data-t="myPk">COPY PK</button></div>
+      <div class="mini-row"><input class="mini-in" id="mySk" readonly placeholder="PRIVATE: xqrsk1_..."><button class="mini-btn" data-act="copyid" data-t="mySk" style="color:var(--alert);">COPY SK</button></div>
+    </div>
+    <textarea id="msgBody" placeholder="INSERT SECRET MESSAGE..."></textarea>
+    <div id="s2Area" class="hid" style="display:flex;flex-direction:column;gap:.55rem;"><textarea id="msgBody2" style="height:66px;" placeholder=":S2 HIDDEN PRIMARY SECRET (PLAUSIBLE DENIABILITY)..."></textarea></div>
+    <div id="recPkBox" class="hid"><input type="text" id="recPk" class="field" placeholder="RECIPIENT X25519 PUBLIC KEY (xqrpk1_...)"></div>
+    <div class="pass-wrapper" id="pw1Box"><input type="password" id="msgPass" class="field pass-input" placeholder="MASTER PASSKEY (PBKDF2-SHA512 1M)"><button class="eye-btn" data-act="eye" data-t="msgPass">SHOW</button></div>
+    <div class="pass-wrapper hid" id="pw2Box"><input type="password" id="msgPass2" class="field pass-input" placeholder=":S2 HIDDEN PASSKEY"><button class="eye-btn" data-act="eye" data-t="msgPass2">SHOW</button></div>
+    <div class="ttl-row"><span class="ttl-lbl">TTL</span><div class="ttl-pill on" data-ttl="0">OFF</div><div class="ttl-pill" data-ttl="900">15M</div><div class="ttl-pill" data-ttl="3600">1H</div><div class="ttl-pill" data-ttl="86400">24H</div></div>
+    <button class="btn-exec" data-act="gen">GENERATE CIPHERLINK</button>
+  </div>
+  <div class="main-area" id="readMode" style="display:none;">
+    <div class="pkt-badge" id="pktBadge">XC2 ENCRYPTED PAYLOAD</div>
+    <div id="openSkBox" class="hid"><input type="text" id="openSk" class="field" placeholder="YOUR X25519 PRIVATE KEY (xqrsk1_...)"></div>
+    <div class="pass-wrapper" id="openPwBox"><input type="password" id="openPass" class="field pass-input" placeholder="DECRYPT PASSKEY"><button class="eye-btn" data-act="eye" data-t="openPass">SHOW</button></div>
+    <button class="btn-exec btn-red" id="decryptBtn" data-act="dec">DECRYPT &amp; SCRUB URL</button>
+    <div id="revealBox" class="hid" style="display:flex;flex-direction:column;gap:.65rem;">
+      <div class="pkt-badge" id="revealBadge" style="border-color:var(--ok);color:var(--ok);">DECRYPTED</div>
+      <div id="contentReveal"></div>
+      <div class="action-row"><button class="btn-util pri" data-act="copyout">COPY SECRET</button><button class="btn-util" data-act="wipe">WIPE RAM</button><button class="btn-util" data-act="new">NEW LINK</button></div>
+    </div>
+  </div>
+  <div class="main-area" id="resultArea">
+    <div class="link-box" id="finalURL"></div>
+    <div class="action-row"><button class="btn-util pri" data-act="copyurl">COPY LINK</button><button class="btn-util" data-act="qr">QR AIR-GAP</button><button class="btn-util" data-act="new">NEW</button></div>
+  </div>
+  <div class="status-bar"><span id="teleLbl">XC2 · DEF-RAW + AES-256-GCM</span><span id="status">READY</span></div>
+</div>
+<script>(()=>{
+const $=id=>document.getElementById(id),te=new TextEncoder(),td=new TextDecoder();
+const P8=new Uint8Array([48,46,2,1,0,48,5,6,3,43,101,110,4,34,4,32]);
+const wrapSk=d=>{const q=new Uint8Array(48);q.set(P8,0);q.set(d,16);return q;};
+const zero=a=>{if(a&&a.fill)a.fill(0);};
+const catU=(...a)=>{const t=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let o=0;for(const x of a){t.set(x,o);o+=x.length;}return t;};
+const u16=n=>new Uint8Array([(n>>8)&255,n&255]),ru16=(u,o)=>(u[o]<<8)|u[o+1];
+const u32=n=>new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]),ru32=(u,o)=>((u[o]<<24)|(u[o+1]<<16)|(u[o+2]<<8)|u[o+3])>>>0;
+const b64u=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const ub64u=s=>{s=s.trim().replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+let mode='pass',dual=false,ttlSec=0,clipT=null,busy=false,expTimer=null;
+const st=(m,c)=>{$('status').textContent=m;$('status').style.color=c||'var(--silver)';};
+function showModal(t,m,ic='💎'){$('modalTitle').textContent=t;$('modalMessage').textContent=m;$('modalIcon').textContent=ic;$('modalOverlay').style.display='flex';}
+function hideModal(){$('modalOverlay').style.display='none';}
+function showToast(txt,dur=2200){const t=$('toastMsg');t.textContent=txt;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',dur);}
+function updateClock(){$('nexusClock').textContent=new Date().toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).toUpperCase();}
+setInterval(updateClock,1000);updateClock();
+function togglePass(id,btn){const p=$(id);if(!p)return;p.type=p.type==='password'?'text':'password';if(btn)btn.textContent=p.type==='password'?'SHOW':'HIDE';}
+function armClipWipe(l){if(clipT)clearTimeout(clipT);showToast(l+' · AUTO-WIPE 30S');clipT=setTimeout(()=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText('').catch(()=>{});st('CLIPBOARD WIPED','var(--silver)');},30000);}
+function copyText(txt,l='COPIED'){if(!txt)return;if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(()=>armClipWipe(l)).catch(()=>fbCopy(txt,l));else fbCopy(txt,l);}
+function fbCopy(txt,l){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);armClipWipe(l);}
+function wipeRam(){['msgBody','msgBody2','msgPass','msgPass2','recPk','openPass','openSk','myPk','mySk'].forEach(id=>{if($(id))$(id).value='';});if($('finalURL'))$('finalURL').textContent='';if($('contentReveal')){$('contentReveal').textContent='';$('contentReveal').style.display='none';}$('keyDrawer').classList.add('hid');updTelemetry();st('RAM ZEROIZED','var(--ok)');showToast('RAM & FIELDS WIPED');}
+function syncCreateUI(){
+  document.querySelectorAll('[data-mode]').forEach(el=>el.classList.toggle('on',el.dataset.mode===mode));
+  $('dualPill').classList.toggle('on',dual);
+  $('dualPill').textContent=dual?'DUAL :S1/:S2':'SINGLE VAULT';
+  $('recPkBox').classList.toggle('hid',mode==='pass');
+  $('pw1Box').classList.toggle('hid',mode==='x25519');
+  $('msgPass').placeholder=dual?':S1 DECOY PASSKEY (PBKDF2-SHA512 1M)':'MASTER PASSKEY (PBKDF2-SHA512 1M)';
+  $('msgBody').placeholder=dual?':S1 DECOY MESSAGE (SHOWN UNDER :S1 KEY)...':'INSERT SECRET MESSAGE...';
+  $('msgBody').style.height=dual?'66px':'94px';
+  $('s2Area').classList.toggle('hid',!dual);
+  $('pw2Box').classList.toggle('hid',!dual);
+  $('msgPass2').placeholder=mode==='x25519'?':S2 HIDDEN PASSKEY (REQUIRED WITH X25519)':':S2 HIDDEN PASSKEY (PLAUSIBLE DENIABILITY)';
+  updTelemetry();
+}
+function updTelemetry(){
+  const raw=te.encode($('msgBody').value).length+(dual?te.encode($('msgBody2').value).length:0);
+  if(!raw){$('teleLbl').textContent='XC2 · DEF-RAW + AES-256-GCM';$('teleLbl').style.color='';return;}
+  const estPayload=Math.ceil(raw*0.72)+(mode==='pass'?95:130)+(dual?35:68)+(ttlSec?4:0);
+  const estUrl=(window.location.origin+window.location.pathname).length+1+Math.ceil(estPayload*4/3);
+  const safe=estUrl<=1800;
+  $('teleLbl').textContent=`XC2 · ~${estUrl} CHARS · ${safe?'MESSENGER SAFE':'LONG URL'}`;
+  $('teleLbl').style.color=safe?'var(--silver)':'var(--alert)';
+}
+async function comp(u,d){const cs=d?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer());}
+async function pbkdf512(pw,salt){const km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:1000000,hash:'SHA-512'},km,256));}
+async function hkdfKey(ikm,salt,info){const km=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-512',salt,info},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function genKey(){try{const kp=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);const pk=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey));const p8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));const sd=p8.slice(16,48);$('myPk').value='xqrpk1_'+b64u(pk);$('mySk').value='xqrsk1_'+b64u(sd);$('keyDrawer').classList.remove('hid');zero(pk);zero(p8);zero(sd);st('X25519 KEYPAIR MINTED','var(--ok)');}catch(e){showModal('KEYGEN ERROR',e.message||'WebCrypto X25519 unsupported.','⚠️');}}
+async function deriveSlotKey(m,pw,pkS,skS,salt,slot,ephSk,ephPkRaw){
+  let ikm=null,uks=new Uint8Array(0);
+  if((m!=='x25519')||(slot==='S2')){if(!pw)throw new Error('PASSKEY REQUIRED');ikm=await pbkdf512(pw,salt);}
+  if(m!=='pass'){
+    let shared,recPubRaw;
+    if(ephSk){if(!pkS.startsWith('xqrpk1_'))throw new Error('INVALID RECIPIENT xqrpk1_ KEY');recPubRaw=ub64u(pkS.slice(7));if(recPubRaw.length!==32)throw new Error('PUBLIC KEY MUST BE 32 BYTES');const rPub=await crypto.subtle.importKey('raw',recPubRaw,{name:'X25519'},false,[]);shared=new Uint8Array(await crypto.subtle.deriveBits({name:'X25519',public:rPub},ephSk,256));}
+    else{if(!skS.startsWith('xqrsk1_'))throw new Error('INVALID PRIVATE xqrsk1_ KEY');const sd=ub64u(skS.slice(7));if(sd.length!==32){zero(sd);throw new Error('PRIVATE KEY MUST BE 32-BYTE SEED');}const p8=wrapSk(sd);zero(sd);const mSk=await crypto.subtle.importKey('pkcs8',p8,{name:'X25519'},true,['deriveBits']);zero(p8);const jwk=await crypto.subtle.exportKey('jwk',mSk);recPubRaw=ub64u(jwk.x);const ePub=await crypto.subtle.importKey('raw',ephPkRaw,{name:'X25519'},false,[]);shared=new Uint8Array(await crypto.subtle.deriveBits({name:'X25519',public:ePub},mSk,256));}
+    uks=catU(ephPkRaw,recPubRaw);
+    if(ikm){const merged=catU(shared,ikm);zero(shared);zero(ikm);ikm=merged;}else ikm=shared;
+  }
+  const key=await hkdfKey(ikm,salt,catU(te.encode('XEVQOR-CIPHERLINK-V2|'+slot+'|'),uks));zero(ikm);return key;
+}
+async function sealSlot(txt,m,pw,pkS,salt,slot,ephSk,ephPkRaw,aad){const raw=await comp(te.encode(txt),false);const iv=crypto.getRandomValues(new Uint8Array(12));const k=await deriveSlotKey(m,pw,pkS,'',salt,slot,ephSk,ephPkRaw);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},k,raw));zero(raw);return catU(iv,ct);}
+async function openSlot(blob,m,pw,skS,salt,slot,ephPkRaw,aad){if(blob.length<29)return null;try{const k=await deriveSlotKey(m,pw,'',skS,salt,slot,null,ephPkRaw);const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12),additionalData:aad},k,blob.slice(12)));const dec=await comp(pt,true);zero(pt);const s=td.decode(dec);zero(dec);return s;}catch{return null;}}
+async function decV1(c,pw){if(c.length<29)return null;try{const km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:c.slice(0,16),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:c.slice(16,28)},k,c.slice(28)));const dec=await comp(pt,true);zero(pt);const s=td.decode(dec);zero(dec);return s;}catch{return null;}}
+function parseV2Packet(raw){
+  if(raw.length<30||raw[0]!==0x58||raw[1]!==0x43||raw[2]!==0x32)return null;
+  const flags=raw[3],mCode=flags&3;if(mCode>2)return null;
+  const mName=mCode===0?'pass':(mCode===1?'x25519':'hybrid'),isDual=!!(flags&4),hasTtl=!!(flags&8);
+  let off=4;if(raw.length<off+16)return null;const salt=raw.slice(off,off+16);off+=16;
+  let ephPk=null;if(mCode!==0){if(raw.length<off+32)return null;ephPk=raw.slice(off,off+32);off+=32;}
+  let expSec=0;if(hasTtl){if(raw.length<off+4)return null;expSec=ru32(raw,off);off+=4;}
+  if(raw.length<off+2)return null;const s1Len=ru16(raw,off);off+=2;if(raw.length<off+s1Len+1)return null;
+  return {mCode,mName,isDual,hasTtl,expSec,salt,ephPk,aad:raw.slice(0,off-2),s1Blob:raw.slice(off,off+s1Len),s2Blob:raw.slice(off+s1Len)};
+}
+async function generateLink(){
+  if(busy)return;
+  const msg1=$('msgBody').value.trim(),msg2=dual?$('msgBody2').value.trim():'',pw1=$('msgPass').value.trim(),pw2=dual?$('msgPass2').value.trim():'',pkS=$('recPk').value.trim();
+  if(!msg1)return showModal('INCOMPLETE','Secret message is required.','🔐');
+  if(mode!=='x25519'&&!pw1)return showModal('KEY REQUIRED','Enter master passkey.','🔑');
+  if(mode!=='pass'&&!pkS)return showModal('PUBLIC KEY REQUIRED','Enter recipient xqrpk1_ public key.','🔑');
+  if(dual){if(!msg2)return showModal('DUAL-VAULT INCOMPLETE','Enter :S2 hidden secret message.','🛡️');if(!pw2)return showModal('DUAL-VAULT KEY','Enter :S2 hidden passkey.','🔑');if(mode!=='x25519'&&pw1===pw2)return showModal('KEY COLLISION',':S1 and :S2 passkeys must differ.','⚠️');}
+  busy=true;st('SEALING XC2 PACKET...','var(--platinum)');
+  try{
+    const mCode=mode==='pass'?0:(mode==='x25519'?1:2),flags=mCode|(dual?4:0)|(ttlSec>0?8:0),salt=crypto.getRandomValues(new Uint8Array(16));
+    let ephSk=null,ephPkRaw=null;
+    if(mode!=='pass'){const ekp=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);ephSk=ekp.privateKey;ephPkRaw=new Uint8Array(await crypto.subtle.exportKey('raw',ekp.publicKey));}
+    const expSec=ttlSec>0?(Math.floor(Date.now()/1000)+ttlSec):0;
+    const preHdr=catU(new Uint8Array([0x58,0x43,0x32,flags]),salt,ephPkRaw||new Uint8Array(0),ttlSec>0?u32(expSec):new Uint8Array(0));
+    const s1Blob=await sealSlot(msg1,mode,pw1,pkS,salt,'S1',ephSk,ephPkRaw,preHdr);
+    const s2Blob=dual?await sealSlot(msg2,mode,pw2,pkS,salt,'S2',ephSk,ephPkRaw,preHdr):crypto.getRandomValues(new Uint8Array(36+(crypto.getRandomValues(new Uint8Array(1))[0]%64)));
+    const pkt=catU(preHdr,u16(s1Blob.length),s1Blob,s2Blob);
+    const url=window.location.origin+window.location.pathname+'#'+b64u(pkt);
+    if(ephPkRaw)zero(ephPkRaw);zero(salt);
+    $('createMode').style.display='none';$('resultArea').style.display='block';$('finalURL').textContent=url;$('pageTitle').textContent='CIPHERLINK SEALED';
+    $('teleLbl').textContent=`XC2 · ${url.length} CHARS · ${ttlSec>0?'TTL ARMED':'NO EXPIRY'}`;st('SEALED & READY','var(--ok)');
+  }catch(e){showModal('SEAL FAILED',e.message||'Encryption error.','🚫');st('ERROR','var(--alert)');}finally{busy=false;}
+}
+async function burnAndShow(){
+  if(busy)return;
+  const cipher=window.location.hash.substring(1);if(!cipher)return showModal('NO DATA','No encrypted payload found in URL.','❌');
+  const pw=$('openPass').value.trim(),sk=$('openSk').value.trim();
+  busy=true;st('VERIFYING & DECRYPTING...','var(--platinum)');
+  try{
+    const raw=ub64u(cipher),v2=parseV2Packet(raw);
+    if(v2){
+      if(v2.hasTtl&&Math.floor(Date.now()/1000)>v2.expSec){history.replaceState(null,'',window.location.pathname);$('readMode').style.display='none';st('LINK EXPIRED & SCRUBBED','var(--alert)');return showModal('LINK EXPIRED','This cipherlink exceeded its cryptographic TTL.','⏳');}
+      if(v2.mName!=='pass'&&!sk)return showModal('PRIVATE KEY REQUIRED','Paste your xqrsk1_ private key.','🔑');
+      if(v2.mName==='pass'&&!pw)return showModal('KEY REQUIRED','Enter decryption passkey.','🔑');
+      let res=null,slotUsed='';
+      if(v2.mName==='x25519'){
+        if(!pw){res=await openSlot(v2.s1Blob,'x25519','',sk,v2.salt,'S1',v2.ephPk,v2.aad);if(res!==null)slotUsed=':S1';}
+        else{res=await openSlot(v2.s2Blob,'x25519',pw,sk,v2.salt,'S2',v2.ephPk,v2.aad);if(res!==null)slotUsed=':S2 HIDDEN';else{res=await openSlot(v2.s1Blob,'x25519','',sk,v2.salt,'S1',v2.ephPk,v2.aad);if(res!==null)slotUsed=':S1';}}
+      }else{
+        res=await openSlot(v2.s1Blob,v2.mName,pw,sk,v2.salt,'S1',v2.ephPk,v2.aad);if(res!==null)slotUsed=':S1';
+        else{res=await openSlot(v2.s2Blob,v2.mName,pw,sk,v2.salt,'S2',v2.ephPk,v2.aad);if(res!==null)slotUsed=':S2 HIDDEN';}
+      }
+      if(res===null)return showModal('ACCESS DENIED','Invalid key/passkey or tampered payload.','🚫');
+      revealPlaintext(res,`XC2 · ${v2.mName.toUpperCase()} · SLOT ${slotUsed}`);
+    }else{
+      if(!pw)return showModal('KEY REQUIRED','Enter decryption passkey.','🔑');
+      const res=await decV1(raw,pw);if(res===null)return showModal('ACCESS DENIED','Invalid passkey or corrupted V1 link.','🚫');
+      revealPlaintext(res,'LEGACY V1 · AES-256-GCM');
+    }
+  }catch(e){showModal('CORRUPT LINK',e.message||'Malformed URL payload.','❌');}finally{busy=false;}
+}
+function revealPlaintext(txt,badge){
+  if(expTimer)clearInterval(expTimer);history.replaceState(null,'',window.location.pathname);
+  $('openSkBox').classList.add('hid');$('openPwBox').classList.add('hid');$('decryptBtn').style.display='none';
+  $('revealBadge').textContent=badge+' · URL SCRUBBED';$('revealBox').classList.remove('hid');
+  $('contentReveal').textContent=txt;$('contentReveal').style.display='block';st('DECRYPTED & URL SCRUBBED','var(--ok)');
+}
+const QR_VER=[null,[21,7,[[1,19]],[]],[25,10,[[1,34]],[6,18]],[29,15,[[1,55]],[6,22]],[33,20,[[1,80]],[6,26]],[37,26,[[1,108]],[6,30]],[41,18,[[2,68]],[6,34]],[45,20,[[2,78]],[6,22,38]],[49,24,[[2,97]],[6,24,42]],[53,30,[[2,116]],[6,26,46]],[57,18,[[2,68],[2,69]],[6,28,50]],[61,20,[[4,81]],[6,30,54]],[65,24,[[2,92],[2,93]],[6,32,58]],[69,26,[[4,107]],[6,34,62]],[73,30,[[3,115],[1,116]],[6,26,46,66]],[77,22,[[5,87],[1,88]],[6,26,48,70]]];
+const GF_EXP=new Uint8Array(512),GF_LOG=new Uint8Array(256);(()=>{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&256)x^=285;}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255];})();
+const gfMul=(a,b)=>a&&b?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+function rsGen(d){let p=[1];for(let i=0;i<d;i++){const q=[1,GF_EXP[i]],r=new Array(p.length+1).fill(0);for(let a=0;a<p.length;a++)for(let b=0;b<2;b++)r[a+b]^=gfMul(p[a],q[b]);p=r;}return p;}
+function rsRem(data,gen){const res=new Uint8Array(gen.length-1);for(let i=0;i<data.length;i++){const f=data[i]^res[0];res.copyWithin(0,1);res[res.length-1]=0;for(let j=0;j<res.length;j++)res[j]^=gfMul(gen[j+1],f);}return res;}
+function makeQrMatrix(text){
+  const bytes=te.encode(text);let ver=0;
+  for(let v=1;v<=15;v++){const td=QR_VER[v][2].reduce((a,b)=>a+b[0]*b[1],0);if(bytes.length*8+(v<10?12:20)<=td*8){ver=v;break;}}
+  if(!ver)return null;
+  const [sz,ecLen,blks,align]=QR_VER[ver],totData=blks.reduce((a,b)=>a+b[0]*b[1],0),bits=[];
+  const pushB=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+  pushB(4,4);pushB(bytes.length,ver<10?8:16);for(const b of bytes)pushB(b,8);pushB(0,Math.min(4,totData*8-bits.length));
+  while(bits.length%8)bits.push(0);const pads=[0xEC,0x11];let pi=0;while(bits.length<totData*8)pushB(pads[(pi++)&1],8);
+  const dataCw=new Uint8Array(totData);for(let i=0;i<totData;i++){let v=0;for(let b=0;b<8;b++)v=(v<<1)|bits[i*8+b];dataCw[i]=v;}
+  const dBlks=[],eBlks=[],gen=rsGen(ecLen);let pos=0;
+  for(const [cnt,len] of blks)for(let i=0;i<cnt;i++){const s=dataCw.slice(pos,pos+len);pos+=len;dBlks.push(s);eBlks.push(rsRem(s,gen));}
+  const cw=[],maxD=Math.max(...dBlks.map(b=>b.length));
+  for(let i=0;i<maxD;i++)for(const b of dBlks)if(i<b.length)cw.push(b[i]);
+  for(let i=0;i<ecLen;i++)for(const b of eBlks)cw.push(b[i]);
+  const m=Array.from({length:sz},()=>new Int8Array(sz)),f=Array.from({length:sz},()=>new Uint8Array(sz));
+  const setF=(r,c,v)=>{if(r>=0&&r<sz&&c>=0&&c<sz){m[r][c]=v?1:0;f[r][c]=1;}};
+  const finder=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const inB=r>=0&&r<=6&&c>=0&&c<=6;setF(r0+r,c0+c,inB&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4)));}};
+  finder(0,0);finder(0,sz-7);finder(sz-7,0);
+  for(let i=8;i<sz-8;i++){setF(6,i,(i&1)===0);setF(i,6,(i&1)===0);}
+  for(const r of align)for(const c of align){if(f[r][c])continue;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)setF(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1);}
+  for(let i=0;i<9;i++)if(i!==6){setF(8,i,0);setF(i,8,0);}
+  for(let i=0;i<8;i++){setF(8,sz-1-i,0);setF(sz-1-i,8,0);}
+  setF(sz-8,8,1);
+  if(ver>=7){let vB=ver<<12;for(let i=5;i>=0;i--)if((vB>>>(i+12))&1)vB^=0x1F25<<i;const vI=(ver<<12)|vB;for(let i=0;i<18;i++){const bit=(vI>>>i)&1,r=Math.floor(i/3),c=sz-11+(i%3);setF(r,c,bit);setF(c,r,bit);}}
+  let bitIdx=0,up=true;
+  for(let col=sz-1;col>=1;col-=2){if(col===6)col--;for(let i=0;i<sz;i++){const r=up?(sz-1-i):i;for(let dc=0;dc<2;dc++){const c=col-dc;if(f[r][c])continue;const b=bitIdx<cw.length*8?((cw[bitIdx>>>3]>>>(7-(bitIdx&7)))&1):0;bitIdx++;m[r][c]=b^(((r+c)%2)===0?1:0);}}up=!up;}
+  const fmt=0x77C4;
+  for(let i=0;i<15;i++){const bit=(fmt>>>i)&1;if(i<6)setF(8,i,bit);else if(i<8)setF(8,i+1,bit);else setF(8,sz-15+i,bit);if(i<7)setF(sz-1-i,8,bit);else if(i===7)setF(8,8,bit);else if(i===8)setF(7,8,bit);else setF(14-i,8,bit);}
+  return m;
+}
+function openQrModal(){
+  const url=$('finalURL').textContent.trim();if(!url)return;
+  const mat=makeQrMatrix(url);if(!mat)return showModal('URL TOO LONG','Payload exceeds offline QR capacity (~520 chars). Use COPY LINK.','📱');
+  const cv=$('qrCanvas'),sz=mat.length,quiet=4,scale=Math.max(3,Math.floor(240/(sz+quiet*2)));
+  cv.width=(sz+quiet*2)*scale;cv.height=cv.width;const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';
+  for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(mat[r][c])ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+  $('qrMeta').textContent=`AIR-GAPPED QR · ${url.length} CHARS · ZERO NETWORK`;$('qrOverlay').style.display='flex';
+}
+function hideQrModal(){$('qrOverlay').style.display='none';}
+const initHash=window.location.hash.substring(1);
+if(initHash){
+  $('createMode').style.display='none';$('readMode').style.display='block';$('pageTitle').textContent='CIPHERLINK DECRYPT';
+  try{
+    const v2=parseV2Packet(ub64u(initHash));
+    if(v2){
+      $('openSkBox').classList.toggle('hid',v2.mName==='pass');$('openPwBox').classList.remove('hid');
+      $('openPass').placeholder=v2.mName==='x25519'?'OPTIONAL :S2 HIDDEN PASSKEY (BLANK FOR :S1)':'DECRYPT PASSKEY (:S1 DECOY OR :S2 HIDDEN)';
+      const badge=`XC2 · ${v2.mName.toUpperCase()}${v2.hasTtl?' · TTL ARMED':''}`;$('pktBadge').textContent=badge;$('teleLbl').textContent=badge;
+      if(v2.hasTtl){const tick=()=>{const rem=v2.expSec-Math.floor(Date.now()/1000);if(rem<=0){clearInterval(expTimer);history.replaceState(null,'',window.location.pathname);$('readMode').style.display='none';st('LINK EXPIRED & SCRUBBED','var(--alert)');showModal('LINK EXPIRED','This cipherlink exceeded its cryptographic TTL.','⏳');}else{$('pktBadge').textContent=`XC2 · ${v2.mName.toUpperCase()} · EXPIRES IN ${Math.floor(rem/60)}M ${String(rem%60).padStart(2,'0')}S`;}};tick();expTimer=setInterval(tick,1000);}
+    }else{$('openSkBox').classList.add('hid');$('pktBadge').textContent='V1 LEGACY · PASSKEY';}
+  }catch{$('pktBadge').textContent='ENCRYPTED FRAGMENT';}
+}else syncCreateUI();
+document.addEventListener('click',e=>{
+  const mEl=e.target.closest('[data-mode]');if(mEl){mode=mEl.dataset.mode;syncCreateUI();return;}
+  const tEl=e.target.closest('[data-ttl]');if(tEl){ttlSec=Number(tEl.dataset.ttl);document.querySelectorAll('[data-ttl]').forEach(el=>el.classList.toggle('on',Number(el.dataset.ttl)===ttlSec));updTelemetry();return;}
+  const act=e.target.closest('[data-act]');if(!act)return;const a=act.dataset.act;
+  if(a==='dual'){dual=!dual;syncCreateUI();}else if(a==='keydrawer')$('keyDrawer').classList.toggle('hid');
+  else if(a==='genkey')genKey();else if(a==='eye')togglePass(act.dataset.t,act);
+  else if(a==='gen')generateLink();else if(a==='dec')burnAndShow();
+  else if(a==='copyurl')copyText($('finalURL').textContent,'LINK COPIED');
+  else if(a==='copyout')copyText($('contentReveal').textContent,'SECRET COPIED');
+  else if(a==='copyid'){const v=$(act.dataset.t)?.value;if(v)copyText(v,'KEY COPIED');}
+  else if(a==='qr')openQrModal();else if(a==='wipe')wipeRam();
+  else if(a==='new')location.href=window.location.pathname;
+  else if(a==='closemodal')hideModal();else if(a==='closeqr')hideQrModal();
+});
+document.addEventListener('input',e=>{if(e.target.id==='msgBody'||e.target.id==='msgBody2')updTelemetry();});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+})();</script>
+</body>
+</html>

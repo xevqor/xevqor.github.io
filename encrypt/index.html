@@ -1,0 +1,4053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>XEVQOR // ENCRYPT — Hybrid X25519 + AES-256-GCM Stream Vault</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fmQJL01WedGgFnlO+PX2SM2LeHPMhabYDqadEux9kMw='; style-src 'sha256-fT4BDKMfyviGnAVtQbn32w17O/wEhVjSi7sK4cLyHYA='; img-src 'self' data: blob:; media-src blob:; frame-src blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+  <style>
+    :root {
+      --platinum: #e8ebf2;
+      --platinum-dim: rgba(232, 235, 242, 0.65);
+      --platinum-glow: rgba(220, 225, 240, 0.16);
+      --ice: #ffffff;
+      --alert: #ff4d4d;
+      --amber: #f5b942;
+      --emerald: #5ce1a6;
+      --cyan: #67d4ff;
+      --silver: #8a8c92;
+      --border: #1d1d21;
+      --input-bg: #000000;
+      --card: #050505;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #000000;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px;
+      color: #f5f5f7;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(100vw, 720px);
+      height: min(85vh, 720px);
+      background: radial-gradient(ellipse at center, rgba(220, 225, 240, 0.055) 0%, transparent 70%);
+      filter: blur(55px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .vault-card {
+      max-width: 600px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 1.65rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-ambient {
+      width: 100%;
+      height: 1px;
+      margin: 0 auto 1.1rem auto;
+      background: linear-gradient(90deg, transparent, var(--platinum), transparent);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
+    }
+
+    h1 {
+      font-family: 'Cinzel', 'Didot', 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      font-weight: 500;
+      font-size: 1.65rem;
+      letter-spacing: 5px;
+      text-align: center;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #a8adb8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.35rem;
+    }
+
+    .sub-spec {
+      text-align: center;
+      font-size: 0.52rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 0.45rem;
+    }
+
+    .cap-strip {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 0.55rem;
+    }
+
+    .cap-pill {
+      font-size: 0.48rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 0.22rem 0.52rem;
+      border-radius: 999px;
+      border: 1px solid #222229;
+      background: #09090c;
+      color: var(--silver);
+    }
+
+    .cap-pill.ok {
+      border-color: rgba(92, 225, 166, 0.38);
+      color: var(--emerald);
+    }
+
+    .cap-pill.warn {
+      border-color: rgba(245, 185, 66, 0.38);
+      color: var(--amber);
+    }
+
+    .clock-wrapper { text-align: center; margin-bottom: 1rem; }
+
+    #clock {
+      font-size: 0.54rem;
+      color: #6b6e75;
+      font-weight: 500;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #121215;
+      display: inline-block;
+      padding-bottom: 0.38rem;
+    }
+
+    button, label.dropzone, label.decoy-drop, label.mini-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 0.65rem;
+      background: #08080a;
+      padding: 4px;
+      border-radius: 0.9rem;
+      border: 1px solid #1b1b21;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      margin-top: 0.72rem;
+      background: #08080a;
+      padding: 4px;
+      border-radius: 0.9rem;
+      border: 1px solid #1b1b21;
+    }
+
+    .mode-tab, .auth-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 0.68rem;
+      padding: 0.48rem 0.4rem;
+      font-size: 0.53rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--silver);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mode-tab.active, .auth-tab.active {
+      background: #121217;
+      border-color: rgba(232, 235, 242, 0.32);
+      color: var(--ice);
+    }
+
+    .auth-tab.active[data-auth="x25519"], .auth-tab.active[data-auth="hybrid"] {
+      border-color: rgba(103, 212, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .mode-tab:active, .auth-tab:active { transform: scale(0.98); }
+
+    .dropzone {
+      display: block;
+      background: var(--input-bg);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 1rem;
+      padding: 1.15rem 1rem;
+      text-align: center;
+      font-size: 0.63rem;
+      color: var(--silver);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+    }
+
+    .dropzone:hover, .dropzone.active, .dropzone.dragover {
+      border-color: var(--platinum);
+      color: var(--platinum);
+      box-shadow: 0 0 22px var(--platinum-glow);
+    }
+
+    .dropzone:active {
+      transform: scale(0.99);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .dropzone.active { border-style: solid; }
+
+    .text-vault-box { display: none; }
+    .text-vault-box.show { display: block; }
+
+    .text-vault-box textarea, .asym-box textarea {
+      width: 100%;
+      min-height: 92px;
+      background: #000000;
+      border: 1px solid #26262e;
+      border-radius: 0.9rem;
+      padding: 0.78rem;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .text-vault-box textarea:focus, .asym-box textarea:focus {
+      border-color: var(--platinum);
+      box-shadow: 0 0 18px var(--platinum-glow);
+    }
+
+    .text-meta-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 0.45rem;
+    }
+
+    .text-meta-row input {
+      flex: 1;
+      background: #08080a;
+      border: 1px solid #222228;
+      border-radius: 0.7rem;
+      padding: 0.45rem 0.7rem;
+      color: var(--platinum);
+      font-size: 0.62rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+    }
+
+    #btnPickKeyfileText { padding: 0 0.75rem; }
+
+    .picker-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 0.55rem;
+    }
+
+    .mini-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #08080a;
+      border: 1px solid #25252d;
+      border-radius: 0.75rem;
+      padding: 0.54rem 0.45rem;
+      font-size: 0.51rem;
+      font-weight: 600;
+      letter-spacing: 1.1px;
+      color: var(--silver);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--platinum);
+      color: var(--platinum);
+      background: #0e0e12;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mini-btn.linked {
+      border-color: rgba(92, 225, 166, 0.55);
+      color: var(--emerald);
+      background: rgba(92, 225, 166, 0.06);
+    }
+
+    .mini-btn.cyan {
+      border-color: rgba(103, 212, 255, 0.4);
+      color: var(--cyan);
+    }
+
+    .filename {
+      font-size: 0.62rem;
+      text-align: center;
+      color: var(--ice);
+      margin-top: 0.55rem;
+      min-height: 0.9rem;
+      opacity: 0;
+      transition: 0.2s;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      word-break: break-all;
+    }
+
+    .filename.show { opacity: 1; }
+
+    .keyfile-badge {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(92, 225, 166, 0.07);
+      border: 1px solid rgba(92, 225, 166, 0.32);
+      border-radius: 0.75rem;
+      padding: 0.48rem 0.8rem;
+      margin-top: 0.5rem;
+      font-size: 0.55rem;
+      letter-spacing: 1px;
+      color: var(--emerald);
+    }
+
+    .keyfile-badge.show { display: flex; }
+
+    .keyfile-clear {
+      cursor: pointer;
+      color: var(--alert);
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+
+    .vh-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .input-field {
+      margin-top: 0.65rem;
+      position: relative;
+    }
+
+    .input-field input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid #26262e;
+      border-radius: 1rem;
+      padding: 0.82rem 2.5rem;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      letter-spacing: 1.4px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      text-align: center;
+    }
+
+    .input-field input::placeholder {
+      color: #50535a;
+      font-weight: 400;
+      letter-spacing: 1.1px;
+    }
+
+    .input-field.active input, .input-field input:focus {
+      border-color: var(--platinum);
+      box-shadow: 0 0 18px var(--platinum-glow);
+    }
+
+    .eye {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      opacity: 0.55;
+      color: var(--silver);
+      font-size: 0.9rem;
+      padding: 6px;
+      user-select: none;
+      transition: 0.15s;
+    }
+
+    .eye:hover, .eye:active { opacity: 1; color: var(--platinum); }
+
+    .entropy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.35rem;
+      padding: 0 0.4rem;
+      font-size: 0.5rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #5d6068;
+    }
+
+    .entropy-val.weak { color: var(--alert); }
+    .entropy-val.mod { color: var(--amber); }
+    .entropy-val.strong { color: var(--emerald); }
+
+    /* X25519 Asymmetric Workbench */
+    .asym-panel {
+      display: none;
+      margin-top: 0.7rem;
+      padding: 0.85rem;
+      border-radius: 1rem;
+      background: rgba(103, 212, 255, 0.03);
+      border: 1px solid rgba(103, 212, 255, 0.28);
+    }
+
+    .asym-panel.show { display: block; }
+
+    .asym-title {
+      font-size: 0.53rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.55rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .asym-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 0.6rem;
+    }
+
+    .brain-drawer {
+      display: none;
+      background: #060609;
+      border: 1px solid #1f2430;
+      border-radius: 0.8rem;
+      padding: 0.65rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .brain-drawer.show { display: block; }
+
+    .brain-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 6px;
+    }
+
+    .brain-grid input {
+      width: 100%;
+      background: #000;
+      border: 1px solid #262630;
+      border-radius: 0.6rem;
+      padding: 0.45rem 0.55rem;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.62rem;
+      outline: none;
+    }
+
+    .key-readout {
+      display: none;
+      background: #030305;
+      border: 1px solid #1e2530;
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.65rem;
+      margin-bottom: 0.6rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.56rem;
+      line-height: 1.55;
+      color: var(--platinum);
+      word-break: break-all;
+    }
+
+    .key-readout.show { display: block; }
+
+    .key-copy-row { display: flex; gap: 6px; margin-top: 0.4rem; }
+.key-readout { user-select: text; -webkit-user-select: text; }
+.manual-copy { display:none; margin-top:0.5rem; padding:0.5rem 0.6rem; border:1px solid rgba(245,185,66,0.42); border-radius:0.7rem; background:rgba(245,185,66,0.05); }
+.manual-copy.show { display:block; }
+.manual-copy-label { font-size:0.48rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--amber); margin-bottom:0.35rem; font-weight:700; }
+.manual-copy input { width:100%; background:#000; border:1px solid #2a2a32; border-radius:0.55rem; padding:0.5rem 0.6rem; color:var(--platinum); font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.58rem; outline:none; user-select:text; -webkit-user-select:text; }
+.mini-btn.copied { border-color:rgba(92,225,166,0.6); color:var(--emerald); background:rgba(92,225,166,0.08); }
+
+    .asym-box { margin-top: 0.45rem; }
+
+    .asym-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.5rem;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 0.3rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 0.72rem;
+    }
+
+    .opt-box {
+      background: #08080a;
+      border: 1px solid #1e1e24;
+      border-radius: 0.85rem;
+      padding: 0.52rem 0.68rem;
+    }
+
+    .opt-label {
+      display: block;
+      font-size: 0.49rem;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 0.28rem;
+    }
+
+    .opt-box select {
+      width: 100%;
+      background: #000000;
+      color: var(--platinum);
+      border: 1px solid #26262e;
+      border-radius: 0.55rem;
+      padding: 0.36rem 0.42rem;
+      font-size: 0.56rem;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .decoy-controls {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 6px;
+      margin-top: 0.72rem;
+    }
+
+    .decoy-toggle {
+      width: 100%;
+      background: #08080a;
+      border: 1px dashed #2e2e38;
+      border-radius: 0.9rem;
+      padding: 0.6rem 0.5rem;
+      font-size: 0.52rem;
+      font-weight: 600;
+      letter-spacing: 1.1px;
+      color: var(--silver);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .decoy-toggle:hover, .decoy-toggle.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(245, 185, 66, 0.05);
+    }
+
+    .decoy-toggle:active { transform: scale(0.985); }
+
+    .decoy-panel {
+      display: none;
+      margin-top: 0.65rem;
+      padding: 0.85rem;
+      border-radius: 1rem;
+      background: rgba(245, 185, 66, 0.03);
+      border: 1px solid rgba(245, 185, 66, 0.3);
+    }
+
+    .decoy-panel.show { display: block; }
+
+    .decoy-title {
+      font-size: 0.54rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.55rem;
+      text-align: center;
+    }
+
+    .decoy-drop {
+      display: block;
+      background: #000;
+      border: 1px dashed rgba(245, 185, 66, 0.42);
+      border-radius: 0.8rem;
+      padding: 0.8rem;
+      text-align: center;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--amber);
+      cursor: pointer;
+    }
+
+    .decoy-fname {
+      font-size: 0.58rem;
+      color: var(--ice);
+      text-align: center;
+      margin-top: 0.45rem;
+      word-break: break-all;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 1rem 0 0.55rem;
+    }
+
+    .btn-subrow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 0.55rem;
+    }
+
+    button.action-btn {
+      background: #09090c;
+      border: 1px solid #35353f;
+      padding: 0.86rem 0.5rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 0.6rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--platinum);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button.action-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border-color: var(--platinum);
+      box-shadow: 0 0 18px var(--platinum-glow);
+    }
+
+    button.action-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    button.ram-btn {
+      border-color: rgba(92, 225, 166, 0.42);
+      color: var(--emerald);
+    }
+
+    button.ram-btn:hover, button.ram-btn:active {
+      border-color: var(--emerald);
+      background: rgba(92, 225, 166, 0.12);
+      box-shadow: 0 0 18px rgba(92, 225, 166, 0.2);
+    }
+
+    button.rekey-btn {
+      border-color: rgba(103, 212, 255, 0.42);
+      color: var(--cyan);
+    }
+
+    button.rekey-btn:hover, button.rekey-btn:active {
+      border-color: var(--cyan);
+      background: rgba(103, 212, 255, 0.1);
+    }
+
+    button.inspect-btn {
+      border-color: rgba(232, 235, 242, 0.25);
+      color: var(--silver);
+    }
+
+    .wipe-btn {
+      width: 100%;
+      background: rgba(255, 77, 77, 0.04);
+      border: 1px solid rgba(255, 77, 77, 0.45);
+      border-radius: 2rem;
+      padding: 0.8rem;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      color: var(--alert);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wipe-btn:hover, .wipe-btn:active {
+      background: rgba(255, 77, 77, 0.16);
+      border-color: var(--alert);
+      color: #fff;
+    }
+
+    .wipe-btn:active { transform: scale(0.98); }
+
+    .progress-bar {
+      height: 3px;
+      background: #121215;
+      border-radius: 3px;
+      margin-top: 1rem;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--platinum), var(--ice));
+      transition: width 0.08s linear;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.57rem;
+      margin-top: 0.85rem;
+      color: var(--silver);
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      line-height: 1.45;
+    }
+
+    .status.err { color: var(--alert); }
+    .status.ok { color: var(--emerald); }
+    .status.warn { color: var(--amber); }
+
+    .percent {
+      text-align: center;
+      font-size: 0.54rem;
+      margin-top: 0.28rem;
+      color: var(--platinum);
+      letter-spacing: 1.2px;
+      font-weight: 600;
+    }
+
+    .inspect-box {
+      display: none;
+      margin-top: 0.9rem;
+      border: 1px solid #24242c;
+      border-radius: 0.9rem;
+      background: #08080b;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.6rem;
+      line-height: 1.5;
+      color: var(--platinum);
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    .inspect-box.show { display: block; }
+
+    /* O(1) Random-Access Bundle Index Drawer */
+    .seek-drawer {
+      display: none;
+      margin-top: 0.9rem;
+      border: 1px solid rgba(103, 212, 255, 0.35);
+      border-radius: 1rem;
+      background: #040608;
+      padding: 0.8rem;
+    }
+
+    .seek-drawer.show { display: block; }
+
+    .seek-title {
+      font-size: 0.53rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.55rem;
+      font-weight: 700;
+    }
+
+    .seek-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .seek-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #090c10;
+      border: 1px solid #1b222c;
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.6rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.58rem;
+      color: var(--platinum);
+    }
+
+    .seek-item-meta {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .seek-item-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .seek-mini {
+      background: #0f151d;
+      border: 1px solid rgba(103, 212, 255, 0.4);
+      border-radius: 0.45rem;
+      padding: 0.24rem 0.48rem;
+      font-size: 0.5rem;
+      font-weight: 700;
+      color: var(--cyan);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .ram-viewer {
+      display: none;
+      margin-top: 1rem;
+      border: 1px solid rgba(92, 225, 166, 0.35);
+      border-radius: 1rem;
+      background: #020203;
+      padding: 0.85rem;
+    }
+
+    .ram-viewer.show { display: block; }
+
+    .ram-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 0.65rem;
+      font-size: 0.55rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+
+    .ram-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ram-dl-btn {
+      background: rgba(92, 225, 166, 0.08);
+      border: 1px solid rgba(92, 225, 166, 0.4);
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.55rem;
+      color: var(--emerald);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .ram-timer {
+      color: var(--alert);
+      font-weight: 700;
+    }
+
+    .ram-select {
+      width: 100%;
+      background: #09090c;
+      color: var(--platinum);
+      border: 1px solid #26262e;
+      border-radius: 0.6rem;
+      padding: 0.45rem 0.55rem;
+      font-size: 0.58rem;
+      margin-bottom: 0.65rem;
+      display: none;
+    }
+
+    .ram-stage {
+      width: 100%;
+      max-height: 360px;
+      overflow: auto;
+      border-radius: 0.7rem;
+      background: #000;
+      border: 1px solid #18181d;
+    }
+
+    .ram-stage img { display: block; max-width: 100%; margin: 0 auto; }
+    .ram-stage iframe { width: 100%; height: 340px; border: 0; background: #111; }
+    .ram-stage pre {
+      padding: 0.8rem;
+      font-size: 0.68rem;
+      line-height: 1.45;
+      color: var(--platinum);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .ram-stage video, .ram-stage audio { width: 100%; display: block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      max-width: 440px;
+      width: 100%;
+      background: linear-gradient(180deg, #0b0b0e 0%, #050507 100%);
+      border: 1px solid rgba(232, 235, 242, 0.24);
+      border-radius: 1.4rem;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.96), 0 0 40px rgba(232, 235, 242, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 1.55rem 1.4rem;
+      text-align: center;
+    }
+
+    .modal-crest {
+      font-size: 0.52rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', 'Didot', 'Bodoni MT', Georgia, serif;
+      font-size: 1.12rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #b4b9c4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-desc {
+      font-size: 0.66rem;
+      line-height: 1.55;
+      color: var(--platinum-dim);
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-hash-preview {
+      background: #000000;
+      border: 1px solid #1e1e26;
+      border-radius: 0.8rem;
+      padding: 0.65rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.56rem;
+      line-height: 1.5;
+      color: var(--platinum);
+      text-align: left;
+      word-break: break-all;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-opsec {
+      font-size: 0.54rem;
+      line-height: 1.45;
+      letter-spacing: 0.6px;
+      color: var(--amber);
+      background: rgba(245, 185, 66, 0.06);
+      border: 1px solid rgba(245, 185, 66, 0.26);
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.7rem;
+      margin-bottom: 1.05rem;
+      text-align: left;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 8px;
+    }
+
+    .modal-yes {
+      background: linear-gradient(180deg, rgba(232, 235, 242, 0.16) 0%, rgba(232, 235, 242, 0.06) 100%);
+      border: 1px solid var(--platinum);
+      border-radius: 2rem;
+      padding: 0.78rem 0.6rem;
+      color: var(--ice);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .modal-no {
+      background: transparent;
+      border: 1px solid #2c2c35;
+      border-radius: 2rem;
+      padding: 0.78rem 0.6rem;
+      color: var(--silver);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.5rem;
+      margin-top: 1.15rem;
+      color: #4a4d56;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      border-top: 1px solid #111;
+      padding-top: 0.85rem;
+    }
+  
+    #mintedPrivLine{color:var(--amber);margin-top:3px}#btnCopyPub,#btnCopyPriv,#btnUsePair{flex:1}#slotCounter{color:var(--cyan)}#recipientPubKeys{min-height:64px}.mt-half{margin-top:.5rem}#btnWipe{border-radius:2rem}
+  </style>
+</head>
+<body>
+<div class="vault-card">
+  <div class="header-ambient"></div>
+  <h1>XEVQOR ENCRYPT</h1>
+  <div class="sub-spec">ENVELOPE-AEAD &bull; X25519 + SHA-512 &bull; O(1) BUNDLE SEEK</div>
+  <div class="cap-strip">
+    <span class="cap-pill" id="capX25519">X25519: CHECKING</span>
+    <span class="cap-pill" id="capComp">DEFLATE-RAW: CHECKING</span>
+    <span class="cap-pill" id="capStream">DISK STREAM: CHECKING</span>
+  </div>
+  <div class="clock-wrapper"><span id="clock"></span></div>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-tab active" id="tabFileMode">FILE / BUNDLE VAULT</button>
+    <button type="button" class="mode-tab" id="tabTextMode">RAW TEXT / NOTE VAULT</button>
+  </div>
+
+  <div id="fileModePanel">
+    <label for="file" class="dropzone" id="drop">&#x27E1; DROP FILE(S) OR TAP TO SELECT &#x27E1;</label>
+    <div class="picker-row">
+      <label for="folderInput" class="mini-btn" id="btnPickFolder">FOLDER</label>
+      <label for="keyfileInput" class="mini-btn" id="btnPickKeyfile">+ KEYFILE</label>
+      <button type="button" class="mini-btn" id="btnMintKeyfile">MINT 4KB KEY</button>
+    </div>
+  </div>
+
+  <div class="text-vault-box" id="textModePanel">
+    <textarea id="rawTextInput" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="PASTE OR TYPE SENSITIVE TEXT, SEED, JSON, OR NOTE TO SEAL INTO AN ENCRYPTED VAULT..."></textarea>
+    <div class="text-meta-row">
+      <input type="text" id="rawTextName" value="note.txt" placeholder="INTERNAL FILENAME (E.G. NOTE.TXT)">
+      <label for="keyfileInput" class="mini-btn" id="btnPickKeyfileText">+ KEYFILE</label>
+    </div>
+  </div>
+
+  <div class="filename" id="fname"></div>
+  <div class="keyfile-badge" id="kfBadge">
+    <span id="kfName">KEYFILE LINKED</span>
+    <span class="keyfile-clear" id="kfClear">[REMOVE]</span>
+  </div>
+
+  <input class="vh-file" type="file" id="file" multiple>
+  <input class="vh-file" type="file" id="folderInput" webkitdirectory directory multiple>
+  <input class="vh-file" type="file" id="keyfileInput">
+
+  <!-- AUTHENTICATION MODE SELECTOR -->
+  <div class="auth-tabs">
+    <button type="button" class="auth-tab active" data-auth="pass" id="authPassTab">PASSPHRASE (0x01)</button>
+    <button type="button" class="auth-tab" data-auth="x25519" id="authX25519Tab">X25519 PUBKEY (0x02)</button>
+    <button type="button" class="auth-tab" data-auth="hybrid" id="authHybridTab">HYBRID BOTH (0x03)</button>
+  </div>
+
+  <!-- PASSPHRASE CREDENTIALS -->
+  <div id="passCredSection">
+    <div class="input-field" id="box1">
+      <input type="password" id="pass" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="MASTER PASSPHRASE" autocomplete="off">
+      <span class="eye" data-eye="pass">&#128065;</span>
+    </div>
+    <div class="entropy-row">
+      <span>KEY ENTROPY ESTIMATE</span>
+      <span class="entropy-val" id="passStrength">0 BITS &bull; EMPTY</span>
+    </div>
+
+    <div class="input-field" id="box2">
+      <input type="password" id="pass2" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="CONFIRM PASSPHRASE (ENCRYPT / RE-KEY)" autocomplete="off">
+      <span class="eye" data-eye="pass2">&#128065;</span>
+    </div>
+  </div>
+
+  <!-- NATIVE X25519 ASYMMETRIC WORKBENCH -->
+  <div class="asym-panel" id="asymPanel">
+    <div class="asym-title">NATIVE WEBCRYPTO X25519 &bull; UP TO 4 RECIPIENT SLOTS</div>
+
+    <div class="asym-actions">
+      <button type="button" class="mini-btn cyan" id="btnMintX25519">MINT RANDOM X25519 PAIR</button>
+      <button type="button" class="mini-btn cyan" id="btnToggleBrain">BRAIN-KEY X25519 DERIVATION</button>
+    </div>
+
+    <div class="brain-drawer" id="brainDrawer">
+      <div class="brain-grid">
+        <input type="password" id="brainSecret" placeholder="BRAIN PHRASE (STATELESS)">
+        <input type="text" id="brainLabel" value="default" placeholder="LABEL (E.G. VAULT-1)">
+        <button type="button" class="mini-btn cyan" id="btnDeriveBrain">DERIVE</button>
+      </div>
+      <span class="entropy-val" id="brainStrength">0 BITS &bull; EMPTY</span>
+    </div>
+
+    <div class="key-readout" id="x25519Readout">
+      <div id="mintedPubLine"></div>
+      <div id="mintedPrivLine"></div>
+      <div class="key-copy-row">
+        <button type="button" class="mini-btn" id="btnCopyPub">COPY PUBKEY</button>
+        <button type="button" class="mini-btn" id="btnCopyPriv">COPY PRIVKEY</button>
+        <button type="button" class="mini-btn cyan" id="btnUsePair">LOAD INTO SLOTS</button>
+      </div>
+<div class="manual-copy" id="manualCopyBox">
+<div class="manual-copy-label">MANUAL COPY &bull; TAP AND HOLD, THEN SELECT ALL</div>
+<input type="text" id="manualCopyField" readonly spellcheck="false" autocapitalize="off" autocorrect="off">
+</div>
+    </div>
+
+    <div class="asym-box">
+      <div class="asym-label">
+        <span>RECIPIENT PUBLIC KEYS (1–4 LINES FOR ENCRYPT / RE-KEY)</span>
+        <span id="slotCounter">0 / 4 SLOTS</span>
+      </div>
+      <textarea id="recipientPubKeys" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="xqrpk1_... (ONE RECIPIENT PUBLIC KEY PER LINE, MAX 4)"></textarea>
+    </div>
+
+    <div class="input-field mt-half">
+      <input type="password" id="x25519PrivInput" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="YOUR X25519 PRIVATE KEY (xqrsk1_... FOR DECRYPT / RE-KEY)" autocomplete="off">
+      <span class="eye" data-eye="x25519PrivInput">&#128065;</span>
+    </div>
+  </div>
+
+  <!-- CRYPTO & STREAMING OPTIONS -->
+  <div class="options-grid">
+    <div class="opt-box">
+      <label class="opt-label" for="kdfSelect">KDF PROFILE (STORED IN HEADER)</label>
+      <select id="kdfSelect">
+        <option value="1">1.2M ROUNDS (STANDARD)</option>
+        <option value="2">3.0M ROUNDS (PARANOID)</option>
+      </select>
+    </div>
+    <div class="opt-box">
+      <label class="opt-label" for="compSelect">PRE-ENCRYPT COMPRESSION</label>
+      <select id="compSelect">
+        <option value="0">OFF (RAW STREAM STORE)</option>
+        <option value="1">ON (NATIVE DEFLATE-RAW)</option>
+      </select>
+    </div>
+    <div class="opt-box">
+      <label class="opt-label" for="padSelect">ANTI-ANALYSIS PADDING</label>
+      <select id="padSelect">
+        <option value="0">NONE (16 KB META FIXED)</option>
+        <option value="1048576">1 MB BUCKET ALIGN</option>
+        <option value="10485760">10 MB BUCKET ALIGN</option>
+        <option value="52428800">50 MB BUCKET ALIGN</option>
+        <option value="104857600">100 MB BUCKET ALIGN</option>
+      </select>
+    </div>
+    <div class="opt-box">
+      <label class="opt-label" for="ttlSelect">RAM VIEWER AUTO-WIPE</label>
+      <select id="ttlSelect">
+        <option value="45">45 SECONDS</option>
+        <option value="15">15 SECONDS</option>
+        <option value="120">120 SECONDS</option>
+        <option value="0">MANUAL WIPE ONLY</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="decoy-controls">
+    <button type="button" class="decoy-toggle" id="btnDecoyToggle">+ HIDDEN DECOY VOLUME</button>
+    <button type="button" class="decoy-toggle" id="btnProbeToggle">PROBE HIDDEN: OFF</button>
+  </div>
+
+  <div class="decoy-panel" id="decoyPanel">
+    <div class="decoy-title">DUAL-VOLUME CONTAINER &bull; OUTER = COVER &bull; HIDDEN = REAL</div>
+    <label for="hiddenFiles" class="decoy-drop" id="hiddenDrop">&#x27E1; SELECT HIDDEN (REAL) FILE(S) &#x27E1;</label>
+    <div class="decoy-fname" id="hiddenFname"></div>
+    <input class="vh-file" type="file" id="hiddenFiles" multiple>
+    <div class="input-field">
+      <input type="password" id="hiddenPass" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="HIDDEN VOLUME PASSPHRASE" autocomplete="off">
+      <span class="eye" data-eye="hiddenPass">&#128065;</span>
+    </div>
+    <div class="entropy-row">
+      <span>HIDDEN ENTROPY</span>
+      <span class="entropy-val" id="hiddenStrength">0 BITS &bull; EMPTY</span>
+    </div>
+    <div class="input-field">
+      <input type="password" id="hiddenPass2" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="CONFIRM HIDDEN PASSPHRASE" autocomplete="off">
+      <span class="eye" data-eye="hiddenPass2">&#128065;</span>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button type="button" class="action-btn" id="btnEnc">ENCRYPT</button>
+    <button type="button" class="action-btn" id="btnDec">DECRYPT</button>
+    <button type="button" class="action-btn ram-btn" id="btnRam">RAM VIEW / SEEK</button>
+    <button type="button" class="action-btn inspect-btn" id="btnInspect">INSPECT .XQR</button>
+  </div>
+
+  <div class="btn-subrow">
+    <button type="button" class="action-btn rekey-btn" id="btnRekey">RE-KEY SLOTS (INSTANT)</button>
+    <button type="button" class="wipe-btn" id="btnWipe">WIPE SYSTEM</button>
+  </div>
+
+  <div class="progress-bar" id="bar"><div class="progress-fill" id="fill"></div></div>
+  <div class="status" id="status">IDLE &bull; VAULT READY</div>
+  <div class="percent" id="percent"></div>
+
+  <div class="inspect-box" id="inspectBox"></div>
+
+  <!-- O(1) RANDOM-ACCESS BUNDLE DRAWER -->
+  <div class="seek-drawer" id="seekDrawer">
+    <div class="seek-title" id="seekTitle">O(1) RANDOM-ACCESS BUNDLE INDEX (ZERO FULL-ARCHIVE DECRYPTION)</div>
+    <div class="seek-list" id="seekList"></div>
+  </div>
+
+  <div class="ram-viewer" id="ramViewer">
+    <div class="ram-bar">
+      <span>EPHEMERAL RAM SANDBOX</span>
+      <div class="ram-actions">
+        <button type="button" class="ram-dl-btn" id="btnRamDownload">DOWNLOAD FILE</button>
+        <span class="ram-timer" id="ramTimer">MANUAL</span>
+      </div>
+    </div>
+    <select class="ram-select" id="ramFileSelect"></select>
+    <div class="ram-stage" id="ramStage"></div>
+  </div>
+
+  <footer>XEVQOR &bull; ENVELOPE-AEAD &bull; X25519 / AES-256-GCM</footer>
+</div>
+
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal-card">
+    <div class="modal-crest">VAULT SEALED &bull; INTEGRITY PROOF READY</div>
+    <div class="modal-title">EXPORT HASH RECEIPT?</div>
+    <div class="modal-desc">Generate and download a private <strong>.sha256.txt</strong> verification certificate containing pre-encryption source hashes and the post-encryption container fingerprint?</div>
+    <div class="modal-hash-preview" id="modalPreview"></div>
+    <div class="modal-opsec"><strong>OPSEC NOTICE:</strong> Keep this receipt strictly confidential and isolated from your encrypted archive. Never store it side-by-side on public cloud storage.</div>
+    <div class="modal-btns">
+      <button type="button" class="modal-yes" id="btnReceiptYes">YES &mdash; EXPORT .TXT</button>
+      <button type="button" class="modal-no" id="btnReceiptNo">NO &mdash; DISMISS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // --- PROTOCOL CONSTANTS ---
+  const CHUNK_SIZE = 10 * 1024 * 1024; // 10 MB
+  const V1_META_FIXED_LEN = 1024;
+  const V1_META_CIPHER_LEN = V1_META_FIXED_LEN + 16;
+
+  // XQR2 Binary Geometry
+  const V2_HEADER_LEN = 48;          // 0x00..0x2F
+  const V2_SLOT_COUNT = 4;           // Fixed 4 recipient slots per volume
+  const V2_SLOT_LEN = 92;            // 32B pk_E + 12B IV + 48B wrapped FEK (32B + 16B GCM tag)
+  const V2_KEYRING_LEN = V2_SLOT_COUNT * V2_SLOT_LEN; // 368 bytes
+  const V2_META_FIXED_LEN = 16384;   // 16 KB encrypted manifest
+  const V2_META_CIPHER_LEN = V2_META_FIXED_LEN + 16; // 16400 bytes
+  const V2_OUTER_META_OFF = V2_HEADER_LEN + V2_KEYRING_LEN; // 48 + 368 = 416
+  const V2_OUTER_CHUNK_OFF = V2_OUTER_META_OFF + 12 + V2_META_CIPHER_LEN; // 416 + 12 + 16400 = 16828
+
+  const HIDDEN_ALIGN = 1048576;      // 1 MB page alignment
+  const FALLBACK_RAM_LIMIT = 536870912; // 512 MB fallback RAM cap
+  const RAM_VIEW_LIMIT = 268435456;     // 256 MB RAM sandbox cap
+
+  // Static 16-byte ASN.1 PKCS#8 wrapper prefix for 32-byte raw X25519 private scalar (RFC 8410)
+  const X25519_PKCS8_PREFIX = new Uint8Array([
+    0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
+    0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20
+  ]);
+
+  const $ = (id) => document.getElementById(id);
+  const drop = $("drop");
+  const fileInput = $("file");
+  const folderInput = $("folderInput");
+  const keyfileInput = $("keyfileInput");
+  const fname = $("fname");
+  const kfBadge = $("kfBadge");
+  const kfName = $("kfName");
+  const btnPickKeyfile = $("btnPickKeyfile");
+  const btnPickKeyfileText = $("btnPickKeyfileText");
+  const tabFileMode = $("tabFileMode");
+  const tabTextMode = $("tabTextMode");
+  const fileModePanel = $("fileModePanel");
+  const textModePanel = $("textModePanel");
+  const rawTextInput = $("rawTextInput");
+  const rawTextName = $("rawTextName");
+  const box1 = $("box1");
+  const box2 = $("box2");
+  const pass = $("pass");
+  const pass2 = $("pass2");
+  const passStrength = $("passStrength");
+  const hiddenStrength = $("hiddenStrength");
+  const kdfSelect = $("kdfSelect");
+  const compSelect = $("compSelect");
+  const padSelect = $("padSelect");
+  const ttlSelect = $("ttlSelect");
+  const btnDecoyToggle = $("btnDecoyToggle");
+  const btnProbeToggle = $("btnProbeToggle");
+  const decoyPanel = $("decoyPanel");
+  const hiddenFilesInput = $("hiddenFiles");
+  const hiddenFname = $("hiddenFname");
+  const hiddenPass = $("hiddenPass");
+  const hiddenPass2 = $("hiddenPass2");
+  const statusDiv = $("status");
+  const percentDiv = $("percent");
+  const fillDiv = $("fill");
+  const barDiv = $("bar");
+  const inspectBox = $("inspectBox");
+  const seekDrawer = $("seekDrawer");
+  const seekTitle = $("seekTitle");
+  const seekList = $("seekList");
+  const ramViewer = $("ramViewer");
+  const ramTimer = $("ramTimer");
+  const ramFileSelect = $("ramFileSelect");
+  const ramStage = $("ramStage");
+  const receiptModal = $("receiptModal");
+  const modalPreview = $("modalPreview");
+
+  const passCredSection = $("passCredSection");
+  const asymPanel = $("asymPanel");
+  const brainDrawer = $("brainDrawer");
+  const x25519Readout = $("x25519Readout");
+  const recipientPubKeys = $("recipientPubKeys");
+  const x25519PrivInput = $("x25519PrivInput");
+  const slotCounter = $("slotCounter");
+
+  let inputMode = "file";
+  let authMode = "pass"; // "pass" (0x01) | "x25519" (0x02) | "hybrid" (0x03)
+  let selectedFiles = [];
+  let hiddenSelectedFiles = [];
+  let selectedKeyfile = null;
+  let decoyEnabled = false;
+  let probeHiddenEnabled = false;
+  let jobId = 0;
+  let activeUrls = [];
+  let sensitiveBuffers = [];
+  let ramEntries = [];
+  let currentRamIdx = 0;
+  let wipeInterval = null;
+  let pendingReceipt = null;
+  let lastMintedPubStr = "";
+  let lastMintedPrivStr = "";
+let privWipeTimer = null;
+  let nativeX25519Supported = false;
+  let nativeCompressionSupported = false;
+
+  // --- FEATURE CAPABILITY PROBES ---
+  (async () => {
+    const capX = $("capX25519");
+    const capC = $("capComp");
+    const capS = $("capStream");
+
+    try {
+      if (window.crypto && crypto.subtle) {
+        const kp = await crypto.subtle.generateKey("X25519", true, ["deriveBits"]);
+        if (kp && kp.publicKey && kp.privateKey) {
+          nativeX25519Supported = true;
+          capX.textContent = "X25519: NATIVE OK";
+          capX.classList.add("ok");
+        }
+      }
+    } catch (_) {
+      capX.textContent = "X25519: UNSUPPORTED";
+      capX.classList.add("warn");
+    }
+
+    if (typeof CompressionStream === "function" && typeof DecompressionStream === "function") {
+      nativeCompressionSupported = true;
+      capC.textContent = "DEFLATE-RAW: NATIVE OK";
+      capC.classList.add("ok");
+    } else {
+      capC.textContent = "DEFLATE-RAW: N/A";
+      capC.classList.add("warn");
+    }
+
+    if (typeof window.showSaveFilePicker === "function") {
+      capS.textContent = "DISK STREAM: FS-ACCESS";
+      capS.classList.add("ok");
+    } else {
+      capS.textContent = "DISK STREAM: 512MB RAM CAP";
+      capS.classList.add("warn");
+    }
+  })();
+
+  function setStatus(msg, tone = "") {
+    statusDiv.textContent = msg;
+    statusDiv.className = "status" + (tone ? " " + tone : "");
+  }
+
+  function clearProgressUi() {
+    barDiv.style.display = "none";
+    fillDiv.style.width = "0%";
+    percentDiv.textContent = "";
+  }
+
+  function hex(u8) {
+    return Array.from(u8).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function toBase64Url(u8) {
+    let bin = "";
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function fromBase64Url(str) {
+    const clean = str.trim().replace(/-/g, "+").replace(/_/g, "/");
+    const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
+    const bin = atob(clean + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return "0 B";
+    const k = 1024;
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+    return (bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2) + " " + units[i];
+  }
+
+  function sanitizeRelPath(raw) {
+    const clean = String(raw || "file.bin")
+      .replace(/\\/g, "/")
+      .split("/")
+      .filter((seg) => seg && seg !== "." && seg !== "..")
+      .map((seg) => seg.replace(/[\x00-\x1f:*?"<>|]+/g, "_").replace(/^\.+/, ""))
+      .filter(Boolean)
+      .join("/");
+    return clean || "file.bin";
+  }
+
+  function trackUrl(url) {
+    activeUrls.push(url);
+    return url;
+  }
+
+  function closeReceiptModal() {
+    receiptModal.classList.remove("show");
+    pendingReceipt = null;
+  }
+
+  function purgeSensitiveMemory() {
+    if (wipeInterval) {
+      clearInterval(wipeInterval);
+      wipeInterval = null;
+    }
+    for (const u8 of sensitiveBuffers) {
+      try { u8.fill(0); } catch (_) {}
+    }
+    sensitiveBuffers = [];
+    ramEntries = [];
+    currentRamIdx = 0;
+    for (const url of activeUrls) {
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }
+    activeUrls = [];
+    ramStage.innerHTML = "";
+    ramFileSelect.innerHTML = "";
+    ramFileSelect.style.display = "none";
+    ramViewer.classList.remove("show");
+    inspectBox.classList.remove("show");
+    inspectBox.textContent = "";
+    seekDrawer.classList.remove("show");
+    seekList.innerHTML = "";
+    closeReceiptModal();
+  }
+
+  function updateClock() {
+    $("clock").textContent = new Date().toUTCString();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function evaluateEntropy(str, outEl) {
+    if (!str) {
+      outEl.textContent = "0 BITS • EMPTY";
+      outEl.className = "entropy-val";
+      return;
+    }
+    let pool = 0;
+    if (/[a-z]/.test(str)) pool += 26;
+    if (/[A-Z]/.test(str)) pool += 26;
+    if (/[0-9]/.test(str)) pool += 10;
+    if (/[^a-zA-Z0-9]/.test(str)) pool += 33;
+    const uniq = new Set(str).size;
+    const bits = Math.round(str.length * Math.log2(Math.max(pool, 1)) * (0.4 + 0.6 * uniq / str.length));
+    if (bits < 55) {
+      outEl.textContent = `${bits} BITS • WEAK`;
+      outEl.className = "entropy-val weak";
+    } else if (bits < 85) {
+      outEl.textContent = `${bits} BITS • MODERATE`;
+      outEl.className = "entropy-val mod";
+    } else {
+      outEl.textContent = `${bits} BITS • SOVEREIGN`;
+      outEl.className = "entropy-val strong";
+    }
+  }
+
+  pass.addEventListener("input", () => evaluateEntropy(pass.value, passStrength));
+  hiddenPass.addEventListener("input", () => evaluateEntropy(hiddenPass.value, hiddenStrength));
+
+  function setInputMode(mode) {
+    inputMode = mode;
+    tabFileMode.classList.toggle("active", mode === "file");
+    tabTextMode.classList.toggle("active", mode === "text");
+    fileModePanel.style.display = mode === "file" ? "block" : "none";
+    textModePanel.classList.toggle("show", mode === "text");
+    if (mode === "text") {
+      box1.classList.add("active");
+      box2.classList.add("active");
+      setStatus("TEXT VAULT MODE READY", "");
+    } else if (!selectedFiles.length) {
+      setStatus("IDLE • VAULT READY", "");
+    }
+  }
+
+  tabFileMode.addEventListener("click", () => setInputMode("file"));
+  tabTextMode.addEventListener("click", () => setInputMode("text"));
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.querySelectorAll(".auth-tab").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-auth") === mode);
+    });
+    passCredSection.style.display = (mode === "pass" || mode === "hybrid") ? "block" : "none";
+    asymPanel.classList.toggle("show", mode === "x25519" || mode === "hybrid");
+  }
+
+  document.querySelectorAll(".auth-tab").forEach((el) => {
+    el.addEventListener("click", () => setAuthMode(el.getAttribute("data-auth")));
+  });
+
+  function describeSelection(files) {
+    if (!files.length) return "";
+    const total = files.reduce((acc, f) => acc + f.size, 0);
+    if (files.length === 1) return `${files[0].name} (${formatBytes(total)})`;
+    return `${files.length} FILES BUNDLED (${formatBytes(total)})`;
+  }
+
+  function bindPrimaryFiles(fileList) {
+    selectedFiles = Array.from(fileList || []);
+    if (!selectedFiles.length) return;
+    drop.classList.add("active");
+    fname.textContent = describeSelection(selectedFiles);
+    fname.classList.add("show");
+    box1.classList.add("active");
+    box2.classList.add("active");
+    setStatus("READY", "");
+  }
+
+  fileInput.addEventListener("change", () => bindPrimaryFiles(fileInput.files));
+  folderInput.addEventListener("change", () => bindPrimaryFiles(folderInput.files));
+
+  ["dragenter", "dragover"].forEach((ev) => {
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove("dragover");
+    });
+  });
+  drop.addEventListener("drop", (e) => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      bindPrimaryFiles(e.dataTransfer.files);
+    }
+  });
+
+  function linkKeyfile(blobOrFile, label) {
+    selectedKeyfile = blobOrFile;
+    kfName.textContent = `KEYFILE: ${label} (${formatBytes(blobOrFile.size)})`;
+    kfBadge.classList.add("show");
+    btnPickKeyfile.classList.add("linked");
+    btnPickKeyfileText.classList.add("linked");
+  }
+
+  keyfileInput.addEventListener("change", () => {
+    const kf = keyfileInput.files[0];
+    if (!kf) return;
+    linkKeyfile(kf, kf.name);
+  });
+
+  $("btnMintKeyfile").addEventListener("click", () => {
+    const rawKey = crypto.getRandomValues(new Uint8Array(4096));
+    const blob = new Blob([rawKey], { type: "application/octet-stream" });
+    rawKey.fill(0);
+    const kName = `xevqor-${(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000))}.key`;
+    linkKeyfile(blob, kName);
+    const url = trackUrl(URL.createObjectURL(blob));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = kName;
+    a.click();
+    setStatus(`MINTED & LINKED ${kName} — SAVE IT SAFELY`, "ok");
+  });
+
+  $("kfClear").addEventListener("click", () => {
+    selectedKeyfile = null;
+    keyfileInput.value = "";
+    kfBadge.classList.remove("show");
+    btnPickKeyfile.classList.remove("linked");
+    btnPickKeyfileText.classList.remove("linked");
+  });
+
+  // --- NATIVE X25519 KEYPAIR MINTING & BRAIN-KEY DERIVATION ---
+
+  function parseRecipientPublicKeys() {
+    const lines = recipientPubKeys.value
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length > V2_SLOT_COUNT) {
+      throw new Error(`MAX ${V2_SLOT_COUNT} RECIPIENT PUBLIC KEYS ALLOWED`);
+    }
+    const keys = [];
+    for (const line of lines) {
+      if (!line.startsWith("xqrpk1_")) {
+        throw new Error("RECIPIENT PUBLIC KEY MUST START WITH xqrpk1_");
+      }
+      const raw = fromBase64Url(line.slice(7));
+      if (raw.byteLength !== 32) {
+        throw new Error("INVALID X25519 PUBLIC KEY LENGTH (EXPECTED 32 BYTES)");
+      }
+      keys.push(raw);
+    }
+    return keys;
+  }
+
+  recipientPubKeys.addEventListener("input", () => {
+    const count = recipientPubKeys.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
+    slotCounter.textContent = `${Math.min(count, 4)} / 4 SLOTS`;
+    slotCounter.style.color = count > 4 ? "var(--alert)" : "var(--cyan)";
+  });
+
+  async function copyToClipboard(text) {
+try {
+if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+await navigator.clipboard.writeText(text); return "api";
+}
+} catch (_) {}
+try {
+const ta = document.createElement("textarea");
+ta.value = text; ta.setAttribute("readonly","");
+ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:0;box-shadow:none;background:transparent;opacity:0;";
+document.body.appendChild(ta); ta.focus(); ta.select();
+ta.setSelectionRange(0, String(text).length);
+const ok = document.execCommand("copy");
+document.body.removeChild(ta);
+if (ok) return "dom";
+} catch (_) {}
+return null;
+}
+function showManualCopy(text) {
+const box = $("manualCopyBox"), field = $("manualCopyField");
+if (!box || !field) return;
+field.value = text; box.classList.add("show");
+setTimeout(() => { try { field.focus(); field.select(); field.setSelectionRange(0, String(text).length); } catch (_) {} }, 60);
+}
+function hideManualCopy() {
+const box = $("manualCopyBox"), field = $("manualCopyField");
+if (box) box.classList.remove("show");
+if (field) field.value = "";
+}
+function armPrivClipboardWipe(snap) {
+if (privWipeTimer) { clearTimeout(privWipeTimer); privWipeTimer = null; }
+privWipeTimer = setTimeout(async () => {
+privWipeTimer = null;
+let mine = true;
+try {
+if (navigator.clipboard && navigator.clipboard.readText) mine = ((await navigator.clipboard.readText()) === snap);
+} catch (_) {}
+if (!mine) return;
+const w = await copyToClipboard("");
+setStatus(w ? "CLIPBOARD AUTO-WIPED AFTER 45S" : "45S ELAPSED - CLEAR CLIPBOARD MANUALLY", w ? "ok" : "warn");
+}, 45000);
+}
+async function handleKeyCopy(kind) {
+const isPriv = kind === "priv";
+const val = isPriv ? lastMintedPrivStr : lastMintedPubStr;
+const btn = isPriv ? $("btnCopyPriv") : $("btnCopyPub");
+if (!val) { hideManualCopy(); setStatus("NOTHING TO COPY - MINT OR DERIVE A KEYPAIR FIRST","err"); return; }
+const label = btn.textContent;
+btn.disabled = true;
+const mode = await copyToClipboard(val);
+btn.disabled = false;
+if (mode) {
+hideManualCopy();
+btn.textContent = "COPIED"; btn.classList.add("copied");
+setTimeout(() => { btn.textContent = label; btn.classList.remove("copied"); }, 1600);
+if (isPriv) {
+setStatus("PRIVATE KEY COPIED [" + (mode === "api" ? "CLIPBOARD API" : "DOM FALLBACK") + "] - WIPE IN 45S","warn");
+armPrivClipboardWipe(val);
+} else {
+setStatus("PUBLIC KEY COPIED [" + (mode === "api" ? "CLIPBOARD API" : "DOM FALLBACK") + "]","ok");
+}
+} else {
+showManualCopy(val);
+setStatus("CLIPBOARD BLOCKED - MANUAL FIELD OPEN, TAP AND HOLD TO SELECT","warn");
+}
+}
+function showMintedPair(pubBytes, privSeedBytes, label) {
+    lastMintedPubStr = "xqrpk1_" + toBase64Url(pubBytes);
+    lastMintedPrivStr = "xqrsk1_" + toBase64Url(privSeedBytes);
+    $("mintedPubLine").textContent = `PUB (${label}): ${lastMintedPubStr}`;
+    $("mintedPrivLine").textContent = `PRIV (SECRET): ${lastMintedPrivStr}`;
+    hideManualCopy();
+    x25519Readout.classList.add("show");
+  }
+
+  $("btnMintX25519").addEventListener("click", async () => {
+    try {
+      if (!nativeX25519Supported) throw new Error("BROWSER DOES NOT SUPPORT NATIVE X25519");
+      const kp = await crypto.subtle.generateKey("X25519", true, ["deriveBits"]);
+      const pubRaw = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+      const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
+      const seed32 = pkcs8.slice(pkcs8.byteLength - 32);
+      showMintedPair(pubRaw, seed32, "RANDOM CSPRNG");
+      pkcs8.fill(0);
+      seed32.fill(0);
+      setStatus("X25519 KEYPAIR MINTED IN RAM", "ok");
+    } catch (e) {
+      setStatus("X25519 MINT FAILED: " + (e.message || e), "err");
+    }
+  });
+
+  $("btnToggleBrain").addEventListener("click", () => {
+    brainDrawer.classList.toggle("show");
+  });
+
+  $("brainSecret").addEventListener("input", (e) => evaluateEntropy(e.target.value, $("brainStrength")));
+
+  $("btnDeriveBrain").addEventListener("click", async () => {
+    try {
+      if (!nativeX25519Supported) throw new Error("BROWSER DOES NOT SUPPORT NATIVE X25519");
+      const phrase = $("brainSecret").value;
+      const lbl = ($("brainLabel").value || "default").trim();
+      if (!phrase) throw new Error("ENTER BRAIN PHRASE");
+      setStatus("DERIVING DETERMINISTIC X25519 FROM BRAIN KEY...", "");
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(phrase), { name: "PBKDF2" }, false, ["deriveBits"]);
+      const seedBuf = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: enc.encode("xevqor.xqr2.x25519:" + lbl), iterations: 1200000, hash: "SHA-512" },
+        baseKey,
+        256
+      );
+      const seed32 = new Uint8Array(seedBuf);
+      // Wrap 32-byte seed into 48-byte PKCS#8 structure and derive matching public key via JWK roundtrip
+      const pkcs8 = new Uint8Array(48);
+      pkcs8.set(X25519_PKCS8_PREFIX, 0);
+      pkcs8.set(seed32, 16);
+      const privKey = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "X25519" }, true, ["deriveBits"]);
+      const jwk = await crypto.subtle.exportKey("jwk", privKey);
+      const pubRaw = fromBase64Url(jwk.x);
+      showMintedPair(pubRaw, seed32, `BRAIN:${lbl}`);
+      pkcs8.fill(0);
+      seed32.fill(0);
+      setStatus(`DETERMINISTIC X25519 DERIVED (${lbl})`, "ok");
+    } catch (e) {
+      setStatus("BRAIN-KEY X25519 FAILED: " + (e.message || e), "err");
+    }
+  });
+
+  $("btnCopyPub").addEventListener("click", () => { handleKeyCopy("pub"); });
+$("btnCopyPriv").addEventListener("click", () => { handleKeyCopy("priv"); });
+$("manualCopyField").addEventListener("click", (e) => {
+try { e.target.select(); e.target.setSelectionRange(0, e.target.value.length); } catch (_) {}
+});
+
+  $("btnUsePair").addEventListener("click", () => {
+    if (!lastMintedPubStr || !lastMintedPrivStr) return;
+    const existing = recipientPubKeys.value.trim();
+    if (!existing) recipientPubKeys.value = lastMintedPubStr;
+    else if (!existing.includes(lastMintedPubStr)) recipientPubKeys.value = existing + "\n" + lastMintedPubStr;
+    recipientPubKeys.dispatchEvent(new Event("input"));
+    x25519PrivInput.value = lastMintedPrivStr;
+    setStatus("LOADED INTO RECIPIENT & PRIVATE SLOTS", "ok");
+  });
+
+  function syncProbeUi() {
+    btnProbeToggle.classList.toggle("active", probeHiddenEnabled);
+    btnProbeToggle.textContent = probeHiddenEnabled ? "PROBE HIDDEN: ON" : "PROBE HIDDEN: OFF";
+  }
+
+  btnDecoyToggle.addEventListener("click", () => {
+    decoyEnabled = !decoyEnabled;
+    btnDecoyToggle.classList.toggle("active", decoyEnabled);
+    decoyPanel.classList.toggle("show", decoyEnabled);
+    if (decoyEnabled && !probeHiddenEnabled) {
+      probeHiddenEnabled = true;
+      syncProbeUi();
+    }
+  });
+
+  btnProbeToggle.addEventListener("click", () => {
+    probeHiddenEnabled = !probeHiddenEnabled;
+    syncProbeUi();
+  });
+
+  hiddenFilesInput.addEventListener("change", () => {
+    hiddenSelectedFiles = Array.from(hiddenFilesInput.files || []);
+    hiddenFname.textContent = describeSelection(hiddenSelectedFiles);
+  });
+
+  document.querySelectorAll("[data-eye]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const target = $(el.getAttribute("data-eye"));
+      if (target) target.type = target.type === "password" ? "text" : "password";
+    });
+  });
+
+  function wipe() {
+    jobId++;
+    purgeSensitiveMemory();
+    selectedFiles = [];
+    hiddenSelectedFiles = [];
+    selectedKeyfile = null;
+    decoyEnabled = false;
+    probeHiddenEnabled = false;
+    if (privWipeTimer) { clearTimeout(privWipeTimer); privWipeTimer = null; }
+hideManualCopy();
+lastMintedPubStr = "";
+lastMintedPrivStr = "";
+    fileInput.value = "";
+    folderInput.value = "";
+    keyfileInput.value = "";
+    hiddenFilesInput.value = "";
+    rawTextInput.value = "";
+    rawTextName.value = "note.txt";
+    recipientPubKeys.value = "";
+    recipientPubKeys.dispatchEvent(new Event("input"));
+    x25519PrivInput.value = "";
+    $("brainSecret").value = "";
+    $("mintedPubLine").textContent = "";
+    $("mintedPrivLine").textContent = "";
+    x25519Readout.classList.remove("show");
+    fname.textContent = "";
+    fname.classList.remove("show");
+    hiddenFname.textContent = "";
+    drop.classList.remove("active");
+    kfBadge.classList.remove("show");
+    btnPickKeyfile.classList.remove("linked");
+    btnPickKeyfileText.classList.remove("linked");
+    btnDecoyToggle.classList.remove("active");
+    syncProbeUi();
+    decoyPanel.classList.remove("show");
+    box1.classList.remove("active");
+    box2.classList.remove("active");
+    pass.value = "";
+    pass2.value = "";
+    hiddenPass.value = "";
+    hiddenPass2.value = "";
+    evaluateEntropy("", passStrength);
+    evaluateEntropy("", hiddenStrength);
+    if ($("brainStrength")) evaluateEntropy("", $("brainStrength"));
+    padSelect.value = "0";
+    compSelect.value = "0";
+    kdfSelect.value = "1";
+    barDiv.style.display = "none";
+    fillDiv.style.width = "0%";
+    percentDiv.textContent = "";
+    setStatus("SYSTEM WIPED", "");
+  }
+
+  $("btnWipe").addEventListener("click", wipe);
+
+  function assertWebCrypto() {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error("WEBCRYPTO REQUIRES HTTPS OR LOCALHOST");
+    }
+  }
+
+  // --- TRUE NIST FIPS 180-4 STREAMING SHA-256 HASHER (O(1) RAM FOR ANY FILE SIZE) ---
+
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  class Sha256Stream {
+    constructor() {
+      this.h = new Uint32Array([
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ]);
+      this.block = new Uint8Array(64);
+      this.blockLen = 0;
+      this.totalBytes = 0;
+      this.w = new Uint32Array(64);
+      this._finalized = false;
+    }
+
+    _compress(blk) {
+      const w = this.w;
+      for (let i = 0; i < 16; i++) {
+        const j = i * 4;
+        w[i] = ((blk[j] << 24) | (blk[j + 1] << 16) | (blk[j + 2] << 8) | blk[j + 3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = this.h[0], b = this.h[1], c = this.h[2], d = this.h[3];
+      let e = this.h[4], f = this.h[5], g = this.h[6], h = this.h[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      this.h[0] = (this.h[0] + a) >>> 0;
+      this.h[1] = (this.h[1] + b) >>> 0;
+      this.h[2] = (this.h[2] + c) >>> 0;
+      this.h[3] = (this.h[3] + d) >>> 0;
+      this.h[4] = (this.h[4] + e) >>> 0;
+      this.h[5] = (this.h[5] + f) >>> 0;
+      this.h[6] = (this.h[6] + g) >>> 0;
+      this.h[7] = (this.h[7] + h) >>> 0;
+    }
+
+    update(u8) {
+      if (this._finalized) throw new Error("SHA256 STREAM ALREADY FINALIZED");
+      let off = 0;
+      const len = u8.byteLength;
+      this.totalBytes += len;
+      if (this.blockLen > 0) {
+        const need = 64 - this.blockLen;
+        if (len < need) {
+          this.block.set(u8, this.blockLen);
+          this.blockLen += len;
+          return;
+        }
+        this.block.set(u8.subarray(0, need), this.blockLen);
+        this._compress(this.block);
+        this.blockLen = 0;
+        off = need;
+      }
+      while (off + 64 <= len) {
+        this._compress(u8.subarray(off, off + 64));
+        off += 64;
+      }
+      if (off < len) {
+        this.block.set(u8.subarray(off), 0);
+        this.blockLen = len - off;
+      }
+    }
+
+    zeroize() {
+      this.h.fill(0);
+      this.block.fill(0);
+      this.w.fill(0);
+      this.blockLen = 0;
+      this.totalBytes = 0;
+      this._finalized = true;
+    }
+
+    digestHex() {
+      if (this._finalized) throw new Error("SHA256 STREAM ALREADY FINALIZED");
+      const bitLen = BigInt(this.totalBytes) * 8n;
+      const pad = new Uint8Array(this.blockLen < 56 ? (56 - this.blockLen) : (120 - this.blockLen));
+      pad[0] = 0x80;
+      this.update(pad);
+      const lenBuf = new Uint8Array(8);
+      new DataView(lenBuf.buffer).setBigUint64(0, bitLen, false);
+      this.update(lenBuf);
+      this._finalized = true;
+      const out = new Uint8Array(32);
+      const dv = new DataView(out.buffer);
+      for (let i = 0; i < 8; i++) dv.setUint32(i * 4, this.h[i], false);
+      const res = hex(out);
+      out.fill(0);
+      this.zeroize();
+      return res;
+    }
+  }
+
+  async function hashBlobExactSha256(blob) {
+    if (blob.size <= 134217728 && window.crypto && window.crypto.subtle) {
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      try {
+        const d = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
+        const h = hex(d);
+        d.fill(0);
+        return h;
+      } finally {
+        buf.fill(0);
+      }
+    }
+    const hasher = new Sha256Stream();
+    try {
+      const total = blob.size;
+      let pos = 0;
+      let step = 0;
+      while (pos < total) {
+        const slice = new Uint8Array(await blob.slice(pos, pos + CHUNK_SIZE).arrayBuffer());
+        hasher.update(slice);
+        pos += slice.byteLength;
+        slice.fill(0);
+        if (++step % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+      }
+      return hasher.digestHex();
+    } finally {
+      hasher.zeroize();
+    }
+  }
+
+  // --- O(N) BYTE QUEUE FOR STREAMING BUNDLE EXTRACTION ---
+
+  class ByteQueue {
+    constructor() {
+      this.chunks = [];
+      this.headOff = 0;
+      this.length = 0;
+    }
+
+    push(u8) {
+      if (!u8 || u8.byteLength === 0) return;
+      this.chunks.push(u8);
+      this.length += u8.byteLength;
+    }
+
+    consume(n) {
+      if (n === 0) return new Uint8Array(0);
+      const head = this.chunks[0];
+      const avail = head.byteLength - this.headOff;
+      if (avail >= n) {
+        const slice = head.slice(this.headOff, this.headOff + n);
+        this.headOff += n;
+        this.length -= n;
+        if (this.headOff === head.byteLength) {
+          try { head.fill(0); } catch (_) {}
+          this.chunks.shift();
+          this.headOff = 0;
+        }
+        return slice;
+      }
+      const out = new Uint8Array(n);
+      let written = 0;
+      while (written < n && this.chunks.length) {
+        const cur = this.chunks[0];
+        const curAvail = cur.byteLength - this.headOff;
+        const take = Math.min(n - written, curAvail);
+        out.set(cur.subarray(this.headOff, this.headOff + take), written);
+        written += take;
+        this.headOff += take;
+        this.length -= take;
+        if (this.headOff === cur.byteLength) {
+          try { cur.fill(0); } catch (_) {}
+          this.chunks.shift();
+          this.headOff = 0;
+        }
+      }
+      return out;
+    }
+
+    clear() {
+      for (const c of this.chunks) {
+        try { c.fill(0); } catch (_) {}
+      }
+      this.chunks = [];
+      this.headOff = 0;
+      this.length = 0;
+    }
+  }
+
+  // --- CRC32 & ZIP64 BUILDER ---
+
+  const CRC32_TABLE = (() => {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32Update(crc, u8) {
+    let c = (crc ^ 0xffffffff) >>> 0;
+    for (let i = 0; i < u8.length; i++) {
+      c = CRC32_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function dosDateTime(dateObj = new Date()) {
+    const yr = Math.max(1980, dateObj.getUTCFullYear()) - 1980;
+    const mo = dateObj.getUTCMonth() + 1;
+    const da = dateObj.getUTCDate();
+    const hr = dateObj.getUTCHours();
+    const mi = dateObj.getUTCMinutes();
+    const se = Math.floor(dateObj.getUTCSeconds() / 2);
+    return { date: (yr << 9) | (mo << 5) | da, time: (hr << 11) | (mi << 5) | se };
+  }
+
+  function makeZipLocalHeader(nameBytes, size, crc, dos) {
+    const isZip64 = size >= 0xffffffff;
+    const extraLen = isZip64 ? 20 : 0;
+    const hdr = new Uint8Array(30 + nameBytes.length + extraLen);
+    const dv = new DataView(hdr.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, isZip64 ? 45 : 20, true);
+    dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, dos.time, true);
+    dv.setUint16(12, dos.date, true);
+    dv.setUint32(14, crc >>> 0, true);
+    dv.setUint32(18, isZip64 ? 0xffffffff : (size >>> 0), true);
+    dv.setUint32(22, isZip64 ? 0xffffffff : (size >>> 0), true);
+    dv.setUint16(26, nameBytes.length, true);
+    dv.setUint16(28, extraLen, true);
+    hdr.set(nameBytes, 30);
+    if (isZip64) {
+      const exOff = 30 + nameBytes.length;
+      dv.setUint16(exOff, 0x0001, true);
+      dv.setUint16(exOff + 2, 16, true);
+      dv.setBigUint64(exOff + 4, BigInt(size), true);
+      dv.setBigUint64(exOff + 12, BigInt(size), true);
+    }
+    return hdr;
+  }
+
+  function makeZipCentralFooter(records, cdOffset) {
+    const chunks = [];
+    let cdSize = 0;
+    let needsZip64 = records.length >= 0xffff || cdOffset >= 0xffffffff;
+
+    for (const r of records) {
+      const recZip64 = r.size >= 0xffffffff || r.localOffset >= 0xffffffff;
+      if (recZip64) needsZip64 = true;
+      const extraLen = recZip64 ? 28 : 0;
+      const cd = new Uint8Array(46 + r.nameBytes.length + extraLen);
+      const dv = new DataView(cd.buffer);
+      dv.setUint32(0, 0x02014b50, true);
+      dv.setUint16(4, recZip64 ? 45 : 20, true);
+      dv.setUint16(6, recZip64 ? 45 : 20, true);
+      dv.setUint16(8, 0x0800, true);
+      dv.setUint16(10, 0, true);
+      dv.setUint16(12, r.dos.time, true);
+      dv.setUint16(14, r.dos.date, true);
+      dv.setUint32(16, r.crc >>> 0, true);
+      dv.setUint32(20, r.size >= 0xffffffff ? 0xffffffff : (r.size >>> 0), true);
+      dv.setUint32(24, r.size >= 0xffffffff ? 0xffffffff : (r.size >>> 0), true);
+      dv.setUint16(28, r.nameBytes.length, true);
+      dv.setUint16(30, extraLen, true);
+      dv.setUint32(42, r.localOffset >= 0xffffffff ? 0xffffffff : (r.localOffset >>> 0), true);
+      cd.set(r.nameBytes, 46);
+      if (recZip64) {
+        const exOff = 46 + r.nameBytes.length;
+        dv.setUint16(exOff, 0x0001, true);
+        dv.setUint16(exOff + 2, 24, true);
+        dv.setBigUint64(exOff + 4, BigInt(r.size), true);
+        dv.setBigUint64(exOff + 12, BigInt(r.size), true);
+        dv.setBigUint64(exOff + 20, BigInt(r.localOffset), true);
+      }
+      chunks.push(cd);
+      cdSize += cd.length;
+    }
+
+    if (cdSize >= 0xffffffff) needsZip64 = true;
+
+    if (needsZip64) {
+      const z64EocdOffset = cdOffset + cdSize;
+      const z64 = new Uint8Array(56);
+      const zdv = new DataView(z64.buffer);
+      zdv.setUint32(0, 0x06064b50, true);
+      zdv.setBigUint64(4, 44n, true);
+      zdv.setUint16(12, 45, true);
+      zdv.setUint16(14, 45, true);
+      zdv.setBigUint64(24, BigInt(records.length), true);
+      zdv.setBigUint64(32, BigInt(records.length), true);
+      zdv.setBigUint64(40, BigInt(cdSize), true);
+      zdv.setBigUint64(48, BigInt(cdOffset), true);
+      chunks.push(z64);
+
+      const loc = new Uint8Array(20);
+      const ldv = new DataView(loc.buffer);
+      ldv.setUint32(0, 0x07064b50, true);
+      ldv.setBigUint64(8, BigInt(z64EocdOffset), true);
+      ldv.setUint32(16, 1, true);
+      chunks.push(loc);
+    }
+
+    const eocd = new Uint8Array(22);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, records.length >= 0xffff ? 0xffff : records.length, true);
+    edv.setUint16(10, records.length >= 0xffff ? 0xffff : records.length, true);
+    edv.setUint32(12, cdSize >= 0xffffffff ? 0xffffffff : (cdSize >>> 0), true);
+    edv.setUint32(16, cdOffset >= 0xffffffff ? 0xffffffff : (cdOffset >>> 0), true);
+    chunks.push(eocd);
+    return chunks;
+  }
+
+  // --- CRYPTOGRAPHIC PRIMITIVES: XQR2 ENVELOPE + X25519 + V1 COMPATIBILITY ---
+
+  function getKdfIterations(profileCode) {
+    return profileCode === 2 ? 3000000 : 1200000;
+  }
+
+  async function deriveKeyfileDigest512(blob) {
+    const total = blob.size;
+    const chunks = [];
+    let pos = 0;
+    try {
+      while (pos < total) {
+        const slice = new Uint8Array(await blob.slice(pos, pos + CHUNK_SIZE).arrayBuffer());
+        try {
+          chunks.push(new Uint8Array(await crypto.subtle.digest("SHA-512", slice)));
+        } finally {
+          slice.fill(0);
+        }
+        pos += CHUNK_SIZE;
+      }
+      if (chunks.length === 0) {
+        return new Uint8Array(await crypto.subtle.digest("SHA-512", new Uint8Array(0)));
+      }
+      if (chunks.length === 1) return chunks[0];
+      const combined = new Uint8Array(chunks.length * 64);
+      try {
+        chunks.forEach((c, i) => combined.set(c, i * 64));
+        return new Uint8Array(await crypto.subtle.digest("SHA-512", combined));
+      } finally {
+        combined.fill(0);
+        for (const c of chunks) c.fill(0);
+      }
+    } catch (err) {
+      for (const c of chunks) c.fill(0);
+      throw err;
+    }
+  }
+
+  // Derive 32-byte KEK from Passphrase (+ optional Keyfile)
+  async function derivePasswordKek(password, salt, keyfileDigest512, iterations) {
+    const passBytes = new TextEncoder().encode(password);
+    let ikmBytes = passBytes;
+    let masterBits = null;
+    try {
+      if (keyfileDigest512) {
+        const hmacKey = await crypto.subtle.importKey("raw", keyfileDigest512, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+        ikmBytes = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, passBytes));
+      }
+      const pbkdfKey = await crypto.subtle.importKey("raw", ikmBytes, { name: "PBKDF2" }, false, ["deriveBits"]);
+      masterBits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt, iterations, hash: "SHA-512" },
+        pbkdfKey,
+        256
+      );
+      return await crypto.subtle.importKey("raw", masterBits, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+    } finally {
+      if (masterBits) new Uint8Array(masterBits).fill(0);
+      passBytes.fill(0);
+      if (ikmBytes !== passBytes) ikmBytes.fill(0);
+    }
+  }
+
+  // Derive 32-byte KEK from X25519 Shared Secret (+ optional Passphrase KEK bits for Hybrid mode)
+  async function deriveX25519Kek({ sharedSecret32, pkE32, pkR32, hybridPassKekRaw = null }) {
+    const ikmLen = sharedSecret32.byteLength + (hybridPassKekRaw ? hybridPassKekRaw.byteLength : 0);
+    const ikm = new Uint8Array(ikmLen);
+    ikm.set(sharedSecret32, 0);
+    if (hybridPassKekRaw) ikm.set(hybridPassKekRaw, sharedSecret32.byteLength);
+
+    // Unknown Key-Share (UKS) resistance: bind both pkE and pkR into HKDF salt
+    const salt64 = new Uint8Array(64);
+    salt64.set(pkE32, 0);
+    salt64.set(pkR32, 32);
+
+    try {
+      const hkdfKey = await crypto.subtle.importKey("raw", ikm, { name: "HKDF" }, false, ["deriveKey"]);
+      const infoStr = hybridPassKekRaw ? "XQR2:HYBRID-X25519-KEK" : "XQR2:X25519-KEK";
+      return await crypto.subtle.deriveKey(
+        { name: "HKDF", hash: "SHA-512", salt: salt64, info: new TextEncoder().encode(infoStr) },
+        hkdfKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    } finally {
+      ikm.fill(0);
+    }
+  }
+
+  async function deriveHybridPassSecret(password, salt, keyfileDigest512, iterations) {
+    const passBytes = new TextEncoder().encode(password);
+    let ikmBytes = passBytes;
+    try {
+      if (keyfileDigest512) {
+        const hmacKey = await crypto.subtle.importKey("raw", keyfileDigest512, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+        ikmBytes = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, passBytes));
+      }
+      const pbkdfKey = await crypto.subtle.importKey("raw", ikmBytes, { name: "PBKDF2" }, false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations, hash: "SHA-512" }, pbkdfKey, 256);
+      return new Uint8Array(bits);
+    } finally {
+      passBytes.fill(0);
+      if (ikmBytes !== passBytes) ikmBytes.fill(0);
+    }
+  }
+
+  // Expand 32-byte FEK into MetaKey + DataKey via HKDF-SHA512
+  async function expandFekKeys(fek32, salt) {
+    const hkdfKey = await crypto.subtle.importKey("raw", fek32, { name: "HKDF" }, false, ["deriveKey"]);
+    const enc = new TextEncoder();
+    const [metaKey, dataKey] = await Promise.all([
+      crypto.subtle.deriveKey(
+        { name: "HKDF", hash: "SHA-512", salt, info: enc.encode("XQR2:META-KEY") },
+        hkdfKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      ),
+      crypto.subtle.deriveKey(
+        { name: "HKDF", hash: "SHA-512", salt, info: enc.encode("XQR2:DATA-KEY") },
+        hkdfKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      )
+    ]);
+    return { metaKey, dataKey };
+  }
+
+  // Legacy V1 KDF (for seamless V1 .xqr backward compatibility)
+  async function deriveLegacyV1Keys(password, salt, keyfileDigest512) {
+    const passBytes = new TextEncoder().encode(password);
+    let ikmBytes = passBytes;
+    let masterBits = null;
+    try {
+      if (keyfileDigest512) {
+        const hmacKey = await crypto.subtle.importKey("raw", keyfileDigest512, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+        ikmBytes = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, passBytes));
+      }
+      const pbkdfKey = await crypto.subtle.importKey("raw", ikmBytes, { name: "PBKDF2" }, false, ["deriveBits"]);
+      masterBits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 1200000, hash: "SHA-512" }, pbkdfKey, 512);
+      const hkdfKey = await crypto.subtle.importKey("raw", masterBits, { name: "HKDF" }, false, ["deriveKey"]);
+      const enc = new TextEncoder();
+      const [metaKey, dataKey] = await Promise.all([
+        crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-512", salt, info: enc.encode("XQR:META-KEY") }, hkdfKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]),
+        crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-512", salt, info: enc.encode("XQR:DATA-KEY") }, hkdfKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
+      ]);
+      return { metaKey, dataKey };
+    } finally {
+      if (masterBits) new Uint8Array(masterBits).fill(0);
+      passBytes.fill(0);
+      if (ikmBytes !== passBytes) ikmBytes.fill(0);
+    }
+  }
+
+  function makeSlotAad(volumePrefix, slotIdx, headerBytes48) {
+    const prefix = new TextEncoder().encode(`XQR2:SLOT:${volumePrefix}:${slotIdx}:`);
+    const immutable = new Uint8Array(37);
+    immutable.set(headerBytes48.subarray(0, 5), 0);
+    immutable.set(headerBytes48.subarray(8, 40), 5);
+    const out = new Uint8Array(prefix.length + immutable.byteLength);
+    out.set(prefix, 0);
+    out.set(immutable, prefix.length);
+    return out;
+  }
+
+  // Build 368-byte (4 x 92B) Keyring wrapping fek32
+  async function buildV2Keyring({ fek32, modeCode, salt, iterations, password, keyfileDigest, recipientPubList, volumePrefix, headerBytes48 }) {
+    const keyring = crypto.getRandomValues(new Uint8Array(V2_KEYRING_LEN)); // Unused slots remain pure CSPRNG noise
+
+    if (modeCode === 1) {
+      // Passphrase-only mode uses Slot 0
+      const kek = await derivePasswordKek(password, salt, keyfileDigest, iterations);
+      const pkNoise = crypto.getRandomValues(new Uint8Array(32));
+      const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+      const wrapped = new Uint8Array(await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: wrapIv, additionalData: makeSlotAad(volumePrefix, 0, headerBytes48) },
+        kek,
+        fek32
+      ));
+      keyring.set(pkNoise, 0);
+      keyring.set(wrapIv, 32);
+      keyring.set(wrapped, 44);
+      return keyring;
+    }
+
+    if (!nativeX25519Supported) throw new Error("BROWSER DOES NOT SUPPORT NATIVE X25519");
+    if (!recipientPubList || recipientPubList.length === 0) throw new Error("ENTER AT LEAST ONE RECIPIENT X25519 PUBLIC KEY");
+
+    let hybridPassRaw = null;
+    try {
+      if (modeCode === 3) {
+        hybridPassRaw = await deriveHybridPassSecret(password, salt, keyfileDigest, iterations);
+      }
+
+      for (let i = 0; i < recipientPubList.length; i++) {
+        const pkR32 = recipientPubList[i];
+        const pubKeyObj = await crypto.subtle.importKey("raw", pkR32, { name: "X25519" }, false, []);
+        const ephPair = await crypto.subtle.generateKey("X25519", true, ["deriveBits"]);
+        const pkE32 = new Uint8Array(await crypto.subtle.exportKey("raw", ephPair.publicKey));
+        const ssBuf = await crypto.subtle.deriveBits({ name: "X25519", public: pubKeyObj }, ephPair.privateKey, 256);
+        const ss32 = new Uint8Array(ssBuf);
+
+        try {
+          const kek = await deriveX25519Kek({ sharedSecret32: ss32, pkE32, pkR32, hybridPassKekRaw: hybridPassRaw });
+          const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+          const wrapped = new Uint8Array(await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: wrapIv, additionalData: makeSlotAad(volumePrefix, i, headerBytes48) },
+            kek,
+            fek32
+          ));
+          const base = i * V2_SLOT_LEN;
+          keyring.set(pkE32, base);
+          keyring.set(wrapIv, base + 32);
+          keyring.set(wrapped, base + 44);
+        } finally {
+          ss32.fill(0);
+        }
+      }
+      return keyring;
+    } finally {
+      if (hybridPassRaw) hybridPassRaw.fill(0);
+    }
+  }
+
+  // Unwrap 32-byte FEK from a 368-byte V2 Keyring
+  async function unwrapV2Keyring({ keyring368, modeCode, salt, iterations, password, keyfileDigest, privKeyStr, volumePrefix, headerBytes48 }) {
+    if (modeCode === 1) {
+      if (!password) return null;
+      const kek = await derivePasswordKek(password, salt, keyfileDigest, iterations);
+      const wrapIv = keyring368.subarray(32, 44);
+      const wrapped = keyring368.subarray(44, 92);
+      try {
+        const fekBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: wrapIv, additionalData: makeSlotAad(volumePrefix, 0, headerBytes48) },
+          kek,
+          wrapped
+        );
+        return new Uint8Array(fekBuf);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    if (!nativeX25519Supported) throw new Error("BROWSER DOES NOT SUPPORT NATIVE X25519");
+    if (!privKeyStr || !privKeyStr.trim().startsWith("xqrsk1_")) return null;
+    if (modeCode === 3 && !password) return null;
+
+    const seed32 = fromBase64Url(privKeyStr.trim().slice(7));
+    if (seed32.byteLength !== 32) {
+      seed32.fill(0);
+      throw new Error("INVALID X25519 PRIVATE KEY LENGTH");
+    }
+
+    const pkcs8 = new Uint8Array(48);
+    pkcs8.set(X25519_PKCS8_PREFIX, 0);
+    pkcs8.set(seed32, 16);
+    seed32.fill(0);
+
+    let hybridPassRaw = null;
+    try {
+      const privKeyObj = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "X25519" }, true, ["deriveBits"]);
+      const jwk = await crypto.subtle.exportKey("jwk", privKeyObj);
+      const pkR32 = fromBase64Url(jwk.x);
+
+      if (modeCode === 3) {
+        hybridPassRaw = await deriveHybridPassSecret(password, salt, keyfileDigest, iterations);
+      }
+
+      for (let i = 0; i < V2_SLOT_COUNT; i++) {
+        const base = i * V2_SLOT_LEN;
+        const pkE32 = keyring368.subarray(base, base + 32);
+        const wrapIv = keyring368.subarray(base + 32, base + 44);
+        const wrapped = keyring368.subarray(base + 44, base + 92);
+
+        try {
+          const ephPubObj = await crypto.subtle.importKey("raw", pkE32, { name: "X25519" }, false, []);
+          const ssBuf = await crypto.subtle.deriveBits({ name: "X25519", public: ephPubObj }, privKeyObj, 256);
+          const ss32 = new Uint8Array(ssBuf);
+          try {
+            const kek = await deriveX25519Kek({ sharedSecret32: ss32, pkE32, pkR32, hybridPassKekRaw: hybridPassRaw });
+            const fekBuf = await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: wrapIv, additionalData: makeSlotAad(volumePrefix, i, headerBytes48) },
+              kek,
+              wrapped
+            );
+            return new Uint8Array(fekBuf);
+          } finally {
+            ss32.fill(0);
+          }
+        } catch (_) {
+          // Try next recipient slot
+        }
+      }
+      return null;
+    } finally {
+      pkcs8.fill(0);
+      if (hybridPassRaw) hybridPassRaw.fill(0);
+    }
+  }
+
+  function buildV2Header({ modeCode, kdfCode, compFlag, outerSalt, hiddenSalt }) {
+    const hdr = new Uint8Array(V2_HEADER_LEN);
+    hdr.set(new TextEncoder().encode("XQR2"), 0);
+    hdr[4] = 0x02; // Format version 2
+    hdr[5] = modeCode & 0xff;
+    hdr[6] = kdfCode & 0xff;
+    hdr[7] = (0x01) | (compFlag ? 0x10 : 0x00) | ((4 & 0x07) << 5);
+    hdr.set(outerSalt, 8);
+    hdr.set(hiddenSalt, 24);
+    const hdrCrc = crc32Update(0, hdr.subarray(0, 40));
+    new DataView(hdr.buffer).setUint32(40, hdrCrc, true);
+    hdr.set(crypto.getRandomValues(new Uint8Array(4)), 44);
+    return hdr;
+  }
+
+  function parseV2Header(hdr48) {
+    const sig = new TextDecoder().decode(hdr48.subarray(0, 4));
+    if (sig !== "XQR2") throw new Error("NOT A VALID .XQR ENVELOPE HEADER");
+    const ver = hdr48[4];
+    if (ver !== 0x02) throw new Error(`UNSUPPORTED .XQR CONTAINER REVISION (${ver})`);
+    const expectedCrc = new DataView(hdr48.buffer, hdr48.byteOffset, hdr48.byteLength).getUint32(40, true);
+    const actualCrc = crc32Update(0, hdr48.subarray(0, 40));
+    if (expectedCrc !== actualCrc) throw new Error("CORRUPTED .XQR PUBLIC HEADER (CRC32 MISMATCH)");
+    const modeCode = hdr48[5];
+    const kdfCode = hdr48[6];
+    const flags = hdr48[7];
+    const compressed = Boolean(flags & 0x10);
+    const slotCount = (flags >> 5) & 0x07;
+    const outerSalt = hdr48.slice(8, 24);
+    const hiddenSalt = hdr48.slice(24, 40);
+    return {
+      ver,
+      modeCode,
+      kdfCode,
+      iterations: getKdfIterations(kdfCode),
+      compressed,
+      slotCount: slotCount || 1,
+      outerSalt,
+      hiddenSalt
+    };
+  }
+
+  function makeAad(prefixStr, index, isLast) {
+    const p = new TextEncoder().encode(prefixStr);
+    const out = new Uint8Array(p.length + 5);
+    out.set(p, 0);
+    const dv = new DataView(out.buffer);
+    dv.setUint32(p.length, index, true);
+    out[p.length + 4] = isLast ? 1 : 0;
+    return out;
+  }
+
+  function packFixedMetadata(obj, fixedLen) {
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+    if (jsonBytes.length + 2 > fixedLen) {
+      throw new Error(`METADATA EXCEEDS ${fixedLen}B LIMIT (TOO MANY FILES IN BUNDLE)`);
+    }
+    const block = crypto.getRandomValues(new Uint8Array(fixedLen));
+    new DataView(block.buffer).setUint16(0, jsonBytes.length, true);
+    block.set(jsonBytes, 2);
+    return block;
+  }
+
+  function unpackFixedMetadata(plainBuf, fixedLen) {
+    const u8 = new Uint8Array(plainBuf);
+    try {
+      if (u8.length !== fixedLen) throw new Error("INVALID META BLOCK SIZE");
+      const len = new DataView(u8.buffer).getUint16(0, true);
+      if (len < 2 || len + 2 > fixedLen) throw new Error("CORRUPTED META LENGTH");
+      const jsonStr = new TextDecoder("utf-8", { fatal: true }).decode(u8.subarray(2, 2 + len));
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed || (parsed.fmt !== "XQR" && parsed.fmt !== "XQR2")) throw new Error("INVALID METADATA");
+      return parsed;
+    } finally {
+      u8.fill(0);
+    }
+  }
+
+  // --- STREAMING VOLUME SOURCE WITH O(1) SEEK MANIFEST & OPTIONAL DEFLATE-RAW ---
+
+  async function buildVolumeSource(files, computeManifest = false, useCompression = false) {
+    const entries = [];
+    const bundleHasher = (computeManifest && files.length > 1) ? new Sha256Stream() : null;
+    let bundleSha256 = "";
+
+    try {
+      for (const f of files) {
+        const rel = sanitizeRelPath(f.webkitRelativePath || f.name);
+        const pathBytes = new TextEncoder().encode(rel);
+        if (bundleHasher) {
+          const hdr = new Uint8Array(4 + pathBytes.byteLength + 8);
+          const dv = new DataView(hdr.buffer);
+          dv.setUint32(0, pathBytes.byteLength, true);
+          hdr.set(pathBytes, 4);
+          dv.setBigUint64(4 + pathBytes.byteLength, BigInt(f.size), true);
+          bundleHasher.update(hdr);
+        }
+        let preSha256 = "";
+        if (computeManifest) {
+          if (bundleHasher) {
+            const fileHasher = new Sha256Stream();
+            try {
+              let pos = 0;
+              let step = 0;
+              while (pos < f.size) {
+                const slice = new Uint8Array(await f.slice(pos, pos + CHUNK_SIZE).arrayBuffer());
+                fileHasher.update(slice);
+                bundleHasher.update(slice);
+                pos += slice.byteLength;
+                slice.fill(0);
+                if (++step % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+              }
+              preSha256 = fileHasher.digestHex();
+            } finally {
+              fileHasher.zeroize();
+            }
+          } else {
+            preSha256 = await hashBlobExactSha256(f);
+          }
+        }
+        entries.push({ file: f, path: rel, pathBytes, size: f.size, preSha256 });
+      }
+      if (bundleHasher) bundleSha256 = bundleHasher.digestHex();
+    } finally {
+      if (bundleHasher) bundleHasher.zeroize();
+    }
+
+    // Build uncompressed plaintext stream generator + O(1) seek index
+    let uncompTotal = 0;
+    const seekIndex = [];
+
+    if (entries.length === 1) {
+      uncompTotal = entries[0].size;
+      seekIndex.push({ p: entries[0].path, o: 0, s: entries[0].size, h: entries[0].preSha256 });
+    } else {
+      for (const e of entries) {
+        const dataOffset = uncompTotal + 4 + e.pathBytes.byteLength + 8;
+        seekIndex.push({ p: e.path, o: dataOffset, s: e.size, h: e.preSha256 });
+        uncompTotal = dataOffset + e.size;
+      }
+    }
+
+    async function* rawPlainGenerator() {
+      if (entries.length === 1) {
+        const e = entries[0];
+        let off = 0;
+        while (off < e.size) {
+          const buf = new Uint8Array(await e.file.slice(off, off + CHUNK_SIZE).arrayBuffer());
+          off += buf.byteLength;
+          yield buf;
+        }
+        if (e.size === 0) yield new Uint8Array(0);
+        return;
+      }
+
+      for (const e of entries) {
+        const hdr = new Uint8Array(4 + e.pathBytes.byteLength + 8);
+        const dv = new DataView(hdr.buffer);
+        dv.setUint32(0, e.pathBytes.byteLength, true);
+        hdr.set(e.pathBytes, 4);
+        dv.setBigUint64(4 + e.pathBytes.byteLength, BigInt(e.size), true);
+        yield hdr;
+
+        let off = 0;
+        while (off < e.size) {
+          const slice = new Uint8Array(await e.file.slice(off, off + CHUNK_SIZE).arrayBuffer());
+          off += slice.byteLength;
+          yield slice;
+        }
+      }
+    }
+
+    // If compression is enabled, pipe rawPlainGenerator through native CompressionStream('deflate-raw') into a Blob
+    let streamSourceBlob = null;
+    let finalStreamTotal = uncompTotal;
+
+    if (useCompression) {
+      if (!nativeCompressionSupported) throw new Error("BROWSER DOES NOT SUPPORT NATIVE COMPRESSIONSTREAM");
+      const rs = new ReadableStream({
+        async pull(controller) {
+          const next = await rawIter.next();
+          if (next.done) controller.close();
+          else controller.enqueue(next.value);
+        }
+      });
+      const rawIter = rawPlainGenerator();
+      const compressedStream = rs.pipeThrough(new CompressionStream("deflate-raw"));
+      streamSourceBlob = await new Response(compressedStream).blob();
+      finalStreamTotal = streamSourceBlob.size;
+    }
+
+    const meta = entries.length === 1
+      ? {
+          fmt: "XQR2",
+          mode: "single",
+          name: entries[0].file.name,
+          size: finalStreamTotal,
+          origSize: uncompTotal,
+          compressed: useCompression,
+          sha256: entries[0].preSha256
+        }
+      : {
+          fmt: "XQR2",
+          mode: "bundle",
+          count: entries.length,
+          totalSize: finalStreamTotal,
+          origTotalSize: uncompTotal,
+          compressed: useCompression,
+          sha256: bundleSha256,
+          index: useCompression ? [] : seekIndex // O(1) seek index valid on uncompressed streams
+        };
+
+    return {
+      manifest: entries,
+      meta,
+      totalPlainBytes: finalStreamTotal,
+      async *streamChunks(chunkSize) {
+        if (streamSourceBlob) {
+          let off = 0;
+          while (off < streamSourceBlob.size) {
+            const buf = new Uint8Array(await streamSourceBlob.slice(off, off + chunkSize).arrayBuffer());
+            off += buf.byteLength;
+            yield buf;
+          }
+          if (streamSourceBlob.size === 0) yield new Uint8Array(0);
+          return;
+        }
+
+        const q = new ByteQueue();
+        try {
+          for await (const part of rawPlainGenerator()) {
+            q.push(part);
+            while (q.length >= chunkSize) {
+              yield q.consume(chunkSize);
+            }
+          }
+          if (q.length > 0) yield q.consume(q.length);
+          else if (finalStreamTotal === 0) yield new Uint8Array(0);
+        } finally {
+          q.clear();
+        }
+      }
+    };
+  }
+
+  async function writeRandomNoise(writeFn, byteCount, myJob) {
+    let rem = byteCount;
+    const maxStep = 65536;
+    while (rem > 0) {
+      if (myJob !== jobId) return;
+      const step = Math.min(rem, maxStep);
+      await writeFn(crypto.getRandomValues(new Uint8Array(step)));
+      rem -= step;
+    }
+  }
+
+  async function encryptVolumeStream({ source, keys, metaFixedLen, metaAadStr, chunkPrefix, writeFn, myJob, progressCb }) {
+    const metaPlain = packFixedMetadata(source.meta, metaFixedLen);
+    const metaIv = crypto.getRandomValues(new Uint8Array(12));
+    let metaEnc;
+    try {
+      metaEnc = new Uint8Array(
+        await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: metaIv, additionalData: new TextEncoder().encode(metaAadStr) },
+          keys.metaKey,
+          metaPlain
+        )
+      );
+    } finally {
+      metaPlain.fill(0);
+    }
+    await writeFn(metaIv);
+    await writeFn(metaEnc);
+
+    let bytesWritten = 12 + metaEnc.byteLength;
+    let processedPlain = 0;
+    let idx = 0;
+
+    for await (const plainChunk of source.streamChunks(CHUNK_SIZE)) {
+      try {
+        if (myJob !== jobId) return bytesWritten;
+        processedPlain += plainChunk.byteLength;
+        const isLast = processedPlain >= source.totalPlainBytes;
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(
+          await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv, additionalData: makeAad(chunkPrefix, idx++, isLast) },
+            keys.dataKey,
+            plainChunk
+          )
+        );
+        await writeFn(iv);
+        await writeFn(ct);
+        bytesWritten += 12 + ct.byteLength;
+        if (progressCb) progressCb(processedPlain, source.totalPlainBytes);
+      } finally {
+        plainChunk.fill(0);
+      }
+    }
+    return bytesWritten;
+  }
+
+  // --- CRYPTOGRAPHIC AUDIT RECEIPT GENERATOR ---
+
+  function buildReceiptText(data) {
+    const lines = [
+      "================================================================================",
+      "XEVQOR // CRYPTOGRAPHIC AUDIT RECEIPT (.XQR INTEGRITY CERTIFICATE)",
+      "================================================================================",
+      "WARNING [CONFIDENTIAL OPSEC RECORD]:",
+      "1. Keep this receipt strictly confidential and isolated from your .xqr vault.",
+      "2. Do NOT store or upload this .txt file alongside your .xqr archive on cloud.",
+      "================================================================================",
+      "",
+      `TIMESTAMP (UTC)         : ${data.timestampUtc}`,
+      `FORMAT & AUTH MODE      : ${data.authLabel}`,
+      `KDF & COMPRESSION       : ${data.kdfLabel} | ${data.compLabel}`,
+      `KEYFILE MIXING          : ${data.hasKeyfile ? "ENABLED (HMAC-SHA512)" : "NONE"}`,
+      `ANTI-ANALYSIS PADDING   : ${data.bucketLabel}`,
+      "",
+      "--------------------------------------------------------------------------------",
+      "[1] POST-ENCRYPTION .XQR VAULT FINGERPRINT",
+      "--------------------------------------------------------------------------------",
+      `VAULT FILENAME          : ${data.vaultName}`,
+      `VAULT SIZE              : ${data.vaultSize.toLocaleString()} BYTES (${formatBytes(data.vaultSize)})`,
+      `POST-ENCRYPTION SHA-256 : ${data.postSha256}`,
+      "",
+      "--------------------------------------------------------------------------------",
+      "[2] PRE-ENCRYPTION SOURCE FINGERPRINT(S)",
+      "--------------------------------------------------------------------------------"
+    ];
+
+    data.sources.forEach((src, i) => {
+      lines.push(`#${i + 1} FILE                 : ${src.path}`);
+      lines.push(`   SIZE                 : ${src.size.toLocaleString()} BYTES (${formatBytes(src.size)})`);
+      lines.push(`   PRE-ENCRYPT SHA-256  : ${src.preSha256}`);
+    });
+
+    lines.push(
+      "",
+      "================================================================================",
+      "END OF XEVQOR CRYPTOGRAPHIC RECEIPT",
+      "================================================================================"
+    );
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function showReceiptPrompt(receiptData) {
+    pendingReceipt = receiptData;
+    const firstSrc = receiptData.sources[0];
+    const extraCount = receiptData.sources.length > 1 ? ` (+${receiptData.sources.length - 1} MORE)` : "";
+    modalPreview.textContent =
+      `VAULT  : ${receiptData.vaultName} (${formatBytes(receiptData.vaultSize)})\n` +
+      `POST   : ${receiptData.postSha256}\n` +
+      `SOURCE : ${firstSrc.path}${extraCount}\n` +
+      `PRE    : ${firstSrc.preSha256}`;
+    receiptModal.classList.add("show");
+  }
+
+  $("btnReceiptYes").addEventListener("click", () => {
+    if (!pendingReceipt) return closeReceiptModal();
+    const txtContent = buildReceiptText(pendingReceipt);
+    const receiptFileName = pendingReceipt.vaultName.replace(/\.xqr2?$/i, "") + ".sha256.txt";
+    const blob = new Blob([txtContent], { type: "text/plain;charset=utf-8" });
+    const url = trackUrl(URL.createObjectURL(blob));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = receiptFileName;
+    a.click();
+    setStatus(`EXPORTED ${receiptFileName}`, "ok");
+    closeReceiptModal();
+  });
+
+  $("btnReceiptNo").addEventListener("click", closeReceiptModal);
+
+  // --- INSPECT CONTAINER (.XQR AND LEGACY .XQR) ---
+
+  async function runInspect() {
+    try {
+      assertWebCrypto();
+      if (selectedFiles.length !== 1) return setStatus("SELECT ONE .XQR FILE TO INSPECT", "err");
+      const file = selectedFiles[0];
+      barDiv.style.display = "block";
+      fillDiv.style.width = "30%";
+      setStatus("INSPECTING CONTAINER HEADER & NIST SHA-256...", "");
+
+      const headBytes = new Uint8Array(await file.slice(0, 48).arrayBuffer());
+      const sig = new TextDecoder().decode(headBytes.subarray(0, 4));
+      const postDigest = await hashBlobExactSha256(file);
+      fillDiv.style.width = "100%";
+      percentDiv.textContent = "100%";
+      const is1MbAligned = file.size % 1048576 === 0;
+
+      if (sig === "XQR2") {
+        const h = parseV2Header(headBytes);
+        const modeNames = {
+          1: "0x01 (PASSPHRASE + PBKDF2-SHA512)",
+          2: "0x02 (X25519 PUBLIC-KEY • 4 PADDED SLOTS • ACTIVE COUNT SEALED)",
+          3: "0x03 (HYBRID X25519 + PASSPHRASE • 4 PADDED SLOTS • ACTIVE COUNT SEALED)"
+        };
+        const lines = [
+          `FILE        : ${file.name} (${formatBytes(file.size)} | ${file.size.toLocaleString()} BYTES)`,
+          `CONTAINER   : .XQR ENVELOPE-AEAD (HEADER CRC32 VERIFIED)`,
+          `AUTH MODE   : ${modeNames[h.modeCode] || "UNKNOWN"}`,
+          `KDF PROFILE : ${(h.iterations / 1e6).toFixed(1)}M PBKDF2-SHA512 ROUNDS | COMPRESS: ${h.compressed ? "DEFLATE-RAW" : "OFF"}`,
+          `SHA-256     : ${postDigest}`,
+          `OUTER SALT  : ${hex(h.outerSalt)}`,
+          `HIDDN SALT  : ${hex(h.hiddenSalt)}`,
+          `ALIGNMENT   : ${is1MbAligned ? "1 MB BUCKET ALIGNED" : "EXACT STREAM SIZE"}`
+        ];
+        inspectBox.textContent = lines.join("\n");
+        inspectBox.classList.add("show");
+        setStatus(".XQR CONTAINER VERIFIED", "ok");
+      } else if (sig === "XQR!") {
+        const lines = [
+          `FILE       : ${file.name} (${formatBytes(file.size)} | ${file.size.toLocaleString()} BYTES)`,
+          `CONTAINER  : .XQR STREAM-AEAD (PBKDF2-SHA512 1.2M + HKDF-SHA512)`,
+          `SHA-256    : ${postDigest}`,
+          `OUTER SALT : ${hex(headBytes.subarray(4, 20))}`,
+          `HIDDN SALT : ${hex(headBytes.subarray(20, 36))}`,
+          `ALIGNMENT  : ${is1MbAligned ? "1 MB BUCKET ALIGNED" : "EXACT STREAM SIZE"}`
+        ];
+        inspectBox.textContent = lines.join("\n");
+        inspectBox.classList.add("show");
+        setStatus(".XQR CONTAINER VERIFIED", "ok");
+      } else {
+        throw new Error(`INVALID SIGNATURE (${JSON.stringify(sig)})`);
+      }
+    } catch (e) {
+      setStatus("INSPECT FAILED: " + (e && e.message ? e.message.toUpperCase() : String(e)), "err");
+    }
+  }
+
+  // --- ENCRYPT PIPELINE (.XQR) ---
+
+  async function runEncrypt() {
+    const myJob = ++jobId;
+    let writable = null;
+    let outputChunks = [];
+    let totalWritten = 0;
+    let keyfileDigest = null;
+    let outerFek = null;
+    let hiddenFek = null;
+
+    const writeChunk = async (u8) => {
+      totalWritten += u8.byteLength;
+      if (writable) await writable.write(u8);
+      else outputChunks.push(u8);
+    };
+
+    try {
+      assertWebCrypto();
+
+      let primarySources = selectedFiles;
+      if (inputMode === "text") {
+        const txt = rawTextInput.value;
+        if (!txt) return setStatus("ENTER TEXT TO ENCRYPT", "err");
+        const safeName = sanitizeRelPath(rawTextName.value || "note.txt").split("/").pop() || "note.txt";
+        primarySources = [new File([txt], safeName, { type: "text/plain" })];
+      } else if (!primarySources.length) {
+        return setStatus("SELECT AT LEAST ONE FILE", "err");
+      }
+
+      const modeCode = authMode === "pass" ? 1 : (authMode === "x25519" ? 2 : 3);
+      const p = pass.value;
+      const p2 = pass2.value;
+      let recipientPubList = [];
+
+      if (modeCode === 1 || modeCode === 3) {
+        if (!p) return setStatus("ENTER MASTER PASSPHRASE", "err");
+        if (p !== p2) return setStatus("PASSPHRASE MISMATCH", "err");
+      }
+      if (modeCode === 2 || modeCode === 3) {
+        recipientPubList = parseRecipientPublicKeys();
+        if (!recipientPubList.length) return setStatus("ENTER AT LEAST ONE RECIPIENT X25519 PUBLIC KEY", "err");
+      }
+
+      if (decoyEnabled) {
+        if (!hiddenSelectedFiles.length) return setStatus("SELECT HIDDEN VOLUME FILE(S)", "err");
+        if (!hiddenPass.value) return setStatus("ENTER HIDDEN PASSPHRASE", "err");
+        if (hiddenPass.value !== hiddenPass2.value) return setStatus("HIDDEN PASSPHRASE MISMATCH", "err");
+        if (modeCode !== 2 && hiddenPass.value === p) return setStatus("HIDDEN PASSPHRASE MUST DIFFER FROM OUTER", "err");
+      }
+
+      const kdfCode = Number(kdfSelect.value) || 1;
+      const iterations = getKdfIterations(kdfCode);
+      const useCompression = compSelect.value === "1";
+      const bucketSize = Number(padSelect.value) || 0;
+      const primaryTotalBytes = primarySources.reduce((acc, f) => acc + f.size, 0);
+      const hiddenTotalBytes = decoyEnabled ? hiddenSelectedFiles.reduce((acc, f) => acc + f.size, 0) : 0;
+      // PATCH: keep compressed plaintext Blob RAM-resident
+      if (useCompression && (primaryTotalBytes > 67108864 || hiddenTotalBytes > 67108864)) {
+        return setStatus("COMPRESSION LIMITED TO 64MB PER VOLUME — TURN IT OFF FOR LARGER FILES", "err");
+      }
+
+      const randId = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+      const outName = `xevqorvault${randId}.xqr`;
+
+      let fileHandle = null;
+      if (typeof window.showSaveFilePicker === "function") {
+        try {
+          fileHandle = await window.showSaveFilePicker({ suggestedName: outName });
+          writable = await fileHandle.createWritable();
+        } catch (pickerErr) {
+          if (pickerErr && pickerErr.name === "AbortError") {
+            setStatus("CANCELLED", "");
+            return;
+          }
+          fileHandle = null;
+          writable = null;
+        }
+      }
+
+      if (!writable) {
+        const estMem = primaryTotalBytes + (decoyEnabled ? hiddenTotalBytes + HIDDEN_ALIGN : 0) + bucketSize + 65536;
+        if (estMem > FALLBACK_RAM_LIMIT) {
+          return setStatus("EXCEEDS 512MB BROWSER RAM LIMIT — USE DESKTOP STREAMING OR SMALLER BUCKET", "err");
+        }
+      }
+
+      barDiv.style.display = "block";
+      fillDiv.style.width = "0%";
+      fillDiv.style.background = "linear-gradient(90deg, #e8ebf2, #ffffff)";
+      percentDiv.textContent = "HASHING & WRAPPING ENVELOPE KEYS...";
+      setStatus(useCompression ? "COMPRESSING (DEFLATE-RAW) & DERIVING KEYS..." : "COMPUTING SHA-256 & WRAPPING .XQR ENVELOPE...", "");
+
+      const outerSource = await buildVolumeSource(primarySources, true, useCompression);
+      keyfileDigest = selectedKeyfile ? await deriveKeyfileDigest512(selectedKeyfile) : null;
+      const outerSalt = crypto.getRandomValues(new Uint8Array(16));
+      const hiddenSalt = crypto.getRandomValues(new Uint8Array(16));
+      const activeSlots = modeCode === 1 ? 1 : recipientPubList.length;
+
+      const headerBytes48 = buildV2Header({
+        modeCode,
+        kdfCode,
+        compFlag: useCompression,
+        outerSalt,
+        hiddenSalt
+      });
+
+      outerFek = crypto.getRandomValues(new Uint8Array(32));
+      const outerKeyring368 = await buildV2Keyring({
+        fek32: outerFek,
+        modeCode,
+        salt: outerSalt,
+        iterations,
+        password: p,
+        keyfileDigest,
+        recipientPubList,
+        volumePrefix: "OUT",
+        headerBytes48
+      });
+      const outerKeys = await expandFekKeys(outerFek, outerSalt);
+
+      await writeChunk(headerBytes48);
+      await writeChunk(outerKeyring368);
+
+      setStatus(decoyEnabled ? "ENCRYPTING OUTER COVER VOLUME..." : "ENCRYPTING .XQR VAULT...", "");
+
+      await encryptVolumeStream({
+        source: outerSource,
+        keys: outerKeys,
+        metaFixedLen: V2_META_FIXED_LEN,
+        metaAadStr: "XQR2:OUTER-META",
+        chunkPrefix: "XQR2:OUT:",
+        writeFn: writeChunk,
+        myJob,
+        progressCb: (done, total) => {
+          const scale = decoyEnabled ? 50 : 100;
+          const pct = total > 0 ? Math.min(scale, Math.floor((done / total) * scale)) : scale;
+          fillDiv.style.width = pct + "%";
+          percentDiv.textContent = pct + "%";
+        }
+      });
+
+      if (myJob !== jobId) {
+        if (writable) await writable.abort();
+        return;
+      }
+
+      if (decoyEnabled) {
+        const remAlign = (HIDDEN_ALIGN - (totalWritten % HIDDEN_ALIGN)) % HIDDEN_ALIGN;
+        if (remAlign > 0) await writeRandomNoise(writeChunk, remAlign, myJob);
+
+        setStatus("ENCRYPTING HIDDEN VOLUME...", "warn");
+        hiddenFek = crypto.getRandomValues(new Uint8Array(32));
+        // Hidden volume uses passphrase slot 0 bound to headerBytes48
+        const hiddenKeyring368 = await buildV2Keyring({
+          fek32: hiddenFek,
+          modeCode: 1,
+          salt: hiddenSalt,
+          iterations,
+          password: hiddenPass.value,
+          keyfileDigest,
+          recipientPubList: [],
+          volumePrefix: "HID",
+          headerBytes48
+        });
+        const hiddenKeys = await expandFekKeys(hiddenFek, hiddenSalt);
+        const hiddenSource = await buildVolumeSource(hiddenSelectedFiles, true, useCompression);
+
+        await writeChunk(hiddenKeyring368);
+        await encryptVolumeStream({
+          source: hiddenSource,
+          keys: hiddenKeys,
+          metaFixedLen: V2_META_FIXED_LEN,
+          metaAadStr: "XQR2:HIDDEN-META",
+          chunkPrefix: "XQR2:HID:",
+          writeFn: writeChunk,
+          myJob,
+          progressCb: (done, total) => {
+            const pct = total > 0 ? Math.min(100, 50 + Math.floor((done / total) * 50)) : 100;
+            fillDiv.style.width = pct + "%";
+            percentDiv.textContent = pct + "%";
+          }
+        });
+      }
+
+      if (bucketSize > 0) {
+        const remBucket = (bucketSize - (totalWritten % bucketSize)) % bucketSize;
+        if (remBucket > 0) {
+          setStatus("APPLYING ANTI-ANALYSIS BUCKET PADDING...", "");
+          await writeRandomNoise(writeChunk, remBucket, myJob);
+        }
+      } else if (decoyEnabled) {
+        const extraTail = 32768 + (crypto.getRandomValues(new Uint32Array(1))[0] % 98304);
+        await writeRandomNoise(writeChunk, extraTail, myJob);
+      }
+
+      if (myJob !== jobId) {
+        if (writable) await writable.abort();
+        return;
+      }
+
+      setStatus("COMPUTING POST-ENCRYPTION VAULT HASH...", "");
+      let postSha256 = "";
+      let finalVaultName = outName;
+
+      if (writable && fileHandle) {
+        await writable.close();
+        const savedFile = await fileHandle.getFile();
+        finalVaultName = savedFile.name || outName;
+        postSha256 = await hashBlobExactSha256(savedFile);
+        setStatus(decoyEnabled ? "DUAL-VOLUME .XQR STREAMED TO DISK" : ".XQR VAULT STREAMED TO DISK", "ok");
+      } else {
+        const blob = new Blob(outputChunks, { type: "application/octet-stream" });
+        for (const oc of outputChunks) { try { oc.fill(0); } catch (_) {} }
+        outputChunks = [];
+        postSha256 = await hashBlobExactSha256(blob);
+        const url = trackUrl(URL.createObjectURL(blob));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = outName;
+        a.click();
+        setStatus(decoyEnabled ? "DUAL-VOLUME .XQR ENCRYPTED" : ".XQR VAULT ENCRYPTED", "ok");
+      }
+
+      fillDiv.style.width = "100%";
+      percentDiv.textContent = `100% (${formatBytes(totalWritten)})`;
+
+      const authLabels = { 1: "PASSPHRASE (0x01)", 2: `X25519 PUBKEY (${activeSlots} SLOTS)`, 3: `HYBRID X25519+PASS (${activeSlots} SLOTS)` };
+      showReceiptPrompt({
+        timestampUtc: new Date().toUTCString(),
+        authLabel: authLabels[modeCode],
+        kdfLabel: kdfSelect.options[kdfSelect.selectedIndex].textContent,
+        compLabel: compSelect.options[compSelect.selectedIndex].textContent,
+        hasKeyfile: Boolean(selectedKeyfile),
+        bucketLabel: padSelect.options[padSelect.selectedIndex].textContent,
+        vaultName: finalVaultName,
+        vaultSize: totalWritten,
+        postSha256,
+        sources: outerSource.manifest
+      });
+    } catch (e) {
+      for (const oc of outputChunks) { try { oc.fill(0); } catch (_) {} }
+      outputChunks = [];
+      if (writable) { try { await writable.abort(); } catch (_) {} }
+      if (e && e.name === "AbortError") {
+        setStatus("CANCELLED", "");
+        barDiv.style.display = "none";
+        return;
+      }
+      setStatus("ENCRYPT FAILED: " + (e && e.message ? e.message.toUpperCase() : String(e)), "err");
+      fillDiv.style.background = "#ff4d4d";
+    } finally {
+      if (keyfileDigest) { try { keyfileDigest.fill(0); } catch (_) {} }
+      if (outerFek) { try { outerFek.fill(0); } catch (_) {} }
+      if (hiddenFek) { try { hiddenFek.fill(0); } catch (_) {} }
+    }
+  }
+
+  // --- O(1) RANDOM-ACCESS SINGLE FILE EXTRACTION FROM UNCOMPRESSED XQR2 BUNDLE ---
+
+  async function extractSingleEntryFromV2Bundle({ file, activeKeys, chunkBaseOffset, chunkPrefix, entry, plainTotal, toRam }) {
+    const startByte = entry.o;
+    const endByte = entry.o + entry.s;
+    const startChunkIdx = entry.s === 0 ? 0 : Math.floor(startByte / CHUNK_SIZE);
+    const endChunkIdx = entry.s === 0 ? 0 : Math.floor((endByte - 1) / CHUNK_SIZE);
+    const totalPlain = Number(plainTotal ?? 0);
+    const lastIdx = Math.max(0, Math.ceil(totalPlain / CHUNK_SIZE) - 1);
+
+    const outParts = [];
+    const hasher = new Sha256Stream();
+
+    try {
+      for (let idx = startChunkIdx; idx <= endChunkIdx; idx++) {
+        const diskOff = chunkBaseOffset + idx * (12 + CHUNK_SIZE + 16);
+        const remDisk = file.size - diskOff;
+        const thisPlain = idx === lastIdx ? (totalPlain - idx * CHUNK_SIZE) : CHUNK_SIZE;
+        const readLen = 12 + thisPlain + 16;
+        if (remDisk < readLen) throw new Error("TRUNCATED CHUNK AT SEEK OFFSET");
+        const rawChunk = new Uint8Array(await file.slice(diskOff, diskOff + readLen).arrayBuffer());
+        const iv = rawChunk.subarray(0, 12);
+        const ct = rawChunk.subarray(12);
+
+        // Try non-final AAD first, then final AAD if near EOF
+        let plain;
+        try {
+          plain = new Uint8Array(await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv, additionalData: makeAad(chunkPrefix, idx, false) },
+            activeKeys.dataKey,
+            ct
+          ));
+        } catch (_) {
+          plain = new Uint8Array(await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv, additionalData: makeAad(chunkPrefix, idx, true) },
+            activeKeys.dataKey,
+            ct
+          ));
+        }
+
+        const chunkGlobalStart = idx * CHUNK_SIZE;
+        const sliceStart = Math.max(0, startByte - chunkGlobalStart);
+        const sliceEnd = Math.min(plain.byteLength, endByte - chunkGlobalStart);
+        const piece = plain.slice(sliceStart, sliceEnd);
+        plain.fill(0);
+
+        hasher.update(piece);
+        outParts.push(piece);
+        if (toRam) sensitiveBuffers.push(piece);
+      }
+
+      const actualSha = hasher.digestHex();
+      if (entry.h && actualSha !== entry.h) {
+        throw new Error("O(1) SEEK FILE SHA-256 PARITY MISMATCH");
+      }
+
+      if (toRam) {
+        const full = mergeUint8Arrays(outParts);
+        sensitiveBuffers.push(full);
+        openRamSandbox([{ path: entry.p, data: full }]);
+        setStatus(`O(1) SEEK EXTRACTED ${entry.p} (${formatBytes(entry.s)}) IN RAM`, "ok");
+      } else {
+        const blob = new Blob(outParts, { type: "application/octet-stream" });
+        for (const p of outParts) { try { p.fill(0); } catch (_) {} }
+        const url = trackUrl(URL.createObjectURL(blob));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "xevqor." + (entry.p.split("/").pop() || "extracted.bin");
+        a.click();
+        setStatus(`O(1) SEEK DOWNLOADED ${entry.p} (SHA-256 VERIFIED)`, "ok");
+      }
+    } finally {
+      hasher.zeroize();
+    }
+  }
+
+  function renderSeekDrawer({ file, activeKeys, chunkBaseOffset, chunkPrefix, metaObj }) {
+    seekTitle.textContent = `O(1) RANDOM-ACCESS INDEX (${metaObj.count} FILES • CLICK ANY FILE TO EXTRACT INSTANTLY)`;
+    seekList.innerHTML = "";
+    metaObj.index.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "seek-item";
+      const meta = document.createElement("div");
+      meta.className = "seek-item-meta";
+      meta.textContent = `${entry.p} (${formatBytes(entry.s)})`;
+
+      const btns = document.createElement("div");
+      btns.className = "seek-item-btns";
+
+      const btnView = document.createElement("button");
+      btnView.type = "button";
+      btnView.className = "seek-mini";
+      btnView.textContent = "RAM";
+      const bundlePlainTotal = Number(metaObj.totalSize ?? metaObj.size ?? (metaObj.index || []).reduce((a, e) => a + (e.s || 0), 0));
+      btnView.addEventListener("click", () =>
+        extractSingleEntryFromV2Bundle({ file, activeKeys, chunkBaseOffset, chunkPrefix, entry, plainTotal: bundlePlainTotal, toRam: true })
+          .catch((err) => setStatus("SEEK ERROR: " + err.message, "err"))
+      );
+
+      const btnSave = document.createElement("button");
+      btnSave.type = "button";
+      btnSave.className = "seek-mini";
+      btnSave.textContent = "SAVE";
+      btnSave.addEventListener("click", () =>
+        extractSingleEntryFromV2Bundle({ file, activeKeys, chunkBaseOffset, chunkPrefix, entry, plainTotal: bundlePlainTotal, toRam: false })
+          .catch((err) => setStatus("SEEK ERROR: " + err.message, "err"))
+      );
+
+      btns.appendChild(btnView);
+      btns.appendChild(btnSave);
+      row.appendChild(meta);
+      row.appendChild(btns);
+      seekList.appendChild(row);
+    });
+    seekDrawer.classList.add("show");
+  }
+
+  // --- UNIFIED UNLOCK HELPER (SUPPORTS BOTH XQR2 & LEGACY XQR!) ---
+
+  async function unlockArchiveHeader(file, myJob) {
+    if (file.size < 48) throw new Error("EMPTY OR TRUNCATED ARCHIVE");
+    const sig = new TextDecoder().decode(await file.slice(0, 4).arrayBuffer());
+    const keyfileDigest = selectedKeyfile ? await deriveKeyfileDigest512(selectedKeyfile) : null;
+
+    try {
+      if (sig === "XQR2") {
+        const hdr48 = new Uint8Array(await file.slice(0, V2_HEADER_LEN).arrayBuffer());
+        const h = parseV2Header(hdr48);
+        const outerKeyring368 = new Uint8Array(await file.slice(V2_HEADER_LEN, V2_OUTER_META_OFF).arrayBuffer());
+
+        let fek = await unwrapV2Keyring({
+          keyring368: outerKeyring368,
+          modeCode: h.modeCode,
+          salt: h.outerSalt,
+          iterations: h.iterations,
+          password: pass.value,
+          keyfileDigest,
+          privKeyStr: x25519PrivInput.value,
+          volumePrefix: "OUT",
+          headerBytes48: hdr48
+        });
+
+        if (fek) {
+          try {
+            const activeKeys = await expandFekKeys(fek, h.outerSalt);
+            const metaIv = new Uint8Array(await file.slice(V2_OUTER_META_OFF, V2_OUTER_META_OFF + 12).arrayBuffer());
+            const metaEnc = await file.slice(V2_OUTER_META_OFF + 12, V2_OUTER_CHUNK_OFF).arrayBuffer();
+            const plainMeta = await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: metaIv, additionalData: new TextEncoder().encode("XQR2:OUTER-META") },
+              activeKeys.metaKey,
+              metaEnc
+            );
+            const metaObj = unpackFixedMetadata(plainMeta, V2_META_FIXED_LEN);
+            return {
+              format: "XQR2",
+              headerInfo: h,
+              hdr48,
+              fekCopy: fek.slice(),
+              activeKeys,
+              metaObj,
+              chunkOffset: V2_OUTER_CHUNK_OFF,
+              chunkPrefix: "XQR2:OUT:",
+              volumeKind: "OUTER",
+              compressed: Boolean(metaObj.compressed || h.compressed)
+            };
+          } finally {
+            fek.fill(0);
+          }
+        }
+
+        if (probeHiddenEnabled && pass.value) {
+          setStatus("PROBING HIDDEN VOLUME GEOMETRY...", "warn");
+          const hiddenAad = new TextEncoder().encode("XQR2:HIDDEN-META");
+          const maxPos = file.size - (V2_KEYRING_LEN + 12 + V2_META_CIPHER_LEN);
+          let stepCount = 0;
+          // PATCH: hoist KEK + AAD keluar loop
+          const hidKek = await derivePasswordKek(pass.value, h.hiddenSalt, keyfileDigest, h.iterations);
+          const hidSlotAad = makeSlotAad("HID", 0, hdr48);
+          for (let pos = HIDDEN_ALIGN; pos <= maxPos; pos += HIDDEN_ALIGN) {
+            if (myJob !== jobId) return null;
+            if (++stepCount % 32 === 0) {
+              percentDiv.textContent = `SCAN ${Math.min(99, Math.floor((pos / maxPos) * 100))}%`;
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            const hKeyring = new Uint8Array(await file.slice(pos, pos + V2_KEYRING_LEN).arrayBuffer());
+            let hFek = null;
+            try {
+              const fekBuf = await crypto.subtle.decrypt(
+                { name: "AES-GCM", iv: hKeyring.subarray(32, 44), additionalData: hidSlotAad },
+                hidKek,
+                hKeyring.subarray(44, 92)
+              );
+              hFek = new Uint8Array(fekBuf);
+            } catch (_) {}
+            if (hFek) {
+              try {
+                const activeKeys = await expandFekKeys(hFek, h.hiddenSalt);
+                const mOff = pos + V2_KEYRING_LEN;
+                const metaIv = new Uint8Array(await file.slice(mOff, mOff + 12).arrayBuffer());
+                const metaEnc = await file.slice(mOff + 12, mOff + 12 + V2_META_CIPHER_LEN).arrayBuffer();
+                const plainMeta = await crypto.subtle.decrypt(
+                  { name: "AES-GCM", iv: metaIv, additionalData: hiddenAad },
+                  activeKeys.metaKey,
+                  metaEnc
+                );
+                const metaObj = unpackFixedMetadata(plainMeta, V2_META_FIXED_LEN);
+                return {
+                  format: "XQR2",
+                  headerInfo: h,
+                  hdr48,
+                  fekCopy: hFek.slice(),
+                  activeKeys,
+                  metaObj,
+                  chunkOffset: mOff + 12 + V2_META_CIPHER_LEN,
+                  chunkPrefix: "XQR2:HID:",
+                  volumeKind: "HIDDEN",
+                  compressed: Boolean(metaObj.compressed || h.compressed)
+                };
+              } catch (_) {
+              } finally {
+                hFek.fill(0);
+              }
+            }
+          }
+        }
+        throw new Error("WRONG CREDENTIALS OR UNLOCK REQUIRES 'PROBE HIDDEN: ON'");
+      }
+
+      // Legacy V1 XQR! Support
+      if (sig === "XQR!") {
+        if (!pass.value) throw new Error("ENTER PASSPHRASE FOR .XQR ARCHIVE");
+        const outerSalt = new Uint8Array(await file.slice(4, 20).arrayBuffer());
+        const hiddenSalt = new Uint8Array(await file.slice(20, 36).arrayBuffer());
+        const outerKeys = await deriveLegacyV1Keys(pass.value, outerSalt, keyfileDigest);
+        const outerMetaIv = new Uint8Array(await file.slice(36, 48).arrayBuffer());
+        const outerMetaEnc = await file.slice(48, 48 + V1_META_CIPHER_LEN).arrayBuffer();
+        try {
+          const plainMeta = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: outerMetaIv, additionalData: new TextEncoder().encode("XQR:OUTER-META") },
+            outerKeys.metaKey,
+            outerMetaEnc
+          );
+          const metaObj = unpackFixedMetadata(plainMeta, V1_META_FIXED_LEN);
+          return {
+            format: "XQR1",
+            activeKeys: outerKeys,
+            metaObj,
+            chunkOffset: 48 + V1_META_CIPHER_LEN,
+            chunkPrefix: "XQR:OUT:",
+            volumeKind: "OUTER",
+            compressed: false
+          };
+        } catch (_) {
+          if (probeHiddenEnabled) {
+            const hiddenKeys = await deriveLegacyV1Keys(pass.value, hiddenSalt, keyfileDigest);
+            const hiddenAad = new TextEncoder().encode("XQR:HIDDEN-META");
+            const maxPos = file.size - (12 + V1_META_CIPHER_LEN);
+            for (let pos = HIDDEN_ALIGN; pos <= maxPos; pos += HIDDEN_ALIGN) {
+              const probeBuf = new Uint8Array(await file.slice(pos, pos + 12 + V1_META_CIPHER_LEN).arrayBuffer());
+              try {
+                const plainMeta = await crypto.subtle.decrypt(
+                  { name: "AES-GCM", iv: probeBuf.subarray(0, 12), additionalData: hiddenAad },
+                  hiddenKeys.metaKey,
+                  probeBuf.subarray(12)
+                );
+                const metaObj = unpackFixedMetadata(plainMeta, V1_META_FIXED_LEN);
+                return {
+                  format: "XQR1",
+                  activeKeys: hiddenKeys,
+                  metaObj,
+                  chunkOffset: pos + 12 + V1_META_CIPHER_LEN,
+                  chunkPrefix: "XQR:HID:",
+                  volumeKind: "HIDDEN",
+                  compressed: false
+                };
+              } catch (_) {}
+            }
+          }
+          throw new Error("WRONG PASSPHRASE / KEYFILE FOR .XQR ARCHIVE");
+        }
+      }
+
+      throw new Error("UNSUPPORTED FILE FORMAT (EXPECTED .XQR)");
+    } finally {
+      if (keyfileDigest) { try { keyfileDigest.fill(0); } catch (_) {} }
+    }
+  }
+
+  // --- DECRYPT / RAM VIEW / O(1) SEEK PIPELINE ---
+
+  async function runDecrypt(ramMode = false) {
+    const myJob = ++jobId;
+    if (selectedFiles.length !== 1) return setStatus("SELECT EXACTLY ONE .XQR ARCHIVE", "err");
+    const file = selectedFiles[0];
+
+    purgeSensitiveMemory();
+    let unlocked = null;
+
+    try {
+      assertWebCrypto();
+      barDiv.style.display = "block";
+      fillDiv.style.width = "0%";
+      fillDiv.style.background = "linear-gradient(90deg, #e8ebf2, #ffffff)";
+      percentDiv.textContent = "UNLOCKING...";
+      setStatus("AUTHENTICATING ENVELOPE & HEADER...", "");
+
+      unlocked = await unlockArchiveHeader(file, myJob);
+      if (!unlocked) return;
+
+      const { activeKeys, metaObj, chunkOffset, chunkPrefix, volumeKind, compressed } = unlocked;
+
+      // If RAM mode is clicked on an uncompressed XQR2 bundle, show O(1) Random-Access Seek Drawer immediately!
+      if (ramMode && metaObj.mode === "bundle" && Array.isArray(metaObj.index) && metaObj.index.length > 0 && !compressed) {
+        fillDiv.style.width = "100%";
+        percentDiv.textContent = "O(1) INDEX READY";
+        renderSeekDrawer({ file, activeKeys, chunkBaseOffset: chunkOffset, chunkPrefix, metaObj });
+        setStatus(`${volumeKind} BUNDLE INDEX LOADED (${metaObj.count} FILES) — ZERO PAYLOAD DECRYPTED YET`, "ok");
+        return;
+      }
+
+      const expectedCipherPlainTotal = metaObj.mode === "bundle" ? metaObj.totalSize : metaObj.size;
+
+      async function* rawDecryptedChunkGenerator() {
+        let off = chunkOffset;
+        let idx = 0;
+        let decTotal = 0;
+
+        while (decTotal < expectedCipherPlainTotal || (expectedCipherPlainTotal === 0 && idx === 0)) {
+          if (myJob !== jobId) return;
+          if (off + 28 > file.size) throw new Error("TRUNCATED ENCRYPTED STREAM");
+          const iv = new Uint8Array(await file.slice(off, off + 12).arrayBuffer());
+          off += 12;
+          const remPlain = expectedCipherPlainTotal - decTotal;
+          const plainThisChunk = expectedCipherPlainTotal === 0 ? 0 : Math.min(CHUNK_SIZE, remPlain);
+          const ctSize = plainThisChunk + 16;
+          if (off + ctSize > file.size) throw new Error("TRUNCATED CHUNK PAYLOAD");
+          const isLast = (decTotal + plainThisChunk) >= expectedCipherPlainTotal;
+          const ct = await file.slice(off, off + ctSize).arrayBuffer();
+          off += ctSize;
+
+          const plain = new Uint8Array(
+            await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv, additionalData: makeAad(chunkPrefix, idx++, isLast) },
+              activeKeys.dataKey,
+              ct
+            )
+          );
+          decTotal += plain.byteLength;
+          const pct = expectedCipherPlainTotal > 0 ? Math.min(100, Math.floor((decTotal / expectedCipherPlainTotal) * 100)) : 100;
+          fillDiv.style.width = pct + "%";
+          percentDiv.textContent = pct + "%";
+          yield plain;
+          if (isLast) break;
+        }
+      }
+
+      // Wrap in DecompressionStream('deflate-raw') if compressed flag is set
+      async function* finalPlainChunkGenerator() {
+        if (!compressed) {
+          yield* rawDecryptedChunkGenerator();
+          return;
+        }
+        if (typeof DecompressionStream !== "function") {
+          throw new Error("BROWSER DOES NOT SUPPORT NATIVE DECOMPRESSIONSTREAM");
+        }
+        const rawIter = rawDecryptedChunkGenerator();
+        const rs = new ReadableStream({
+          async pull(controller) {
+            const next = await rawIter.next();
+            if (next.done) controller.close();
+            else controller.enqueue(next.value);
+          }
+        });
+        const reader = rs.pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) yield value;
+        }
+      }
+
+      if (metaObj.mode === "single") {
+        const cleanName = sanitizeRelPath(metaObj.name).split("/").pop() || "decrypted.bin";
+        let writable = null;
+        let outChunks = [];
+        const decHasher = new Sha256Stream();
+        const origExpected = metaObj.origSize ?? metaObj.size;
+
+        if (ramMode && origExpected > RAM_VIEW_LIMIT) {
+          clearProgressUi();
+          return setStatus("SINGLE FILE EXCEEDS 256MB RAM SANDBOX LIMIT", "err");
+        }
+
+        if (!ramMode && typeof window.showSaveFilePicker === "function") {
+          try {
+            const handle = await window.showSaveFilePicker({ suggestedName: "xevqor." + cleanName });
+            writable = await handle.createWritable();
+          } catch (pickerErr) {
+            if (pickerErr && pickerErr.name === "AbortError") {
+              setStatus("CANCELLED", "");
+              clearProgressUi();
+              return;
+            }
+            writable = null;
+          }
+        }
+
+        if (!ramMode && !writable && origExpected > FALLBACK_RAM_LIMIT) {
+          clearProgressUi();
+          return setStatus("EXCEEDS 512MB BROWSER RAM LIMIT", "err");
+        }
+
+        try {
+          for await (const plain of finalPlainChunkGenerator()) {
+            decHasher.update(plain);
+            if (writable) {
+              await writable.write(plain);
+              plain.fill(0);
+            } else {
+              outChunks.push(plain);
+              if (ramMode) sensitiveBuffers.push(plain);
+            }
+          }
+
+          const verifiedHex = decHasher.digestHex();
+          if (metaObj.sha256 && verifiedHex !== metaObj.sha256) {
+            if (writable) { try { await writable.abort(); } catch (_) {} }
+            throw new Error("INTERNAL SHA-256 PARITY MISMATCH");
+          }
+
+          if (ramMode) {
+            const full = mergeUint8Arrays(outChunks);
+            outChunks = [];
+            sensitiveBuffers.push(full);
+            openRamSandbox([{ path: cleanName, data: full }]);
+            setStatus(`${volumeKind} VOLUME SHA-256 VERIFIED & OPENED IN RAM`, "ok");
+            return;
+          }
+
+          if (writable) {
+            await writable.close();
+            setStatus(`${volumeKind} VOLUME STREAMED & SHA-256 VERIFIED`, "ok");
+          } else {
+            const blob = new Blob(outChunks, { type: "application/octet-stream" });
+            for (const c of outChunks) { try { c.fill(0); } catch (_) {} }
+            outChunks = [];
+            const url = trackUrl(URL.createObjectURL(blob));
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "xevqor." + cleanName;
+            a.click();
+            setStatus(`${volumeKind} VOLUME DECRYPTED & SHA-256 VERIFIED`, "ok");
+          }
+        } finally {
+          decHasher.zeroize();
+          if (!ramMode) {
+            for (const c of outChunks) { try { c.fill(0); } catch (_) {} }
+            outChunks = [];
+          }
+        }
+      } else if (metaObj.mode === "bundle") {
+        const q = new ByteQueue();
+        const decHasher = new Sha256Stream();
+        const gen = finalPlainChunkGenerator();
+
+        const ensureBytes = async (n) => {
+          while (q.length < n) {
+            const next = await gen.next();
+            if (next.done) throw new Error("UNEXPECTED END OF BUNDLE STREAM");
+            decHasher.update(next.value);
+            q.push(next.value);
+          }
+        };
+
+        try {
+          if (ramMode) {
+            const extracted = [];
+            for (let i = 0; i < metaObj.count; i++) {
+              await ensureBytes(4);
+              const pathLen = new DataView(q.consume(4).buffer).getUint32(0, true);
+              if (pathLen === 0 || pathLen > 4096) throw new Error("INVALID BUNDLE PATH");
+              await ensureBytes(pathLen + 8);
+              const relPath = sanitizeRelPath(new TextDecoder().decode(q.consume(pathLen)));
+              const fSize = Number(new DataView(q.consume(8).buffer).getBigUint64(0, true));
+              await ensureBytes(fSize);
+              const fData = q.consume(fSize);
+              sensitiveBuffers.push(fData);
+              extracted.push({ path: relPath, data: fData });
+            }
+            const verifiedHex = decHasher.digestHex();
+            if (metaObj.sha256 && verifiedHex !== metaObj.sha256) throw new Error("INTERNAL BUNDLE SHA-256 PARITY MISMATCH");
+            openRamSandbox(extracted);
+            setStatus(`${volumeKind} BUNDLE (${extracted.length} FILES) SHA-256 VERIFIED IN RAM`, "ok");
+            return;
+          }
+
+          let zipParts = [];
+          let zipWritable = null;
+          let zipOffset = 0;
+          const zipRecords = [];
+          const zipName = `xevqor.bundle.${metaObj.count}files.zip`;
+
+          if (typeof window.showSaveFilePicker === "function") {
+            try {
+              const h = await window.showSaveFilePicker({ suggestedName: zipName });
+              zipWritable = await h.createWritable();
+            } catch (_) {
+              zipWritable = null;
+            }
+          }
+
+          const writeZip = async (u8) => {
+            zipOffset += u8.byteLength;
+            if (zipWritable) await zipWritable.write(u8);
+            else zipParts.push(u8);
+          };
+
+          try {
+            for (let i = 0; i < metaObj.count; i++) {
+              await ensureBytes(4);
+              const pathLen = new DataView(q.consume(4).buffer).getUint32(0, true);
+              if (pathLen === 0 || pathLen > 4096) throw new Error("INVALID BUNDLE PATH");
+              await ensureBytes(pathLen + 8);
+              const relPath = sanitizeRelPath(new TextDecoder().decode(q.consume(pathLen)));
+              const fSize = Number(new DataView(q.consume(8).buffer).getBigUint64(0, true));
+              const nameBytes = new TextEncoder().encode(relPath);
+              const dos = dosDateTime();
+              const fileChunks = [];
+              let crc = 0;
+              let rem = fSize;
+              while (rem > 0) {
+                const step = Math.min(rem, CHUNK_SIZE);
+                await ensureBytes(step);
+                const piece = q.consume(step);
+                crc = crc32Update(crc, piece);
+                fileChunks.push(piece);
+                rem -= step;
+              }
+              const localOffset = zipOffset;
+              await writeZip(makeZipLocalHeader(nameBytes, fSize, crc, dos));
+              for (const piece of fileChunks) {
+                await writeZip(piece);
+                if (zipWritable) piece.fill(0);
+              }
+              zipRecords.push({ nameBytes, size: fSize, crc, dos, localOffset });
+            }
+
+            const verifiedHex = decHasher.digestHex();
+            if (metaObj.sha256 && verifiedHex !== metaObj.sha256) {
+              if (zipWritable) { try { await zipWritable.abort(); } catch (_) {} }
+              throw new Error("INTERNAL BUNDLE SHA-256 PARITY MISMATCH");
+            }
+
+            for (const fc of makeZipCentralFooter(zipRecords, zipOffset)) await writeZip(fc);
+
+            if (zipWritable) {
+              await zipWritable.close();
+              setStatus(`${volumeKind} BUNDLE (${metaObj.count} FILES) STREAMED & SHA-256 VERIFIED`, "ok");
+            } else {
+              const blob = new Blob(zipParts, { type: "application/zip" });
+              for (const zp of zipParts) { try { zp.fill(0); } catch (_) {} }
+              zipParts = [];
+              const url = trackUrl(URL.createObjectURL(blob));
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = zipName;
+              a.click();
+              setStatus(`${volumeKind} BUNDLE (${metaObj.count} FILES) EXPORTED & SHA-256 VERIFIED`, "ok");
+            }
+          } finally {
+            for (const zp of zipParts) { try { zp.fill(0); } catch (_) {} }
+          }
+        } finally {
+          decHasher.zeroize();
+          q.clear();
+        }
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        setStatus("CANCELLED", "");
+        barDiv.style.display = "none";
+        return;
+      }
+      setStatus("DECRYPT FAILED — " + (e && e.message ? e.message.toUpperCase() : "WRONG KEY OR CORRUPTED"), "err");
+      fillDiv.style.background = "#ff4d4d";
+    } finally {
+      if (unlocked && unlocked.fekCopy) { try { unlocked.fekCopy.fill(0); } catch (_) {} }
+    }
+  }
+
+  // --- INSTANT ENVELOPE RE-KEY (ROTATE PASSWORD / RECIPIENT SLOTS WITHOUT RE-ENCRYPTING PAYLOAD) ---
+
+  async function runInstantRekey() {
+    const myJob = ++jobId;
+    if (selectedFiles.length !== 1) return setStatus("SELECT ONE .XQR FILE TO RE-KEY", "err");
+    const file = selectedFiles[0];
+    let unlocked = null;
+    let newKeyfileDigest = null;
+
+    try {
+      assertWebCrypto();
+      const sig = new TextDecoder().decode(await file.slice(0, 4).arrayBuffer());
+      if (sig !== "XQR2") return setStatus("INSTANT RE-KEY ONLY SUPPORTS ENVELOPE .XQR FILES", "err");
+
+      // Validate target credentials (new password in Confirm Passphrase box or new Recipient Public Keys)
+      const newModeCode = authMode === "pass" ? 1 : (authMode === "x25519" ? 2 : 3);
+      const newPass = pass2.value || pass.value;
+      let newRecipientList = [];
+
+      if (newModeCode === 1 || newModeCode === 3) {
+        if (!newPass) return setStatus("ENTER TARGET PASSPHRASE (IN CONFIRM BOX IF CHANGING PASSWORD)", "err");
+      }
+      if (newModeCode === 2 || newModeCode === 3) {
+        newRecipientList = parseRecipientPublicKeys();
+        if (!newRecipientList.length) return setStatus("ENTER TARGET RECIPIENT X25519 PUBLIC KEYS (1–4)", "err");
+      }
+
+      barDiv.style.display = "block";
+      fillDiv.style.width = "35%";
+      setStatus("UNWRAPPING FEK FROM CURRENT ENVELOPE...", "");
+
+      unlocked = await unlockArchiveHeader(file, myJob);
+      if (!unlocked || !unlocked.fekCopy) return;
+      if (unlocked.volumeKind !== "OUTER") {
+        throw new Error("RE-KEY CURRENTLY APPLIES TO OUTER ENVELOPE SLOTS");
+      }
+
+      const h = unlocked.headerInfo;
+      const newKdfCode = h.kdfCode;
+      const newIterations = getKdfIterations(newKdfCode);
+
+      // Keep same outerSalt so FEK -> HKDF(metaKey, dataKey) stays identical for existing ciphertext chunks!
+      const newHeader48 = buildV2Header({
+        modeCode: newModeCode,
+        kdfCode: newKdfCode,
+        compFlag: h.compressed,
+        outerSalt: h.outerSalt,
+        hiddenSalt: h.hiddenSalt
+      });
+
+      newKeyfileDigest = selectedKeyfile ? await deriveKeyfileDigest512(selectedKeyfile) : null;
+      const newKeyring368 = await buildV2Keyring({
+        fek32: unlocked.fekCopy,
+        modeCode: newModeCode,
+        salt: h.outerSalt,
+        iterations: newIterations,
+        password: newPass,
+        keyfileDigest: newKeyfileDigest,
+        recipientPubList: newRecipientList,
+        volumePrefix: "OUT",
+        headerBytes48: newHeader48
+      });
+
+      // Splice new 416-byte header+keyring onto existing encrypted payload tail (zero payload re-encryption!)
+      // PATCH: round-trip self-test before splicing
+      if (newModeCode === 1) {
+        const vFek = await unwrapV2Keyring({
+          keyring368: newKeyring368, modeCode: 1, salt: h.outerSalt,
+          iterations: newIterations, password: newPass, keyfileDigest: newKeyfileDigest,
+          privKeyStr: "", volumePrefix: "OUT", headerBytes48: newHeader48
+        });
+        if (!vFek) throw new Error("RE-KEY SELF-TEST FAILED — CANNOT UNWRAP");
+        let same = vFek.byteLength === unlocked.fekCopy.byteLength;
+        if (same) for (let k = 0; k < vFek.byteLength; k++) if (vFek[k] !== unlocked.fekCopy[k]) { same = false; break; }
+        vFek.fill(0);
+        if (!same) throw new Error("RE-KEY SELF-TEST FAILED — FEK MISMATCH");
+      }
+      const payloadTailBlob = file.slice(V2_OUTER_META_OFF);
+      const rekeyedBlob = new Blob([newHeader48, newKeyring368, payloadTailBlob], { type: "application/octet-stream" });
+      const outName = file.name.replace(/\.xqr2?$/i, "") + ".rekeyed.xqr";
+      const url = trackUrl(URL.createObjectURL(rekeyedBlob));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outName;
+      a.click();
+
+      fillDiv.style.width = "100%";
+      percentDiv.textContent = "100% (HEADER ROTATED)";
+      setStatus(`INSTANT RE-KEY COMPLETE -> ${outName} (ZERO PAYLOAD RE-ENCRYPT)`, "ok");
+    } catch (e) {
+      setStatus("RE-KEY FAILED: " + (e && e.message ? e.message.toUpperCase() : String(e)), "err");
+      fillDiv.style.background = "#ff4d4d";
+    } finally {
+      if (unlocked && unlocked.fekCopy) { try { unlocked.fekCopy.fill(0); } catch (_) {} }
+      if (newKeyfileDigest) { try { newKeyfileDigest.fill(0); } catch (_) {} }
+    }
+  }
+
+  // --- RAM SANDBOX HELPERS ---
+
+  function mergeUint8Arrays(list) {
+    const total = list.reduce((a, b) => a + b.byteLength, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const part of list) {
+      out.set(part, pos);
+      pos += part.byteLength;
+      part.fill(0);
+    }
+    return out;
+  }
+
+  function guessMime(name) {
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    const map = {
+      png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", avif: "image/avif",
+      pdf: "application/pdf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", m4a: "audio/mp4",
+      txt: "text/plain", md: "text/plain", json: "text/plain", csv: "text/plain", log: "text/plain", pem: "text/plain", asc: "text/plain",
+      key: "text/plain", xml: "text/plain", html: "text/plain", js: "text/plain", py: "text/plain", sh: "text/plain"
+    };
+    return map[ext] || "application/octet-stream";
+  }
+
+  function renderRamEntry(entry) {
+    ramStage.innerHTML = "";
+    const mime = guessMime(entry.path);
+    if (mime.startsWith("image/")) {
+      const url = trackUrl(URL.createObjectURL(new Blob([entry.data], { type: mime })));
+      const img = document.createElement("img");
+      img.src = url;
+      ramStage.appendChild(img);
+    } else if (mime === "application/pdf") {
+      const url = trackUrl(URL.createObjectURL(new Blob([entry.data], { type: "application/pdf" })));
+      const ifr = document.createElement("iframe");
+      ifr.setAttribute("sandbox", "allow-same-origin");
+      ifr.src = url;
+      ramStage.appendChild(ifr);
+    } else if (mime.startsWith("video/")) {
+      const url = trackUrl(URL.createObjectURL(new Blob([entry.data], { type: mime })));
+      const v = document.createElement("video");
+      v.controls = true;
+      v.src = url;
+      ramStage.appendChild(v);
+    } else if (mime.startsWith("audio/")) {
+      const url = trackUrl(URL.createObjectURL(new Blob([entry.data], { type: mime })));
+      const a = document.createElement("audio");
+      a.controls = true;
+      a.src = url;
+      ramStage.appendChild(a);
+    } else if (mime === "text/plain" || entry.data.byteLength <= 524288) {
+      const pre = document.createElement("pre");
+      pre.textContent = new TextDecoder("utf-8", { fatal: false }).decode(entry.data);
+      ramStage.appendChild(pre);
+    } else {
+      const pre = document.createElement("pre");
+      pre.textContent = `[BINARY PAYLOAD: ${entry.path} | ${formatBytes(entry.data.byteLength)}]\nUSE DOWNLOAD FILE OR DECRYPT TO EXPORT.`;
+      ramStage.appendChild(pre);
+    }
+  }
+
+  function openRamSandbox(entries) {
+    ramEntries = entries;
+    currentRamIdx = 0;
+    ramViewer.classList.add("show");
+    ramFileSelect.innerHTML = "";
+    if (entries.length > 1) {
+      ramFileSelect.style.display = "block";
+      entries.forEach((e, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${e.path} (${formatBytes(e.data.byteLength)})`;
+        ramFileSelect.appendChild(opt);
+      });
+    } else {
+      ramFileSelect.style.display = "none";
+    }
+    renderRamEntry(entries[0]);
+
+    const ttl = Number(ttlSelect.value) || 0;
+    if (ttl > 0) {
+      let rem = ttl;
+      ramTimer.textContent = `PURGE IN ${rem}S`;
+      wipeInterval = setInterval(() => {
+        rem--;
+        if (rem <= 0) {
+          wipe();
+          setStatus("RAM SANDBOX AUTO-PURGED", "warn");
+        } else {
+          ramTimer.textContent = `PURGE IN ${rem}S`;
+        }
+      }, 1000);
+    } else {
+      ramTimer.textContent = "MANUAL PURGE";
+    }
+  }
+
+  ramFileSelect.addEventListener("change", () => {
+    currentRamIdx = Number(ramFileSelect.value) || 0;
+    if (ramEntries[currentRamIdx]) renderRamEntry(ramEntries[currentRamIdx]);
+  });
+
+  $("btnRamDownload").addEventListener("click", () => {
+    const entry = ramEntries[currentRamIdx];
+    if (!entry) return;
+    const baseName = entry.path.split("/").pop() || "decrypted.bin";
+    const url = trackUrl(URL.createObjectURL(new Blob([entry.data], { type: "application/octet-stream" })));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "xevqor." + baseName;
+    a.click();
+  });
+
+  $("btnEnc").addEventListener("click", runEncrypt);
+  $("btnDec").addEventListener("click", () => runDecrypt(false));
+  $("btnRam").addEventListener("click", () => runDecrypt(true));
+  $("btnInspect").addEventListener("click", runInspect);
+  $("btnRekey").addEventListener("click", runInstantRekey);
+})();
+</script>
+</body>
+</html>
