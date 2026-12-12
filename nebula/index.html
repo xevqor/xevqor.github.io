@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>XEVQOR // NEBULA — Dual-Engine Text Steganography &amp; X25519 Cipher</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-D4fClnUVBCfNNQb/K24RtXhLZ7rl/rBqzhzwrzrX9jQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Dual-Engine text steganography (WhatsApp-safe 3-bit zero-width dispersion &amp; 4-way Unicode space modulation) with PBKDF2-SHA512, X25519 UKS, Dual-Vault plausible deniability, and forensic anti-canary audit.">
+<link rel="canonical" href="https://xevqor.org/nebula/">
+<style>
+:root{--bg:#000;--card:#060608;--plat:#e8ebf2;--glow:rgba(220,225,240,.14);--ice:#fff;--sil:#8a8c92;--dim:#4a4d55;--err:#ff4d4d;--ok:#4dff88;--warn:#ffb84d;--bdr:rgba(255,255,255,.09)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;color:#f5f5f7;padding:12px}
+.box{width:100%;max-width:740px;background:var(--card);padding:1.4rem;border-radius:1.3rem;border:1px solid var(--bdr);box-shadow:0 28px 60px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:10px}
+.line{height:1px;background:linear-gradient(90deg,transparent,var(--plat),transparent);opacity:.6}
+h1{margin:0;font-size:1.65rem;font-family:'Cinzel',Didot,Bodoni MT,Georgia,serif;font-weight:500;letter-spacing:5px;background:linear-gradient(180deg,#fff 0%,#a4a9b5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.sub{text-align:center;font-size:.55rem;color:var(--sil);letter-spacing:2.5px;text-transform:uppercase}
+.tabs,.row{display:flex;gap:6px;flex-wrap:wrap}
+.tab,.pill{flex:1;min-width:85px;padding:.55rem .4rem;background:#0b0b0e;border:1px solid #222;border-radius:.75rem;color:var(--sil);font-size:.6rem;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;text-align:center;transition:.2s}
+.tab.on,.pill.on{border-color:var(--plat);color:var(--ice);background:rgba(232,235,242,.07);box-shadow:0 0 14px var(--glow)}
+.lbl{font-size:.56rem;color:var(--sil);letter-spacing:1.6px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+textarea,input{width:100%;background:#000;border:1px solid #222;color:var(--plat);padding:.72rem .85rem;border-radius:.8rem;font-size:.8rem;line-height:1.45;outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;transition:.2s}
+textarea{min-height:74px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--plat);box-shadow:0 0 15px var(--glow)}
+.pw{position:relative}.pw input{padding-right:2.4rem}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--sil);cursor:pointer;font-size:.75rem;letter-spacing:1px}
+.btn{flex:1;min-width:100px;padding:.75rem .5rem;background:transparent;border:1px solid #333;border-radius:1.5rem;color:var(--plat);font-size:.62rem;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--plat);color:#fff;background:rgba(255,255,255,.04)}
+.btn.pri{border-color:rgba(232,235,242,.45);background:rgba(232,235,242,.05)}
+.btn.wipe{border-color:rgba(255,77,77,.4);color:var(--err)}
+.btn.wipe:hover{background:rgba(255,77,77,.12);border-color:var(--err);color:#fff}
+.hid{display:none!important}
+.card-in{border:1px solid #1a1a20;background:#08080b;border-radius:.85rem;padding:.75rem;display:flex;flex-direction:column;gap:8px}
+.stat{font-size:.56rem;color:var(--dim);border-top:1px solid #141418;padding-top:.7rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;letter-spacing:1.4px;text-transform:uppercase}
+#st{color:var(--plat);font-weight:600}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:.72rem;color:var(--plat);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="line"></div>
+<h1>XEVQOR NEBULA</h1>
+<div class="sub" id="clk">XEVQOR-NEBULA-V2 // ZERO-BACKEND</div>
+<div class="tabs">
+<div class="tab on" data-tab="inj">INJECT</div>
+<div class="tab" data-tab="ext">EXTRACT</div>
+<div class="tab" data-tab="aud">AUDIT / ANTI-CANARY</div>
+</div>
+<div class="row">
+<div class="pill on" data-cm="pass">PASSKEY</div>
+<div class="pill" data-cm="x25519">X25519</div>
+<div class="pill" data-cm="hybrid">HYBRID</div>
+<div class="pill" data-act="genKey">+ KEYPAIR</div>
+</div>
+<div class="card-in hid" id="keyBox">
+<div class="lbl"><span>YOUR X25519 PUBLIC KEY (SHARE)</span><span data-act="cpId" data-t="myPk" style="cursor:pointer;color:var(--ice)">[COPY]</span></div>
+<input id="myPk" readonly>
+<div class="lbl"><span>YOUR X25519 PRIVATE KEY (KEEP SECRET)</span><span data-act="cpId" data-t="mySk" style="cursor:pointer;color:var(--err)">[COPY]</span></div>
+<input id="mySk" readonly>
+</div>
+<div id="pInj" class="card-in">
+<div class="row">
+<div class="pill on" data-eng="zw">STEALTH-ZW (WA SAFE)</div>
+<div class="pill" data-eng="sp">SPACE-4WAY (NO ZW)</div>
+<div class="pill" id="dualBtn" data-act="togDual">SINGLE VAULT</div>
+</div>
+<input id="pkIn" class="hid" placeholder="RECIPIENT X25519 PUBLIC KEY (xqrpk1_...)">
+<div class="pw" id="pw1Box"><input type="password" id="pw1" placeholder="MASTER PASSKEY (PBKDF2-SHA512 1M)"><button class="eye" data-act="eye" data-t="pw1">SHOW</button></div>
+<div class="pw hid" id="pw2Box"><input type="password" id="pw2" placeholder=":S2 HIDDEN PASSKEY (PLAUSIBLE DENIABILITY)"><button class="eye" data-act="eye" data-t="pw2">SHOW</button></div>
+<div class="lbl"><span id="capLbl">COVER TEXT · CAP: 0 B</span><span data-act="autoCov" style="cursor:pointer;color:var(--ice)">[AUTO-COVER]</span></div>
+<textarea id="pubIn" placeholder="Paste or type natural cover paragraph..."></textarea>
+<div class="lbl"><span id="s1Lbl">SECRET MESSAGE (AES-256-GCM)</span></div>
+<textarea id="sec1" placeholder="Confidential payload..."></textarea>
+<div id="sec2Box" class="hid">
+<div class="lbl"><span>:S2 HIDDEN PRIMARY SECRET</span></div>
+<textarea id="sec2" placeholder="Real secret unlocked only with :S2 key..."></textarea>
+</div>
+<div class="row">
+<button class="btn pri" data-act="inject">INJECT PAYLOAD</button>
+<button class="btn" data-act="cpId" data-t="outTxt">COPY OUTPUT</button>
+<button class="btn wipe" data-act="wipe">WIPE RAM</button>
+</div>
+<textarea id="outTxt" readonly placeholder="Stego carrier output..."></textarea>
+</div>
+<div id="pExt" class="card-in hid">
+<div class="lbl"><span>CARRIER TEXT</span></div>
+<textarea id="extIn" placeholder="Paste received message here..."></textarea>
+<input id="skIn" class="hid" placeholder="YOUR X25519 PRIVATE KEY (xqrsk1_...)">
+<div class="pw" id="extPwBox"><input type="password" id="extPw" placeholder="PASSKEY (:S1 DECOY OR :S2 HIDDEN)"><button class="eye" data-act="eye" data-t="extPw">SHOW</button></div>
+<div class="row">
+<button class="btn pri" data-act="extract">EXTRACT SECRET</button>
+<button class="btn" data-act="cpId" data-t="extOut">COPY SECRET</button>
+<button class="btn wipe" data-act="wipe">WIPE RAM</button>
+</div>
+<div class="lbl"><span>DECRYPTED OUTPUT</span><span id="slotTag" style="color:var(--ok)"></span></div>
+<textarea id="extOut" readonly placeholder="Decrypted plaintext..."></textarea>
+</div>
+<div id="pAud" class="card-in hid">
+<div class="lbl"><span>SUSPECT TEXT / CANARY TRAP INSPECTOR</span></div>
+<textarea id="audIn" placeholder="Paste text to scan for zero-width trackers, variation selectors, or hidden spaces..."></textarea>
+<div class="row">
+<button class="btn pri" data-act="audit">SCAN TEXT</button>
+<button class="btn" data-act="sanitize">1-CLICK SANITIZE</button>
+<button class="btn" data-act="cpId" data-t="audOut">COPY CLEAN</button>
+</div>
+<pre id="audRep">READY TO SCAN FOR INVISIBLE UNICODE / CANARY FINGERPRINTS.</pre>
+<textarea id="audOut" readonly placeholder="Sanitized clean text..."></textarea>
+</div>
+<div class="stat"><span id="engTag">ENGINE: STEALTH-ZW · PASSKEY</span><span id="st">READY</span></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),te=new TextEncoder(),td=new TextDecoder();
+const ZW=['\u200B','\u200C','\u200D','\u2060','\uFE00','\uFE01','\uFE02','\uFE03'];
+const SP=['\u0020','\u00A0','\u2009','\u202F'];
+const P8=new Uint8Array([48,46,2,1,0,48,5,6,3,43,101,110,4,34,4,32]);
+const wrapSk=d=>{const q=new Uint8Array(48);q.set(P8,0);q.set(d,16);return q;};
+let tab='inj',cm='pass',eng='zw',dual=false,clipT=null,busy=false;
+const st=(m,c)=>{$('st').textContent=m;$('st').style.color=c||'var(--plat)';};
+const zero=a=>{if(a&&a.fill)a.fill(0);};
+const b64u=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const ub64u=s=>{s=s.trim().replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+async function comp(u,d){const cs=d?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer());}
+async function pbkdf(pw,salt){const km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:1000000,hash:'SHA-512'},km,256);return new Uint8Array(b);}
+async function hkdfKey(ikm,salt,info){const km=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-512',salt,info},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+const catU=(...a)=>{const t=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let o=0;for(const x of a){t.set(x,o);o+=x.length;}return t;};
+function toSyms(u,bits){let acc=0,n=0,out=[];for(let i=0;i<u.length;i++){acc=(acc<<8)|u[i];n+=8;while(n>=bits){n-=bits;out.push((acc>>n)&((1<<bits)-1));}}if(n>0)out.push((acc<<(bits-n))&((1<<bits)-1));return out;}
+function fromSyms(s,bits,len){let acc=0,n=0,out=new Uint8Array(len),p=0;for(let i=0;i<s.length&&p<len;i++){acc=(acc<<bits)|s[i];n+=bits;while(n>=8&&p<len){n-=8;out[p++]=(acc>>n)&255;}}return out;}
+async function genKey(){try{if(!window.crypto||!crypto.subtle)throw new Error('WEBCRYPTO UNAVAILABLE');const kp=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);const pk=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey));const p8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));const sd=p8.slice(16,48);$('myPk').value='xqrpk1_'+b64u(pk);$('mySk').value='xqrsk1_'+b64u(sd);$('keyBox').classList.remove('hid');zero(pk);zero(p8);zero(sd);st('KEYPAIR MINTED - 32B SEED, SUITE COMPATIBLE','var(--ok)');}catch(e){st('KEYPAIR FAILED: '+(e.message||'UNSUPPORTED BROWSER'),'var(--err)');}}
+async function slotKey(mode,pw,pkS,skS,salt,slot,ephSk,ephPkRaw){let ikm,uks=new Uint8Array(0);if(mode!=='x25519'){if(!pw)throw new Error('PASSKEY REQUIRED');ikm=await pbkdf(pw,salt);}if(mode!=='pass'){let shared,recPubRaw;if(ephSk){if(!pkS.startsWith('xqrpk1_'))throw new Error('INVALID xqrpk1_');recPubRaw=ub64u(pkS.slice(7));const rPub=await crypto.subtle.importKey('raw',recPubRaw,{name:'X25519'},false,[]);shared=new Uint8Array(await crypto.subtle.deriveBits({name:'X25519',public:rPub},ephSk,256));}else{if(!skS.startsWith('xqrsk1_'))throw new Error('INVALID xqrsk1_');const sd=ub64u(skS.slice(7));if(sd.length!==32){zero(sd);throw new Error('PRIVKEY MUST BE 32-BYTE SEED');}const p8=wrapSk(sd);zero(sd);const mSk=await crypto.subtle.importKey('pkcs8',p8,{name:'X25519'},true,['deriveBits']);zero(p8);const jwk=await crypto.subtle.exportKey('jwk',mSk);recPubRaw=ub64u(jwk.x);const ePub=await crypto.subtle.importKey('raw',ephPkRaw,{name:'X25519'},false,[]);shared=new Uint8Array(await crypto.subtle.deriveBits({name:'X25519',public:ePub},mSk,256));}uks=catU(ephPkRaw,recPubRaw);if(mode==='hybrid'){const old=ikm;ikm=catU(shared,old);zero(old);zero(shared);}else ikm=shared;}const key=await hkdfKey(ikm,salt,catU(te.encode('XEVQOR-NEBULA-V2|'+slot+'|'),uks));zero(ikm);return key;}
+async function encSlot(txt,mode,pw,pkS,salt,slot,ephSk,ephPkRaw){const raw=await comp(te.encode(txt),false);const iv=crypto.getRandomValues(new Uint8Array(12));const k=await slotKey(mode,pw,pkS,'',salt,slot,ephSk,ephPkRaw);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw));zero(raw);return catU(iv,ct);}
+async function decSlot(blob,mode,pw,skS,salt,slot,ephPkRaw){if(blob.length<29)return null;try{const k=await slotKey(mode,pw,'',skS,salt,slot,null,ephPkRaw);const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12)},k,blob.slice(12)));const dec=await comp(pt,true);zero(pt);const s=td.decode(dec);zero(dec);return s;}catch{return null;}}
+const u16=n=>new Uint8Array([(n>>8)&255,n&255]),ru16=(u,o)=>(u[o]<<8)|u[o+1];
+function getGaps(s){const g=[];for(let i=1;i<s.length-1;i++){if(s[i]===' '||s[i]==='\n'){const a=s.charCodeAt(i-1),b=s.charCodeAt(i+1);if(a>=0xD800&&a<=0xDFFF)continue;if(b>=0xD800&&b<=0xDFFF)continue;if(a>=0xFE00&&a<=0xFE0F)continue;if(b>=0xFE00&&b<=0xFE0F)continue;g.push(i);}}return g;}
+function cleanCov(s){return s.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFE00-\uFE0F\uFEFF]/g,'').replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g,' ');}
+function updCap(){const cov=cleanCov($('pubIn').value),g=getGaps(cov).length;
+const cap=eng==='zw'?Math.floor(g*24):Math.floor(g/4);
+const pb=te.encode($('sec1').value).length+(dual?te.encode($('sec2').value).length:0);
+const env=pb?pb+140:0;
+const syms=eng==='zw'?Math.ceil(env*8/3):env*4;
+const outLen=eng==='zw'?cov.length+syms:cov.length;
+const over=eng==='zw'&&outLen>600;
+$('capLbl').textContent=`GAPS: ${g} · CAP: ~${cap} B · OUT: ~${outLen} CHARS${over?' · WA COLLAPSE RISK':''}`;
+$('capLbl').style.color=over?'var(--warn)':'';}
+function autoCov(){const s=['Quarterly infrastructure reviews confirm that regional latency across Singapore, Frankfurt, and Jakarta nodes remains well within nominal thresholds following routine kernel upgrades.','Field teams completed scheduled fiber route inspections along the southern corridor before dusk, logging stable optical attenuation and clean packet delivery across all backup relays.','Local logistics partners adjusted morning dispatch windows to account for weekend highway maintenance while keeping cold-chain transit schedules uninterrupted.','Independent auditors verified multi-region checksum parity across static storage mirrors without detecting configuration drift or unauthorized endpoint exposure.'];let out=s.join(' ');if(eng==='sp'){while(getGaps(out).length<540)out+=' '+s.join(' ');} $('pubIn').value=out;updCap();st('COVER TEXT GENERATED','var(--ok)');}
+async function inject(){if(busy)return st('OPERATION RUNNING','var(--warn)');busy=true;try{const cov=cleanCov($('pubIn').value),gaps=getGaps(cov);if(!gaps.length)throw new Error('NEED >= 2 WORDS IN COVER');const s1=$('sec1').value;if(!s1)throw new Error('SECRET REQUIRED');const salt=crypto.getRandomValues(new Uint8Array(16));let ephSk=null,ephPk=new Uint8Array(0);if(cm!=='pass'){const kp=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);ephSk=kp.privateKey;ephPk=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey));}const b1=await encSlot(s1,cm,$('pw1').value,$('pkIn').value,salt,'S1',ephSk,ephPk);let b2;if(dual){const s2=$('sec2').value;if(!s2)throw new Error(':S2 SECRET REQUIRED');b2=await encSlot(s2,cm,$('pw2').value,$('pkIn').value,salt,'S2',ephSk,ephPk);}else{const pl=36+(crypto.getRandomValues(new Uint8Array(1))[0]%64);b2=crypto.getRandomValues(new Uint8Array(pl));}if(b1.length>65535||b2.length>65535)throw new Error('SLOT EXCEEDS 65535B LIMIT - SHORTEN SECRET');const flg=(cm==='pass'?1:cm==='x25519'?2:3)|(dual?4:0);const hdr=catU(new Uint8Array([0x58,0x32,flg]),salt,ephPk,u16(b1.length),u16(b2.length));const pkt=catU(hdr,b1,b2);const syms=toSyms(pkt,eng==='zw'?3:2);let out='';if(eng==='zw'){const per=Math.ceil(syms.length/gaps.length);let p=0,last=0;for(let i=0;i<gaps.length;i++){const g=gaps[i];out+=cov.slice(last,g+1);for(let k=0;k<per&&p<syms.length;k++)out+=ZW[syms[p++]];last=g+1;}out+=cov.slice(last);}else{if(syms.length>gaps.length)throw new Error(`NEED ${syms.length} GAPS (HAVE ${gaps.length}) - TAP AUTO-COVER`);let last=0;for(let i=0;i<gaps.length;i++){const g=gaps[i];out+=cov.slice(last,g)+(i<syms.length?SP[syms[i]]:cov[g]);last=g+1;}out+=cov.slice(last);}$('outTxt').value=out;st(`INJECTED (${pkt.length}B -> ${syms.length} SYMS)`,'var(--ok)');}catch(e){st(e.message,'var(--err)');}finally{busy=false;}}
+async function extract(){if(busy)return st('OPERATION RUNNING','var(--warn)');busy=true;try{const raw=$('extIn').value;if(!raw)throw new Error('PASTE CARRIER TEXT');let syms=[],bits=3;for(let i=0;i<raw.length;i++){const idx=ZW.indexOf(raw[i]);if(idx>=0)syms.push(idx);}if(!syms.length){bits=2;const gp=getGaps(raw);for(let i=0;i<gp.length;i++){const idx=SP.indexOf(raw[gp[i]]);if(idx>=0)syms.push(idx);}}if(syms.length<12)throw new Error('NO NEBULA PAYLOAD FOUND');const hdr=fromSyms(syms,bits,23);if(hdr[0]!==0x58||hdr[1]!==0x32)throw new Error('INVALID HEADER');const flg=hdr[2],mc=flg&3,mode=mc===1?'pass':mc===2?'x25519':'hybrid',hLen=mc===1?23:55,isDual=(flg&4)!==0;const fullH=fromSyms(syms,bits,hLen);const salt=fullH.slice(3,19),ephPk=mc===1?new Uint8Array(0):fullH.slice(19,51);const l1=ru16(fullH,hLen-4),l2=ru16(fullH,hLen-2),tot=hLen+l1+l2;const pkt=fromSyms(syms,bits,tot);if(pkt.length<tot)throw new Error('TRUNCATED CARRIER');const b1=pkt.slice(hLen,hLen+l1),b2=pkt.slice(hLen+l1,tot);const pw=$('extPw').value,sk=$('skIn').value;let pt=null,slot=':S1 PRIMARY/DECOY';if(isDual){pt=await decSlot(b2,mode,pw,sk,salt,'S2',ephPk);if(pt!==null)slot=':S2 HIDDEN VAULT';}if(pt===null){pt=await decSlot(b1,mode,pw,sk,salt,'S1',ephPk);slot=':S1 PRIMARY/DECOY';}if(pt===null)throw new Error('WRONG KEY OR CORRUPTED');$('extOut').value=pt;$('slotTag').textContent='UNLOCKED '+slot;st('EXTRACTED '+slot,'var(--ok)');}catch(e){$('slotTag').textContent='';st(e.message,'var(--err)');}finally{busy=false;}}
+function auditTxt(){const s=$('audIn').value;if(!s)return st('PASTE TEXT TO SCAN','var(--err)');let zwc=0,vsc=0,spc=0,m=[];for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if((c>=0x200B&&c<=0x200F)||(c>=0x202A&&c<=0x202E)||(c>=0x2060&&c<=0x2064)||c===0xFEFF)zwc++;else if(c>=0xFE00&&c<=0xFE0F)vsc++;else if(c===0x00A0||c===0x2009||c===0x202F)spc++;}if(zwc)m.push(`ZERO-WIDTH CHARS: ${zwc}`);if(vsc)m.push(`VARIATION SELECTORS: ${vsc}`);if(spc)m.push(`STEGO UNICODE SPACES: ${spc}`);$('audRep').textContent=m.length?`[ALERT] HIDDEN ARTIFACTS DETECTED\n• ${m.join('\n• ')}\n• RAW LEN: ${s.length} · CLEAN LEN: ${cleanCov(s).length}`:`[CLEAN] NO INVISIBLE STEGO OR CANARY FINGERPRINTS DETECTED (${s.length} CHARS).`;st(m.length?'ARTIFACTS FOUND':'TEXT CLEAN',m.length?'var(--warn)':'var(--ok)');}
+async function cpField(id){const el=$(id),v=el?el.value:'';if(!v)return st('NOTHING TO COPY','var(--err)');let how=null;
+try{if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){await navigator.clipboard.writeText(v);how='CLIPBOARD API';}}catch(e){}
+if(!how){try{el.focus();el.select();if(el.setSelectionRange)el.setSelectionRange(0,v.length);if(document.execCommand('copy'))how='DOM FALLBACK';}catch(e){}}
+if(!how){try{el.focus();el.select();if(el.setSelectionRange)el.setSelectionRange(0,v.length);}catch(e){}return st('CLIPBOARD BLOCKED - TEXT SELECTED, TAP AND HOLD','var(--warn)');}
+clearTimeout(clipT);clipT=setTimeout(()=>{try{navigator.clipboard.writeText('').catch(()=>{});}catch(e){}},30000);
+st('COPIED ['+how+'] AUTO-WIPE 30S','var(--ok)');}
+function wipeAll(){clearTimeout(clipT);['pw1','pw2','pubIn','sec1','sec2','outTxt','extIn','extPw','extOut','audIn','audOut','myPk','mySk','pkIn','skIn'].forEach(id=>$(id).value='');$('slotTag').textContent='';$('audRep').textContent='RAM WIPED.';if(navigator.clipboard)navigator.clipboard.writeText('').catch(()=>{});st('RAM & CLIPBOARD WIPED','var(--ok)');}
+function syncUi(){if(cm==='x25519'&&dual){dual=false;st('DUAL VAULT NEEDS TWO PASSKEYS - ONE X25519 KEY OPENS BOTH','var(--warn)');}['inj','ext','aud'].forEach(t=>{$('p'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hid',tab!==t);document.querySelector(`[data-tab="${t}"]`).classList.toggle('on',tab===t);});document.querySelectorAll('[data-cm]').forEach(e=>e.classList.toggle('on',e.dataset.cm===cm));document.querySelectorAll('[data-eng]').forEach(e=>e.classList.toggle('on',e.dataset.eng===eng));$('pkIn').classList.toggle('hid',cm==='pass');$('skIn').classList.toggle('hid',cm==='pass');$('pw1Box').classList.toggle('hid',cm==='x25519');$('extPwBox').classList.toggle('hid',cm==='x25519');$('pw2Box').classList.toggle('hid',!dual||cm==='x25519');$('sec2Box').classList.toggle('hid',!dual);$('dualBtn').textContent=dual?'DUAL VAULT (:S1/:S2)':'SINGLE VAULT';$('dualBtn').classList.toggle('on',dual);$('s1Lbl').textContent=dual?':S1 DECOY SECRET (COVER STORY)':'SECRET MESSAGE (AES-256-GCM)';$('engTag').textContent=`ENGINE: ${eng==='zw'?'STEALTH-ZW':'SPACE-4WAY'} · ${cm.toUpperCase()}`;updCap();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-cm],[data-eng],[data-act]');if(!t)return;if(t.dataset.tab){tab=t.dataset.tab;syncUi();}else if(t.dataset.cm){cm=t.dataset.cm;syncUi();}else if(t.dataset.eng){eng=t.dataset.eng;syncUi();}else if(t.dataset.act==='togDual'){dual=!dual;syncUi();}else if(t.dataset.act==='genKey')genKey();else if(t.dataset.act==='autoCov')autoCov();else if(t.dataset.act==='inject')inject();else if(t.dataset.act==='extract')extract();else if(t.dataset.act==='audit')auditTxt();else if(t.dataset.act==='sanitize'){$('audOut').value=cleanCov($('audIn').value);st('SANITIZED CLEAN TEXT','var(--ok)');}else if(t.dataset.act==='wipe')wipeAll();else if(t.dataset.act==='eye'){const i=$(t.dataset.t);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'SHOW':'HIDE';}else if(t.dataset.act==='cpId')cpField(t.dataset.t);});
+$('pubIn').addEventListener('input',updCap);$('sec1').addEventListener('input',updCap);$('sec2').addEventListener('input',updCap);syncUi();
+})();
+</script>
+</body>
+</html>

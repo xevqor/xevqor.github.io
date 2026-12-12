@@ -1,0 +1,109 @@
+# XEVQOR — Complete Technical & Architectural Reference
+
+> Tagline: Trust-No-One Client-Side Cryptography
+> Canonical Domain: https://xevqor.org
+> Architecture: Client-Side Static Progressive Web App (Zero Backend, Zero Database, Zero Analytics)
+> Last Updated: 2026-12-06
+
+## 1. Platform Overview
+XEVQOR is a browser-native security, cryptography, and digital forensics toolkit designed for high-assurance client-side execution. Unlike conventional web utilities that upload files or transmit parameters to cloud APIs, XEVQOR executes all Web Crypto API primitives, binary container parsers, and deterministic matrix/byte routines strictly inside local RAM.
+
+## 2. Hardened Browser Sandbox & Verification
+- **Content Security Policy (CSP Level 3)**: Every route enforces strict `default-src 'none'`, explicit `'sha256-...'` inline script hashes, `connect-src 'none'` (blocking `fetch`, `XMLHttpRequest`, `WebSocket`, and `EventSource`), `base-uri 'none'`, `form-action 'none'`, and `frame-ancestors 'none'`.
+- **Offline Service Worker**: Once loaded, all 10 modules operate completely offline without network access.
+- **Reproducible Asset Parity**: All deployed files match `SHA256SUMS.txt` sorted under POSIX `LC_ALL=C` byte order.
+
+## 3. Detailed Module Directory
+
+### 3.1. XEVQOR // KEYPASS
+- **URL**: https://xevqor.org/keypass/
+- **Category**: Deterministic 4-Slot Key & Asymmetric Pair Derivation
+- **Summary**: Stateless, zero-backend 4-slot deterministic credential and asymmetric keypair generator running strictly in volatile browser memory with Web Crypto API and strict CSP isolation.
+- **Key Capabilities**:
+  - 28-char Alpha-Only (`Slot A`) & Mixed-Symbol (`Slot B`) derivation via `PBKDF2-SHA256` (600,000 iterations)
+  - Collapsible `+X25519/PIN` drawer deriving suite-compatible RFC 7748 `X25519` keypairs (`xqrpk1_`/`xqrsk1_` via PKCS#8 DER wrapping) and unbiased 6-digit PINs (`Slot D`) via `PBKDF2-SHA512` (1,000,000 iterations)
+  - Eye-masked secret/PIN display with blind-copy, 45s clipboard auto-wipe, and zero network transmission (`connect-src 'none'`)
+
+### 3.2. XEVQOR // HASH
+- **URL**: https://xevqor.org/hash/
+- **Category**: Cryptographic Integrity & Read-Only File Forensics
+- **Summary**: 4 MB chunked streaming cryptographic digest engine, 2-file bit-exact comparator, batch SHA256SUMS.txt verifier, and read-only forensic file X-Ray executing locally in browser memory.
+- **Key Capabilities**:
+  - 4 MB streaming SHA-256, SHA-512, SHA-384, SHA-1, and keyed HMAC-SHA256/512 with hex, HEX, Base64, and SRI formatting
+  - 2-file bit-exact comparator with first-divergence byte offset, entropy delta, and block corruption map
+  - Multi-zone header/tail 4 KB and custom offset/length byte-slice hashing plus LC_ALL=C SHA256SUMS.txt batch verification
+  - Read-only forensic X-Ray (magic bytes, XQR2/age/PGP/7z/KDBX/LUKS headers, Shannon entropy, Chi-Square, post-EOF overlays, and embedded secret scans)
+
+### 3.3. XEVQOR // CIPHERLINK
+- **URL**: https://xevqor.org/cipherlink/
+- **Category**: Zero-Knowledge Encrypted Secret Sharing
+- **Summary**: Stateless URL-fragment (#) encrypted dead-drop engine (XC2 binary envelope) combining CompressionStream (`deflate-raw`), `PBKDF2-SHA512` (1,000,000 iterations), native RFC 7748 `X25519` ECDH with Unknown Key-Share (`UKS`) binding, `HYBRID` mode, `HKDF-SHA512`, and `AES-256-GCM` with zero server storage or telemetry.
+- **Key Capabilities**:
+  - Asymmetric `X25519` (`xqrpk1_` / `xqrsk1_`) & `HYBRID` (`PASSKEY + X25519`) link sealing
+  - Dual-Vault Plausible Deniability (`DUAL :S1/:S2`) with `36..99` CSPRNG padding on single-vault links
+  - Cryptographic AAD-bound TTL expiration (`OFF`, `15M`, `1H`, `24H`)
+  - Offline `QR AIR-GAP` modal renderer, 30-second clipboard auto-wipe, and `history.replaceState()` active address-bar scrubbing
+
+### 3.4. XEVQOR // NANO
+- **URL**: https://xevqor.org/nano/
+- **Category**: Adaptive Text Compression & Hybrid X25519 Cipher
+- **Summary**: Adaptive `deflate-raw` / `RAW-OPT` compression and AAD-bound `AES-256-GCM` text cipher (`XN2` binary envelope) in volatile browser memory with zero network requests and legacy V1 fallback.
+- **Key Capabilities**:
+  - Adaptive `deflate-raw` (`>= 36 B` size-gain verified) & `RAW-OPT` bypass
+  - `PBKDF2-SHA512` (1M) + native `X25519` (`xqrpk1_`/`xqrsk1_`) UKS + `HYBRID` + `HKDF-SHA512`
+  - Dual-Vault (`:S1/:S2`) plausible deniability, `COMPACT`/`ARMORED` output, air-gapped QR (`V1`–`V20`), and zero-clipboard `.txt` export
+
+### 3.5. XEVQOR // NEBULA
+- **URL**: https://xevqor.org/nebula/
+- **Category**: Dual-Engine Text Steganography & Asymmetric Cipher
+- **Summary**: Conceal `deflate-raw` compressed, `AES-256-GCM` authenticated payloads inside cover prose via `STEALTH-ZW` (3-bit dispersed zero-width) or `SPACE-4WAY` (2-bit Unicode space modulation) over `X2` binary packets in browser memory.
+- **Key Capabilities**:
+  - WhatsApp-safe 3-bit zero-width dispersion (`STEALTH-ZW`) & zero-width-free 2-bit space modulation (`SPACE-4WAY`) with `[AUTO-COVER]`
+  - `PBKDF2-SHA512` (1M) + native `X25519` (`xqrpk1_`/`xqrsk1_`) UKS + `HYBRID` + `HKDF-SHA512`
+  - Dual-Vault plausible deniability (`:S1` decoy / `:S2` hidden) & forensic `AUDIT / ANTI-CANARY`
+
+### 3.6. XEVQOR // ENCRYPT
+- **URL**: https://xevqor.org/encrypt/
+- **Category**: Authenticated Symmetric File & Payload Cryptography
+- **Summary**: Zero-backend file, multi-file folder bundle, and raw text encryption workbench using streamed, chunk-based (`10 MB` chunks) `AES-256-GCM` (`.XQR` `XQR2` Envelope-AEAD binary format with Hybrid `X25519` UKS + passphrase multi-slot keyring, Ed25519 Sealed Sender `xqrsig1_`, and Reed-Solomon `RS(255,223)` + `RS(255,48)` self-healing ECC) via native browser Web Crypto API without uploading bytes.
+- **Key Capabilities**:
+  - Streamed 10 MB-chunked `AES-256-GCM` (`.XQR` `XQR2` Envelope-AEAD format + legacy `XQR!` read support) with CRC-32 48-byte header (255B `RS(255,48)` with ECC), 368-byte 4-slot keyring (`432B` RS-ECC; unwrap self-tested `RE-KEY SLOTS`), 16,412-byte encrypted manifest (`18,780B` RS-ECC) with optional Ed25519 Sealed Sender (`xqrsig1_`) + Trusted Signer Pubkey verification, `PBKDF2-SHA512` (1.2M/3.0M rounds), unlimited streaming `DEFLATE-RAW` (64 KB smart auto-skip), optional 256-way interleaved `RS(255,223)` self-healing ECC, O(1) RAM View/Seek (auto-omits index >`15,358B` JSON), and NIST SHA-256 parity
+  - `PBKDF2-SHA512` (1,200,000 / 3,000,000 iterations) + `HKDF-SHA512` domain-separated keys + optional `HMAC-SHA512` keyfile mixing and 4 KB keyfile minting
+  - 1 MB-aligned dual-volume plausible deniability (`0x01` independent or match outer auth), anti-analysis bucket padding (`1-100 MB` + `32-128 KB` tail noise), `.sha256.txt` audit receipts, and Slow-KDF user-gesture retry cache, `2 GB`/entry ZIP bundle export, Ephemeral RAM Sandbox (`256 MB` single-file cap; `512 MB` non-Chromium RAM cap), and explicit `TypedArray` buffer zeroization
+
+### 3.7. XEVQOR // STEGO
+- **URL**: https://xevqor.org/stego/
+- **Category**: Dual-Engine Pre-EOF Container & 2D-DCT+ECC Image Steganography
+- **Summary**: Conceal encrypted messages and arbitrary binary files inside ordinary host carriers under the `XEVQOR88-V2` vault format using either format-aware Pre-EOF structural container injection (for lossless document/file transit) or a `1280px` `2D-DCT + Hamming(7,4) ECC` image engine engineered to survive WhatsApp photo and Status re-compression.
+- **Key Capabilities**:
+  - Dual delivery engines (`CONTAINER` Pre-EOF PNG `xqRv` / JPEG `APP12` / PDF `%XQR88:` / raw tail up to `50 MB` payload in `150 MB` carrier; `WA-PHOTO` `1280px` mid-band luminance `2D-DCT + Hamming(7,4) ECC` with automated `Q68+1024PX` survival self-test)
+  - Cryptographic pipeline: `PBKDF2-SHA512` (1,000,000 iterations), native `X25519` ECDH with Unknown Key-Share (`UKS`) binding, `HKDF-SHA512`, `deflate-raw` compression, and `AES-256-GCM`
+  - Dual-Vault plausible deniability (`:S1` outer decoy slot and `:S2` hidden secret slot under separate passkeys or `X25519` keys)
+  - Pre-injection carrier metadata scrubbing (`AUTO-SCRUB` for EXIF/GPS/XMP/ICC/IPTC/comments), forensic `AUDIT` carrier inspector, 45s clipboard auto-wipe, and active `TypedArray` zeroization
+
+### 3.8. XEVQOR // DICE
+- **URL**: https://xevqor.org/dice/
+- **Category**: CSPRNG 3D Cryptographic Dice & Entropy
+- **Summary**: Simulate 3D cryptographic dice rolls powered by OS-level CSPRNG (`crypto.getRandomValues()`) with unbiased rejection sampling, Shannon entropy metrics, and roll evaluation offline.
+- **Key Capabilities**:
+  - Unbiased rejection-sampled CSPRNG
+  - Real-time Shannon entropy & Big/Small/Triple evaluation
+  - Zero network connectivity
+
+### 3.9. XEVQOR // QR
+- **URL**: https://xevqor.org/qr/
+- **Category**: Air-Gapped QR Matrix Encoding
+- **Summary**: Generate crisp, high-error-correction QR codes for URLs, cryptographic keys, and offline air-gapped transfers without leaking inputs to third-party APIs.
+- **Key Capabilities**:
+  - Local deterministic QR matrix rendering
+  - Zero external API calls
+  - ISO/IEC 18004 encoding with GF(256) Reed-Solomon & logo overlay
+
+### 3.10. XEVQOR // SCRUB
+- **URL**: https://xevqor.org/scrub/
+- **Category**: Binary Forensic Metadata Sanitization
+- **Summary**: Fail-closed binary parser and lossless metadata sanitizer for JPEG, PNG/APNG, PDF, ZIP/Office/ODF, MP4/MOV/M4A, and MP3 with independent post-scrub forensic verification.
+- **Key Capabilities**:
+  - In-place zero-shift PDF & MP4 neutralization
+  - IFD1 hidden thumbnail detector
+  - Independent post-scrub binary audit

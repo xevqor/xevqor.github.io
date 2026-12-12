@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>XEVQOR // HASH — Cryptographic Digest &amp; Deep File Integrity Audit</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="referrer" content="no-referrer" />
+  <link rel="canonical" href="https://xevqor.org/hash/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mkp+OxwrziVYjSfrmN5BhpknVuFrMEar7eHaMMBd6cc='; style-src 'sha256-3UVdcXsp+CPSO2bgSqLBPT3WuVAa1C5X+sVYWui9MtM='; img-src 'self'; font-src 'none'; connect-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <style>
+    :root {
+      --platinum: #e8ebf2;
+      --platinum-dim: rgba(232, 235, 242, 0.65);
+      --platinum-glow: rgba(220, 225, 240, 0.16);
+      --ice: #ffffff;
+      --alert: #ff4d4d;
+      --amber: #f5b942;
+      --emerald: #5ce1a6;
+      --cyan: #67d4ff;
+      --silver: #8a8c92;
+      --border: #1d1d21;
+      --input-bg: #000000;
+      --card: #050505;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #000000;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px;
+      color: #f5f5f7;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(100vw, 720px);
+      height: min(85vh, 720px);
+      background: radial-gradient(ellipse at center, rgba(220, 225, 240, 0.055) 0%, transparent 70%);
+      filter: blur(55px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .vault-card {
+      max-width: 600px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 1.55rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-ambient {
+      width: 100%;
+      height: 1px;
+      margin: 0 auto 1rem auto;
+      background: linear-gradient(90deg, transparent, var(--platinum), transparent);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
+    }
+
+    h1 {
+      font-family: 'Cinzel', 'Didot', 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      font-weight: 500;
+      font-size: 1.6rem;
+      letter-spacing: 5px;
+      text-align: center;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #a8adb8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.3rem;
+    }
+
+    .sub-spec {
+      text-align: center;
+      font-size: 0.51rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 0.45rem;
+    }
+
+    .cap-strip {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .cap-pill {
+      font-size: 0.47rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid #222229;
+      background: #09090c;
+      color: var(--silver);
+    }
+
+    .cap-pill.ok { border-color: rgba(92, 225, 166, 0.38); color: var(--emerald); }
+    .cap-pill.warn { border-color: rgba(245, 185, 66, 0.38); color: var(--amber); }
+    .cap-pill.err { border-color: rgba(255, 77, 77, 0.45); color: var(--alert); }
+    .cap-pill.cyan { border-color: rgba(103, 212, 255, 0.42); color: var(--cyan); }
+
+    .clock-wrapper { text-align: center; margin-bottom: 0.85rem; }
+
+    #clock {
+      font-size: 0.53rem;
+      color: #6b6e75;
+      font-weight: 500;
+      letter-spacing: 2.3px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #121215;
+      display: inline-block;
+      padding-bottom: 0.35rem;
+    }
+
+    button, label.dropzone, label.mini-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .vh-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .is-hidden { display: none !important; }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 0.65rem;
+    }
+
+    .slot-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .drop-wrap { position: relative; }
+
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 76px;
+      background: var(--input-bg);
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      border-radius: 0.95rem;
+      padding: 0.75rem 0.65rem 1.55rem 0.65rem;
+      text-align: center;
+      font-size: 0.56rem;
+      line-height: 1.35;
+      color: var(--silver);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+    }
+
+    .dropzone:hover, .dropzone.active, .dropzone.dragover {
+      border-color: var(--platinum);
+      color: var(--platinum);
+      box-shadow: 0 0 18px var(--platinum-glow);
+    }
+
+    .dropzone.active { border-style: solid; }
+    .dropzone.active-b { border-style: solid; border-color: rgba(103, 212, 255, 0.55); color: var(--cyan); }
+
+    .corner-btn {
+      position: absolute;
+      right: 8px;
+      bottom: 6px;
+      background: #0b0b0f;
+      border: 1px solid #2b2b35;
+      border-radius: 0.5rem;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.46rem;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      color: var(--silver);
+      text-transform: uppercase;
+      cursor: pointer;
+      z-index: 2;
+      transition: 0.15s;
+    }
+
+    .corner-btn:hover, .corner-btn.linked {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(103, 212, 255, 0.08);
+    }
+
+    .slot-box {
+      background: #000000;
+      border: 1px solid #26262e;
+      border-radius: 0.9rem;
+      padding: 0.55rem;
+    }
+
+    .slot-box textarea {
+      width: 100%;
+      min-height: 68px;
+      background: transparent;
+      border: 0;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.65rem;
+      line-height: 1.4;
+      resize: vertical;
+      outline: none;
+    }
+
+    .slot-box-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-top: 0.3rem;
+      padding-top: 0.3rem;
+      border-top: 1px solid #16161c;
+    }
+
+    .slot-box-bar input {
+      width: 100%;
+      background: #08080b;
+      border: 1px solid #202028;
+      border-radius: 0.45rem;
+      padding: 0.24rem 0.45rem;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.55rem;
+      outline: none;
+    }
+
+    .slot-meta {
+      font-size: 0.52rem;
+      color: var(--silver);
+      margin-top: 0.3rem;
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.6px;
+    }
+
+    .slot-meta.ok { color: var(--ice); }
+    .slot-meta.cyan { color: var(--cyan); }
+
+    .result-panel {
+      background: #07070a;
+      border: 1px solid #1e1e26;
+      border-radius: 1rem;
+      padding: 0.78rem;
+      margin-bottom: 0.68rem;
+    }
+
+    .verdict-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0.48rem 0.68rem;
+      border-radius: 0.7rem;
+      background: #0b0b0f;
+      border: 1px solid #22222b;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--platinum);
+      margin-bottom: 0.55rem;
+    }
+
+    .verdict-bar.ok {
+      border-color: rgba(92, 225, 166, 0.5);
+      background: rgba(92, 225, 166, 0.08);
+      color: var(--emerald);
+    }
+
+    .verdict-bar.err {
+      border-color: rgba(255, 77, 77, 0.55);
+      background: rgba(255, 77, 77, 0.09);
+      color: var(--alert);
+    }
+
+    .verdict-bar.warn {
+      border-color: rgba(245, 185, 66, 0.5);
+      background: rgba(245, 185, 66, 0.08);
+      color: var(--amber);
+    }
+
+    .fmt-tabs {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .fmt-btn {
+      background: #050507;
+      border: 1px solid #282832;
+      border-radius: 0.42rem;
+      padding: 0.16rem 0.4rem;
+      font-size: 0.46rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--silver);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .fmt-btn.active {
+      border-color: var(--platinum);
+      color: var(--ice);
+      background: #14141b;
+    }
+
+    .audit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 0.55rem;
+    }
+
+    .digest-row {
+      background: #020203;
+      border: 1px solid #181820;
+      border-radius: 0.72rem;
+      padding: 0.48rem 0.6rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .digest-row:last-child { margin-bottom: 0; }
+
+    .digest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.24rem;
+      font-size: 0.48rem;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+
+    .digest-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.58rem;
+      line-height: 1.4;
+      color: var(--platinum);
+      word-break: break-all;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .mini-copy {
+      background: #0c0c10;
+      border: 1px solid #2a2a35;
+      border-radius: 0.45rem;
+      padding: 0.18rem 0.48rem;
+      font-size: 0.46rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--silver);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mini-copy:hover { border-color: var(--platinum); color: var(--ice); }
+    .mini-copy.copied { border-color: rgba(92, 225, 166, 0.6); color: var(--emerald); }
+
+    .manual-copy {
+      margin-top: 0.48rem;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid rgba(245, 185, 66, 0.42);
+      border-radius: 0.65rem;
+      background: rgba(245, 185, 66, 0.05);
+    }
+
+    .manual-copy-label {
+      font-size: 0.46rem;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.28rem;
+      font-weight: 700;
+    }
+
+    .manual-copy input {
+      width: 100%;
+      background: #000;
+      border: 1px solid #2a2a32;
+      border-radius: 0.5rem;
+      padding: 0.42rem 0.5rem;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.56rem;
+      outline: none;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-subrow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 0.55rem;
+    }
+
+    button.action-btn {
+      background: #09090c;
+      border: 1px solid #35353f;
+      padding: 0.78rem 0.45rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 0.57rem;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--platinum);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button.action-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border-color: var(--platinum);
+      box-shadow: 0 0 16px var(--platinum-glow);
+    }
+
+    button.action-btn:active { transform: scale(0.97); }
+    button.ram-btn { border-color: rgba(92, 225, 166, 0.42); color: var(--emerald); }
+    button.ram-btn:hover { border-color: var(--emerald); background: rgba(92, 225, 166, 0.1); }
+    button.rekey-btn { border-color: rgba(103, 212, 255, 0.4); color: var(--cyan); }
+    button.rekey-btn:hover { border-color: var(--cyan); background: rgba(103, 212, 255, 0.09); }
+    button.inspect-btn { border-color: rgba(232, 235, 242, 0.26); color: var(--silver); }
+
+    .adv-toggle {
+      width: 100%;
+      background: #08080b;
+      border: 1px dashed #2e2e38;
+      border-radius: 2rem;
+      padding: 0.62rem 0.75rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--silver);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .adv-toggle:hover, .adv-toggle.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(103, 212, 255, 0.05);
+    }
+
+    .adv-drawer {
+      border: 1px solid #1d1d25;
+      border-radius: 1.1rem;
+      background: #07070a;
+      padding: 0.82rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .adv-card {
+      background: #030305;
+      border: 1px solid #1a1a22;
+      border-radius: 0.85rem;
+      padding: 0.72rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .adv-card:last-child { margin-bottom: 0; }
+
+    .adv-title {
+      font-size: 0.51rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.48rem;
+    }
+
+    .adv-title.amber { color: var(--amber); }
+    .adv-title.emerald { color: var(--emerald); }
+
+    .forensic-pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.57rem;
+      line-height: 1.48;
+      color: var(--platinum);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 250px;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .slice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-top: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .adv-input, .adv-textarea {
+      width: 100%;
+      background: #000000;
+      border: 1px solid #262630;
+      border-radius: 0.6rem;
+      padding: 0.44rem 0.55rem;
+      color: var(--platinum);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.58rem;
+      outline: none;
+    }
+
+    .adv-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.4;
+      margin-top: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .adv-input:focus, .adv-textarea:focus { border-color: var(--platinum); }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #0a0a0e;
+      border: 1px solid #2a2a35;
+      border-radius: 0.6rem;
+      padding: 0.44rem 0.6rem;
+      font-size: 0.49rem;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      color: var(--silver);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { border-color: var(--platinum); color: var(--ice); }
+    .mini-btn.cyan { border-color: rgba(103, 212, 255, 0.42); color: var(--cyan); }
+    .mini-btn.emerald { border-color: rgba(92, 225, 166, 0.42); color: var(--emerald); }
+
+    .hmac-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-top: 0.48rem;
+      margin-bottom: 0.48rem;
+    }
+
+    .batch-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+    }
+
+    .wipe-btn {
+      width: 100%;
+      background: rgba(255, 77, 77, 0.04);
+      border: 1px solid rgba(255, 77, 77, 0.45);
+      border-radius: 2rem;
+      padding: 0.75rem;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      color: var(--alert);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wipe-btn:hover, .wipe-btn:active {
+      background: rgba(255, 77, 77, 0.16);
+      border-color: var(--alert);
+      color: #fff;
+    }
+
+    .prog-bar {
+      width: 100%;
+      height: 4px;
+      margin-top: 0.8rem;
+      border: 0;
+      border-radius: 3px;
+      background: #121215;
+      appearance: none;
+      -webkit-appearance: none;
+      overflow: hidden;
+    }
+
+    .prog-bar::-webkit-progress-bar { background: #121215; border-radius: 3px; }
+    .prog-bar::-webkit-progress-value { background: linear-gradient(90deg, var(--platinum), var(--ice)); border-radius: 3px; }
+    .prog-bar::-moz-progress-bar { background: linear-gradient(90deg, var(--platinum), var(--ice)); border-radius: 3px; }
+    .prog-bar.err::-webkit-progress-value { background: var(--alert); }
+    .prog-bar.err::-moz-progress-bar { background: var(--alert); }
+
+    .status {
+      text-align: center;
+      font-size: 0.55rem;
+      margin-top: 0.65rem;
+      color: var(--silver);
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .status.err { color: var(--alert); }
+    .status.ok { color: var(--emerald); }
+    .status.warn { color: var(--amber); }
+
+    .percent {
+      text-align: center;
+      font-size: 0.52rem;
+      margin-top: 0.22rem;
+      color: var(--platinum);
+      letter-spacing: 1.2px;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.49rem;
+      margin-top: 0.95rem;
+      color: #4a4d56;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-top: 1px solid #111;
+      padding-top: 0.75rem;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 10px 8px; align-items: center; }
+      .vault-card { padding: 0.96rem 0.84rem; border-radius: 1.18rem; }
+      .header-ambient { margin: 0 auto 0.58rem auto; }
+      h1 { font-size: 1.32rem; letter-spacing: 3.8px; margin-bottom: 0.18rem; }
+      .sub-spec { font-size: 0.47rem; letter-spacing: 1.15px; margin-bottom: 0.36rem; }
+      .cap-strip { gap: 4px; margin-bottom: 0.36rem; }
+      .cap-pill { font-size: 0.41rem; letter-spacing: 0.55px; padding: 0.16rem 0.36rem; }
+      .clock-wrapper { margin-bottom: 0.52rem; }
+      #clock { font-size: 0.47rem; letter-spacing: 1.5px; padding-bottom: 0.24rem; }
+      .slot-grid { grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 0.5rem; }
+      .dropzone { font-size: 0.48rem; letter-spacing: 0.6px; min-height: 58px; padding: 0.5rem 0.38rem 1.38rem 0.38rem; border-radius: 0.78rem; }
+      .corner-btn { right: 6px; bottom: 5px; padding: 0.14rem 0.38rem; font-size: 0.41rem; }
+      .slot-meta { font-size: 0.45rem; margin-top: 0.22rem; letter-spacing: 0.35px; }
+      .result-panel { padding: 0.6rem; border-radius: 0.88rem; margin-bottom: 0.5rem; }
+      .verdict-bar { padding: 0.38rem 0.5rem; margin-bottom: 0.38rem; font-size: 0.47rem; letter-spacing: 0.75px; }
+      .fmt-tabs { gap: 3px; }
+      .fmt-btn { padding: 0.14rem 0.33rem; font-size: 0.41rem; }
+      .audit-pills { gap: 4px; margin-bottom: 0.38rem; }
+      .digest-row { padding: 0.38rem 0.5rem; margin-bottom: 0.36rem; border-radius: 0.62rem; }
+      .digest-head { margin-bottom: 0.14rem; font-size: 0.44rem; }
+      .digest-val { font-size: 0.52rem; line-height: 1.3; }
+      .mini-copy { padding: 0.14rem 0.4rem; font-size: 0.41rem; }
+      .btn-group { gap: 7px; margin-bottom: 0.4rem; }
+      .btn-subrow { gap: 7px; margin-bottom: 0.42rem; }
+      button.action-btn { padding: 0.58rem 0.34rem; font-size: 0.5rem; letter-spacing: 0.95px; }
+      .adv-toggle { padding: 0.52rem 0.62rem; margin-bottom: 0.42rem; font-size: 0.47rem; letter-spacing: 1.05px; }
+      .wipe-btn { padding: 0.56rem; font-size: 0.51rem; letter-spacing: 1.35px; }
+      .prog-bar { margin-top: 0.52rem; }
+      .status { margin-top: 0.42rem; font-size: 0.48rem; }
+      .percent { font-size: 0.46rem; margin-top: 0.14rem; }
+      footer { margin-top: 0.62rem; padding-top: 0.48rem; font-size: 0.43rem; letter-spacing: 0.95px; }
+      .batch-btns { grid-template-columns: 1fr; }
+    }
+
+    /* usability & accessibility overrides */
+    .slot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .dropzone { min-width: 0; overflow: hidden; }
+    .dz-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    .status, #verdictText { overflow-wrap: anywhere; min-width: 0; }
+    .cancel-btn { display: flex; margin: .55rem auto 0; min-height: 36px; border-color: rgba(255, 77, 77, .45); color: var(--alert); }
+    body { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    :root { color-scheme: dark; }
+    .sub-spec { font-size: .68rem; } .cap-pill { font-size: .62rem; padding: .25rem .55rem; }
+    #clock { font-size: .64rem; color: #9a9da5; }
+    .dropzone { font-size: .7rem; } .slot-meta { font-size: .66rem; }
+    .corner-btn, .mini-copy, .fmt-btn { font-size: .62rem; min-height: 32px; padding: .35rem .65rem; }
+    .verdict-bar { font-size: .68rem; } .digest-head { font-size: .62rem; } .digest-val { font-size: .7rem; }
+    .manual-copy-label { font-size: .62rem; }
+    button.action-btn { font-size: .68rem; min-height: 44px; }
+    .adv-toggle, .wipe-btn { font-size: .66rem; min-height: 44px; }
+    .adv-title { font-size: .64rem; } .forensic-pre { font-size: .68rem; } .mini-btn { font-size: .62rem; min-height: 40px; }
+    .slot-box textarea, .slot-box-bar input, .adv-input, .adv-textarea, .manual-copy input { font-size: .75rem; }
+    .status { font-size: .66rem; } .percent { font-size: .64rem; } footer { font-size: .6rem; color: #80838c; }
+    button:focus-visible, label[role="button"]:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--cyan) !important; outline-offset: 2px; }
+    @media (pointer: coarse) { .slot-box textarea, .slot-box-bar input, .adv-input, .adv-textarea, .manual-copy input { font-size: 16px; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+<div class="vault-card">
+  <div class="header-ambient"></div>
+  <h1>XEVQOR HASH</h1>
+  <div class="sub-spec">CRYPTOGRAPHIC DIGEST &bull; DEEP FILE INTEGRITY AUDIT</div>
+  <div class="cap-strip">
+    <span class="cap-pill" id="capCrypto">WEBCRYPTO: CHECKING</span>
+    <span class="cap-pill ok" id="capStream">STREAM-SHA: 4MB CHUNK</span>
+    <span class="cap-pill cyan" id="capCsp">CSP: STRICT HASH-LOCK</span>
+  </div>
+  <div class="clock-wrapper"><span id="clock"></span></div>
+
+  <input class="vh-file" tabindex="-1" type="file" id="fileA">
+  <input class="vh-file" tabindex="-1" type="file" id="fileB">
+  <input class="vh-file" tabindex="-1" type="file" id="batchFiles" multiple>
+  <input class="vh-file" tabindex="-1" type="file" id="sumsFile">
+
+  <!-- 2-SLOT COMPACT FRONT INPUTS -->
+  <div class="slot-grid">
+    <div class="slot-col">
+      <div class="drop-wrap" id="fileWrapA">
+        <label tabindex="0" role="button" for="fileA" class="dropzone" id="dropA">&#x27E1; SLOT A: DROP OR SELECT FILE &#x27E1;</label>
+        <button type="button" class="corner-btn" id="btnToggleTextA">TEXT</button>
+      </div>
+      <div class="slot-box is-hidden" id="textBoxA">
+        <textarea id="rawTextA" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="PASTE TEXT, SEED, PAYLOAD, OR HEX TO HASH &amp; AUDIT..."></textarea>
+        <div class="slot-box-bar">
+          <input type="text" id="textLabelA" value="input.txt" spellcheck="false" placeholder="VIRTUAL NAME">
+          <button type="button" class="mini-copy" id="btnBackFileA">FILE</button>
+        </div>
+      </div>
+      <div class="slot-meta" id="metaA">NO FILE SELECTED</div>
+    </div>
+
+    <div class="slot-col">
+      <div class="drop-wrap" id="fileWrapB">
+        <label tabindex="0" role="button" for="fileB" class="dropzone" id="dropB">&#x27E1; SLOT B: COMPARE FILE (OPT) &#x27E1;</label>
+        <button type="button" class="corner-btn" id="btnToggleHashB">HASH</button>
+      </div>
+      <div class="slot-box is-hidden" id="hashBoxB">
+        <textarea id="expectedHashB" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="PASTE EXPECTED HASH (SHA-256/512/384/1), SRI, OR SHA256SUMS LINE..."></textarea>
+        <div class="slot-box-bar">
+          <span class="slot-meta cyan" id="hashTypeHint">AUTO-DETECT HASH</span>
+          <button type="button" class="mini-copy" id="btnBackFileB">FILE</button>
+        </div>
+      </div>
+      <div class="slot-meta" id="metaB">OPTIONAL COMPARE / CHECKSUM</div>
+    </div>
+  </div>
+
+  <!-- COMPACT DIGEST & AUDIT VERDICT PANEL -->
+  <div class="result-panel">
+    <div class="verdict-bar" id="verdictBar">
+      <span id="verdictText" aria-live="polite">READY &bull; SELECT FILE OR ENTER TEXT</span>
+      <div class="fmt-tabs">
+        <button type="button" class="fmt-btn active" data-fmt="hex" id="fmtHexLow">hex</button>
+        <button type="button" class="fmt-btn" data-fmt="HEX" id="fmtHexUp">HEX</button>
+        <button type="button" class="fmt-btn" data-fmt="b64" id="fmtB64">B64</button>
+        <button type="button" class="fmt-btn" data-fmt="sri" id="fmtSri">SRI</button>
+      </div>
+    </div>
+
+    <div class="audit-pills" id="auditPills">
+      <span class="cap-pill" id="pillFormat">FORMAT: &mdash;</span>
+      <span class="cap-pill" id="pillCrypto">CRYPTO: &mdash;</span>
+      <span class="cap-pill" id="pillEntropy">ENTROPY: &mdash;</span>
+      <span class="cap-pill" id="pillLeaks">LEAKS / EOF: &mdash;</span>
+    </div>
+
+    <div class="digest-row">
+      <div class="digest-head">
+        <span>SHA-256 (SLOT A)</span>
+        <button type="button" class="mini-copy" id="btnCopy256" aria-label="Copy SHA-256">COPY</button>
+      </div>
+      <div class="digest-val" id="outSha256">&mdash;</div>
+    </div>
+
+    <div class="digest-row">
+      <div class="digest-head">
+        <span>SHA-512 (SLOT A)</span>
+        <button type="button" class="mini-copy" id="btnCopy512" aria-label="Copy SHA-512">COPY</button>
+      </div>
+      <div class="digest-val" id="outSha512">&mdash;</div>
+    </div>
+
+    <div class="manual-copy is-hidden" id="manualCopyBox">
+      <div class="manual-copy-label">MANUAL COPY &bull; TAP AND HOLD, THEN SELECT ALL</div>
+      <input type="text" id="manualCopyField" readonly spellcheck="false" autocapitalize="off" autocorrect="off">
+    </div>
+  </div>
+
+  <!-- PRIMARY ACTION BUTTONS -->
+  <div class="btn-group">
+    <button type="button" class="action-btn" id="btnAudit">AUDIT / RE-RUN</button>
+    <button type="button" class="action-btn ram-btn" id="btnExportTxt">EXPORT .TXT</button>
+  </div>
+
+  <div class="btn-subrow">
+    <button type="button" class="action-btn inspect-btn" id="btnCopyReport">COPY REPORT</button>
+    <button type="button" class="action-btn rekey-btn" id="btnSwapSlots">SWAP A &harr; B</button>
+  </div>
+
+  <button type="button" class="adv-toggle" id="btnAdvToggle">+ ADVANCED AUDIT &amp; WORKBENCH</button>
+
+  <!-- COLLAPSIBLE ADVANCED FORENSIC & BATCH DRAWER -->
+  <div class="adv-drawer is-hidden" id="advDrawer">
+    <!-- 1. Deep Forensics, Encryption & Metadata Leak X-Ray -->
+    <div class="adv-card">
+      <div class="adv-title">1. DEEP FILE FORENSICS &bull; ENCRYPTION &amp; LEAK X-RAY (READ-ONLY)</div>
+      <pre class="forensic-pre" id="forensicReport">LOAD A FILE IN SLOT A TO INSPECT MAGIC-BYTES, ENCRYPTION HEADERS, ENTROPY/CHI-SQUARE, EOF TRAILING OVERLAYS, EXIF/PDF/ZIP METADATA, AND LEAKED SECRETS.</pre>
+    </div>
+
+    <!-- 2. 2-File Deep Comparator & Block Corruption Map -->
+    <div class="adv-card">
+      <div class="adv-title amber">2. 2-FILE DEEP COMPARATOR &amp; BLOCK CORRUPTION MAP (A vs B)</div>
+      <pre class="forensic-pre" id="compareReport">LOAD FILES IN BOTH SLOT A AND SLOT B TO RUN BIT-EXACT DIFF, ENTROPY DELTA, FIRST-DIVERGENCE OFFSET, AND BLOCK-LEVEL CORRUPTION MAPPING.</pre>
+    </div>
+
+    <!-- 3. Multi-Zone Hashing -->
+    <div class="adv-card">
+      <div class="adv-title">3. MULTI-ZONE HASHING (HEADER / TAIL / CUSTOM BYTE SLICE)</div>
+      <pre class="forensic-pre" id="zoneReport">HEADER 4KB SHA-256 : &mdash;
+TAIL   4KB SHA-256 : &mdash;</pre>
+      <div class="slice-grid">
+        <input type="text" class="adv-input" id="sliceOffset" placeholder="OFFSET (E.G. 0 OR 0x100)">
+        <input type="text" class="adv-input" id="sliceLength" placeholder="LENGTH (BYTES, E.G. 4096)">
+        <button type="button" class="mini-btn cyan" id="btnSliceHash">HASH SLICE</button>
+      </div>
+      <div class="digest-val" id="outSliceHash">CUSTOM SLICE SHA-256: &mdash;</div>
+    </div>
+
+    <!-- 4. Extended Digests & Keyed-HMAC -->
+    <div class="adv-card">
+      <div class="adv-title">4. EXTENDED DIGESTS (SHA-384 / SHA-1) &amp; KEYED-HMAC</div>
+      <div class="digest-row">
+        <div class="digest-head">
+          <span>SHA-384</span>
+          <button type="button" class="mini-copy" id="btnCopy384" aria-label="Copy SHA-384">COPY</button>
+        </div>
+        <div class="digest-val" id="outSha384">&mdash;</div>
+      </div>
+      <div class="digest-row">
+        <div class="digest-head">
+          <span>SHA-1 (LEGACY &bull; COLLISION-BROKEN)</span>
+          <button type="button" class="mini-copy" id="btnCopy1" aria-label="Copy SHA-1">COPY</button>
+        </div>
+        <div class="digest-val" id="outSha1">&mdash;</div>
+      </div>
+      <div class="hmac-row">
+        <input type="password" class="adv-input" id="hmacKeyInput" spellcheck="false" autocomplete="off" placeholder="HMAC SECRET KEY (UTF-8)">
+        <button type="button" class="mini-btn cyan" id="btnRunHmac">COMPUTE HMAC</button>
+      </div>
+      <pre class="forensic-pre" id="hmacReport">HMAC-SHA256 : &mdash;
+HMAC-SHA512 : &mdash;</pre>
+    </div>
+
+    <!-- 5. Batch Multi-File & SHA256SUMS.txt Verifier -->
+    <div class="adv-card">
+      <div class="adv-title emerald">5. BATCH MULTI-FILE &amp; SHA256SUMS.TXT MANIFEST VERIFIER</div>
+      <div class="batch-btns">
+        <label tabindex="0" role="button" for="batchFiles" class="mini-btn emerald">SELECT FILES</label>
+        <label tabindex="0" role="button" for="sumsFile" class="mini-btn">LOAD SUMS.TXT</label>
+        <button type="button" class="mini-btn cyan" id="btnExportSums">EXPORT SUMS</button>
+      </div>
+      <textarea class="adv-textarea" id="sumsInput" spellcheck="false" placeholder="GENERATED LC_ALL=C SHA256SUMS.TXT APPEARS HERE — OR PASTE SHA256SUMS.TXT HERE AND SELECT FILES TO VERIFY (OK / FAILED / MISSING)..."></textarea>
+      <pre class="forensic-pre" id="batchReport">NO BATCH FILES PROCESSED YET.</pre>
+    </div>
+  </div>
+
+  <button type="button" class="wipe-btn" id="btnWipe">WIPE SYSTEM</button>
+
+  <progress aria-label="Progress" class="prog-bar is-hidden" id="progBar" max="100" value="0"></progress>
+  <div class="status" id="status" role="status" aria-live="polite">IDLE &bull; AUDIT ENGINE READY</div>
+  <div class="percent" id="percent"></div>
+  <button type="button" class="mini-btn cancel-btn is-hidden" id="btnCancel">CANCEL</button>
+
+  <footer>XEVQOR &bull; CRYPTOGRAPHIC DIGEST &amp; DEEP FILE FORENSIC AUDIT<br>100% CLIENT-SIDE ZERO-PERSISTENCE &bull; READ-ONLY FILE INSPECTION</footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CHUNK_SIZE = 4 * 1024 * 1024;
+  const FAST_LIMIT = 64 * 1024 * 1024;
+  const $ = (id) => document.getElementById(id);
+
+  const capCrypto = $("capCrypto");
+  const fileAInput = $("fileA");
+  const fileBInput = $("fileB");
+  const batchFilesInput = $("batchFiles");
+  const sumsFileInput = $("sumsFile");
+  const fileWrapA = $("fileWrapA");
+  const fileWrapB = $("fileWrapB");
+  const dropA = $("dropA");
+  const dropB = $("dropB");
+  const btnToggleTextA = $("btnToggleTextA");
+  const btnToggleHashB = $("btnToggleHashB");
+  const btnBackFileA = $("btnBackFileA");
+  const btnBackFileB = $("btnBackFileB");
+  const textBoxA = $("textBoxA");
+  const hashBoxB = $("hashBoxB");
+  const rawTextA = $("rawTextA");
+  const textLabelA = $("textLabelA");
+  const expectedHashB = $("expectedHashB");
+  const hashTypeHint = $("hashTypeHint");
+  const metaA = $("metaA");
+  const metaB = $("metaB");
+
+  const verdictBar = $("verdictBar");
+  const verdictText = $("verdictText");
+  const pillFormat = $("pillFormat");
+  const pillCrypto = $("pillCrypto");
+  const pillEntropy = $("pillEntropy");
+  const pillLeaks = $("pillLeaks");
+  const outSha256 = $("outSha256");
+  const outSha512 = $("outSha512");
+  const outSha384 = $("outSha384");
+  const outSha1 = $("outSha1");
+  const manualCopyBox = $("manualCopyBox");
+  const manualCopyField = $("manualCopyField");
+
+  const btnAdvToggle = $("btnAdvToggle");
+  const advDrawer = $("advDrawer");
+  const forensicReport = $("forensicReport");
+  const compareReport = $("compareReport");
+  const zoneReport = $("zoneReport");
+  const sliceOffset = $("sliceOffset");
+  const sliceLength = $("sliceLength");
+  const outSliceHash = $("outSliceHash");
+  const hmacKeyInput = $("hmacKeyInput");
+  const hmacReport = $("hmacReport");
+  const sumsInput = $("sumsInput");
+  const batchReport = $("batchReport");
+
+  const progBar = $("progBar");
+  const btnCancel = $("btnCancel");
+  const statusDiv = $("status");
+  const percentDiv = $("percent");
+
+  let modeA = "file";
+  let modeB = "file";
+  let displayFmt = "hex";
+  let fileA = null;
+  let fileB = null;
+  let auditA = null;
+  let auditB = null;
+  let compareResult = null;
+  let hmacResult = null;
+  let batchResults = [];
+  let jobId = 0;
+  let activeUrls = [];
+
+  if (window.crypto && crypto.subtle) {
+    capCrypto.textContent = "WEBCRYPTO: NATIVE OK";
+    capCrypto.classList.add("ok");
+  } else {
+    capCrypto.textContent = "WEBCRYPTO: FALLBACK JS";
+    capCrypto.classList.add("warn");
+  }
+
+  function updateClock() {
+    $("clock").textContent = new Date().toUTCString();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function setStatus(msg, tone = "") {
+    statusDiv.textContent = msg;
+    statusDiv.className = "status" + (tone ? " " + tone : "");
+  }
+
+  function setProgress(pct, err = false) {
+    if (pct === null) {
+      progBar.classList.add("is-hidden");
+      btnCancel.classList.add("is-hidden");
+      progBar.classList.remove("err");
+      progBar.value = 0;
+      percentDiv.textContent = "";
+      return;
+    }
+    progBar.classList.remove("is-hidden");
+    btnCancel.classList.toggle("is-hidden", err || pct >= 100);
+    progBar.classList.toggle("err", err);
+    progBar.value = Math.max(0, Math.min(100, pct));
+    percentDiv.textContent = `${Math.round(pct)}%`;
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return "0 B";
+    const k = 1024;
+    const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+    return (bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2) + " " + units[i];
+  }
+
+  function hexFromBytes(u8) {
+    let s = "";
+    for (let i = 0; i < u8.length; i++) s += u8[i].toString(16).padStart(2, "0");
+    return s;
+  }
+
+  function bytesFromHex(h) {
+    const clean = h.replace(/[^0-9a-fA-F]/g, "");
+    if (clean.length % 2 !== 0) return null;
+    const out = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+    return out;
+  }
+
+  function b64FromHex(h) {
+    const bytes = bytesFromHex(h);
+    if (!bytes) return h;
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  async function sha256Bytes(u8) {
+    if (window.crypto && crypto.subtle) return hexFromBytes(new Uint8Array(await crypto.subtle.digest("SHA-256", u8)));
+    const st = new Sha256Stream(); st.update(u8); return st.digestHex();
+  }
+  async function hmacStreamFallback(is512, keyBytes, blob) {
+    const B = is512 ? 128 : 64;
+    let k = keyBytes;
+    if (k.length > B) {
+      const ks = is512 ? new Sha512Stream(false) : new Sha256Stream();
+      ks.update(k); k = bytesFromHex(ks.digestHex());
+    }
+    const ipad = new Uint8Array(B), opad = new Uint8Array(B);
+    for (let i = 0; i < B; i++) { const v = i < k.length ? k[i] : 0; ipad[i] = v ^ 0x36; opad[i] = v ^ 0x5c; }
+    const inner = is512 ? new Sha512Stream(false) : new Sha256Stream();
+    inner.update(ipad);
+    for (let pos = 0; pos < blob.size; ) {
+      const sl = new Uint8Array(await blob.slice(pos, pos + CHUNK_SIZE).arrayBuffer());
+      inner.update(sl); pos += sl.byteLength; sl.fill(0);
+    }
+    const ib = bytesFromHex(inner.digestHex());
+    const outer = is512 ? new Sha512Stream(false) : new Sha256Stream();
+    outer.update(opad); outer.update(ib);
+    ipad.fill(0); opad.fill(0); ib.fill(0);
+    return outer.digestHex();
+  }
+  function formatDigest(hexStr, algoLabel) {
+    if (!hexStr || hexStr === "N/A (STREAM >64MB)") return hexStr || "\u2014";
+    if (displayFmt === "HEX") return hexStr.toUpperCase();
+    if (displayFmt === "b64") return b64FromHex(hexStr);
+    if (displayFmt === "sri") return `${algoLabel.toLowerCase()}-${b64FromHex(hexStr)}`;
+    return hexStr.toLowerCase();
+  }
+
+  function constantTimeEqual(a, b) {
+    if (typeof a !== "string" || typeof b !== "string") return false;
+    const diffLen = a.length ^ b.length;
+    const maxLen = Math.max(a.length, b.length);
+    let diff = diffLen;
+    for (let i = 0; i < maxLen; i++) {
+      const ca = i < a.length ? a.charCodeAt(i) : 0;
+      const cb = i < b.length ? b.charCodeAt(i) : 0;
+      diff |= ca ^ cb;
+    }
+    return diff === 0;
+  }
+
+  function parseExpectedHashInput(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return null;
+    const firstLine = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)[0] || "";
+    const sriMatch = firstLine.match(/\b(sha256|sha384|sha512)-([A-Za-z0-9+/]{43,86}={0,2})(?![A-Za-z0-9+/=])/i);
+    if (sriMatch) {
+      const algo = sriMatch[1].toUpperCase().replace(/^SHA/, "SHA-");
+      try {
+        const bin = atob(sriMatch[2]);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return { algo, hex: hexFromBytes(u8), source: "SRI" };
+      } catch (_) {}
+    }
+    const hexTokens = firstLine.match(/\b[0-9a-fA-F]{40,128}\b/g);
+    if (hexTokens) {
+      for (const tok of hexTokens) {
+        const len = tok.length;
+        if (len === 64) return { algo: "SHA-256", hex: tok.toLowerCase(), source: "HEX" };
+        if (len === 128) return { algo: "SHA-512", hex: tok.toLowerCase(), source: "HEX" };
+        if (len === 96) return { algo: "SHA-384", hex: tok.toLowerCase(), source: "HEX" };
+        if (len === 40) return { algo: "SHA-1", hex: tok.toLowerCase(), source: "HEX" };
+      }
+    }
+    return { algo: "UNKNOWN", hex: "", source: "INVALID" };
+  }
+
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  class Sha256Stream {
+    constructor() {
+      this.h = new Uint32Array([
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ]);
+      this.block = new Uint8Array(64);
+      this.blockLen = 0;
+      this.totalBytes = 0;
+      this.w = new Uint32Array(64);
+    }
+    _compress(blk) {
+      const w = this.w;
+      for (let i = 0; i < 16; i++) {
+        const j = i * 4;
+        w[i] = ((blk[j] << 24) | (blk[j + 1] << 16) | (blk[j + 2] << 8) | blk[j + 3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = this.h[0], b = this.h[1], c = this.h[2], d = this.h[3];
+      let e = this.h[4], f = this.h[5], g = this.h[6], h = this.h[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      this.h[0] = (this.h[0] + a) >>> 0;
+      this.h[1] = (this.h[1] + b) >>> 0;
+      this.h[2] = (this.h[2] + c) >>> 0;
+      this.h[3] = (this.h[3] + d) >>> 0;
+      this.h[4] = (this.h[4] + e) >>> 0;
+      this.h[5] = (this.h[5] + f) >>> 0;
+      this.h[6] = (this.h[6] + g) >>> 0;
+      this.h[7] = (this.h[7] + h) >>> 0;
+    }
+    update(u8) {
+      let off = 0;
+      const len = u8.byteLength;
+      this.totalBytes += len;
+      if (this.blockLen > 0) {
+        const need = 64 - this.blockLen;
+        if (len < need) {
+          this.block.set(u8, this.blockLen);
+          this.blockLen += len;
+          return;
+        }
+        this.block.set(u8.subarray(0, need), this.blockLen);
+        this._compress(this.block);
+        this.blockLen = 0;
+        off = need;
+      }
+      while (off + 64 <= len) {
+        this._compress(u8.subarray(off, off + 64));
+        off += 64;
+      }
+      if (off < len) {
+        this.block.set(u8.subarray(off), 0);
+        this.blockLen = len - off;
+      }
+    }
+    digestHex() {
+      const bitLen = BigInt(this.totalBytes) * 8n;
+      const pad = new Uint8Array(this.blockLen < 56 ? (56 - this.blockLen) : (120 - this.blockLen));
+      pad[0] = 0x80;
+      this.update(pad);
+      const lenBuf = new Uint8Array(8);
+      new DataView(lenBuf.buffer).setBigUint64(0, bitLen, false);
+      this.update(lenBuf);
+      const out = new Uint8Array(32);
+      const dv = new DataView(out.buffer);
+      for (let i = 0; i < 8; i++) dv.setUint32(i * 4, this.h[i], false);
+      const res = hexFromBytes(out);
+      out.fill(0);
+      this.h.fill(0);
+      this.block.fill(0);
+      this.w.fill(0);
+      return res;
+    }
+  }
+
+  const M64 = 0xffffffffffffffffn;
+  const SHA512_K = [
+    0x428a2f98d728ae22n, 0x7137449123ef65cdn, 0xb5c0fbcfec4d3b2fn, 0xe9b5dba58189dbbcn,
+    0x3956c25bf348b538n, 0x59f111f1b605d019n, 0x923f82a4af194f9bn, 0xab1c5ed5da6d8118n,
+    0xd807aa98a3030242n, 0x12835b0145706fben, 0x243185be4ee4b28cn, 0x550c7dc3d5ffb4e2n,
+    0x72be5d74f27b896fn, 0x80deb1fe3b1696b1n, 0x9bdc06a725c71235n, 0xc19bf174cf692694n,
+    0xe49b69c19ef14ad2n, 0xefbe4786384f25e3n, 0x0fc19dc68b8cd5b5n, 0x240ca1cc77ac9c65n,
+    0x2de92c6f592b0275n, 0x4a7484aa6ea6e483n, 0x5cb0a9dcbd41fbd4n, 0x76f988da831153b5n,
+    0x983e5152ee66dfabn, 0xa831c66d2db43210n, 0xb00327c898fb213fn, 0xbf597fc7beef0ee4n,
+    0xc6e00bf33da88fc2n, 0xd5a79147930aa725n, 0x06ca6351e003826fn, 0x142929670a0e6e70n,
+    0x27b70a8546d22ffcn, 0x2e1b21385c26c926n, 0x4d2c6dfc5ac42aedn, 0x53380d139d95b3dfn,
+    0x650a73548baf63den, 0x766a0abb3c77b2a8n, 0x81c2c92e47edaee6n, 0x92722c851482353bn,
+    0xa2bfe8a14cf10364n, 0xa81a664bbc423001n, 0xc24b8b70d0f89791n, 0xc76c51a30654be30n,
+    0xd192e819d6ef5218n, 0xd69906245565a910n, 0xf40e35855771202an, 0x106aa07032bbd1b8n,
+    0x19a4c116b8d2d0c8n, 0x1e376c085141ab53n, 0x2748774cdf8eeb99n, 0x34b0bcb5e19b48a8n,
+    0x391c0cb3c5c95a63n, 0x4ed8aa4ae3418acbn, 0x5b9cca4f7763e373n, 0x682e6ff3d6b2b8a3n,
+    0x748f82ee5defb2fcn, 0x78a5636f43172f60n, 0x84c87814a1f0ab72n, 0x8cc702081a6439ecn,
+    0x90befffa23631e28n, 0xa4506cebde82bde9n, 0xbef9a3f7b2c67915n, 0xc67178f2e372532bn,
+    0xca273eceea26619cn, 0xd186b8c721c0c207n, 0xeada7dd6cde0eb1en, 0xf57d4f7fee6ed178n,
+    0x06f067aa72176fban, 0x0a637dc5a2c898a6n, 0x113f9804bef90daen, 0x1b710b35131c471bn,
+    0x28db77f523047d84n, 0x32caab7b40c72493n, 0x3c9ebe0a15c9bebcn, 0x431d67c49c100d4cn,
+    0x4cc5d4becb3e42b6n, 0x597f299cfc657e2an, 0x5fcb6fab3ad6faecn, 0x6c44198c4a475817n
+  ];
+
+  const IV384 = [0xcbbb9d5dc1059ed8n, 0x629a292a367cd507n, 0x9159015a3070dd17n, 0x152fecd8f70e5939n, 0x67332667ffc00b31n, 0x8eb44a8768581511n, 0xdb0c2e0d64f98fa7n, 0x47b5481dbefa4fa4n];
+  const IV512 = [0x6a09e667f3bcc908n, 0xbb67ae8584caa73bn, 0x3c6ef372fe94f82bn, 0xa54ff53a5f1d36f1n, 0x510e527fade682d1n, 0x9b05688c2b3e6c1fn, 0x1f83d9abfb41bd6bn, 0x5be0cd19137e2179n];
+  const K_HI = new Uint32Array(80), K_LO = new Uint32Array(80);
+  for (let i = 0; i < 80; i++) { K_HI[i] = Number(SHA512_K[i] >> 32n); K_LO[i] = Number(SHA512_K[i] & 0xffffffffn); }
+
+  class Sha512Stream {
+    constructor(is384 = false) {
+      this.is384 = is384;
+      const iv = is384 ? IV384 : IV512;
+      this.h = new Uint32Array(16);
+      for (let i = 0; i < 8; i++) { this.h[2 * i] = Number(iv[i] >> 32n); this.h[2 * i + 1] = Number(iv[i] & 0xffffffffn); }
+      this.block = new Uint8Array(128);
+      this.blockLen = 0;
+      this.totalBytes = 0;
+      this.w = new Uint32Array(160);
+    }
+    _compress(blk) {
+      const w = this.w, H = this.h;
+      for (let i = 0; i < 32; i++) {
+        const j = i * 4;
+        w[i] = ((blk[j] << 24) | (blk[j + 1] << 16) | (blk[j + 2] << 8) | blk[j + 3]) >>> 0;
+      }
+      for (let i = 16; i < 80; i++) {
+        const xh = w[2 * i - 30], xl = w[2 * i - 29], yh = w[2 * i - 4], yl = w[2 * i - 3];
+        const s0h = ((xh >>> 1) | (xl << 31)) ^ ((xh >>> 8) | (xl << 24)) ^ (xh >>> 7);
+        const s0l = ((xl >>> 1) | (xh << 31)) ^ ((xl >>> 8) | (xh << 24)) ^ ((xl >>> 7) | (xh << 25));
+        const s1h = ((yh >>> 19) | (yl << 13)) ^ ((yl >>> 29) | (yh << 3)) ^ (yh >>> 6);
+        const s1l = ((yl >>> 19) | (yh << 13)) ^ ((yh >>> 29) | (yl << 3)) ^ ((yl >>> 6) | (yh << 26));
+        const lo = (w[2 * i - 31] >>> 0) + (s0l >>> 0) + (w[2 * i - 13] >>> 0) + (s1l >>> 0);
+        const hi = (w[2 * i - 32] >>> 0) + (s0h >>> 0) + (w[2 * i - 14] >>> 0) + (s1h >>> 0) + Math.floor(lo / 4294967296);
+        w[2 * i] = hi >>> 0; w[2 * i + 1] = lo >>> 0;
+      }
+      let ah = H[0], al = H[1], bh = H[2], bl = H[3], ch_ = H[4], cl = H[5], dh = H[6], dl = H[7];
+      let eh = H[8], el = H[9], fh = H[10], fl = H[11], gh = H[12], gl = H[13], hh = H[14], hl = H[15];
+      for (let i = 0; i < 80; i++) {
+        const S1h = ((eh >>> 14) | (el << 18)) ^ ((eh >>> 18) | (el << 14)) ^ ((el >>> 9) | (eh << 23));
+        const S1l = ((el >>> 14) | (eh << 18)) ^ ((el >>> 18) | (eh << 14)) ^ ((eh >>> 9) | (el << 23));
+        const chh = (eh & fh) ^ (~eh & gh), chl = (el & fl) ^ (~el & gl);
+        const t1lo = (hl >>> 0) + (S1l >>> 0) + (chl >>> 0) + K_LO[i] + w[2 * i + 1];
+        const t1h = ((hh >>> 0) + (S1h >>> 0) + (chh >>> 0) + K_HI[i] + w[2 * i] + Math.floor(t1lo / 4294967296)) >>> 0;
+        const t1l = t1lo >>> 0;
+        const S0h = ((ah >>> 28) | (al << 4)) ^ ((al >>> 2) | (ah << 30)) ^ ((al >>> 7) | (ah << 25));
+        const S0l = ((al >>> 28) | (ah << 4)) ^ ((ah >>> 2) | (al << 30)) ^ ((ah >>> 7) | (al << 25));
+        const mjh = (ah & bh) ^ (ah & ch_) ^ (bh & ch_), mjl = (al & bl) ^ (al & cl) ^ (bl & cl);
+        const t2lo = (S0l >>> 0) + (mjl >>> 0);
+        const t2h = ((S0h >>> 0) + (mjh >>> 0) + Math.floor(t2lo / 4294967296)) >>> 0;
+        const t2l = t2lo >>> 0;
+        hh = gh; hl = gl; gh = fh; gl = fl; fh = eh; fl = el;
+        const elo = (dl >>> 0) + t1l;
+        eh = ((dh >>> 0) + t1h + Math.floor(elo / 4294967296)) >>> 0; el = elo >>> 0;
+        dh = ch_; dl = cl; ch_ = bh; cl = bl; bh = ah; bl = al;
+        const alo = t1l + t2l;
+        ah = (t1h + t2h + Math.floor(alo / 4294967296)) >>> 0; al = alo >>> 0;
+      }
+      const v = [ah, al, bh, bl, ch_, cl, dh, dl, eh, el, fh, fl, gh, gl, hh, hl];
+      for (let k = 0; k < 16; k += 2) {
+        const lo = (H[k + 1] >>> 0) + (v[k + 1] >>> 0);
+        H[k] = ((H[k] >>> 0) + (v[k] >>> 0) + Math.floor(lo / 4294967296)) >>> 0;
+        H[k + 1] = lo >>> 0;
+      }
+    }
+    update(u8) {
+      let off = 0;
+      const len = u8.byteLength;
+      this.totalBytes += len;
+      if (this.blockLen > 0) {
+        const need = 128 - this.blockLen;
+        if (len < need) { this.block.set(u8, this.blockLen); this.blockLen += len; return; }
+        this.block.set(u8.subarray(0, need), this.blockLen);
+        this._compress(this.block);
+        this.blockLen = 0;
+        off = need;
+      }
+      while (off + 128 <= len) { this._compress(u8.subarray(off, off + 128)); off += 128; }
+      if (off < len) { this.block.set(u8.subarray(off), 0); this.blockLen = len - off; }
+    }
+    digestHex() {
+      const bitLen = BigInt(this.totalBytes) * 8n;
+      const pad = new Uint8Array(this.blockLen < 112 ? (112 - this.blockLen) : (240 - this.blockLen));
+      pad[0] = 0x80;
+      this.update(pad);
+      const lenBuf = new Uint8Array(16);
+      const dv = new DataView(lenBuf.buffer);
+      dv.setBigUint64(0, bitLen >> 64n, false);
+      dv.setBigUint64(8, bitLen & 0xffffffffffffffffn, false);
+      this.update(lenBuf);
+      const words = this.is384 ? 12 : 16;
+      const out = new Uint8Array(words * 4);
+      const odv = new DataView(out.buffer);
+      for (let i = 0; i < words; i++) odv.setUint32(i * 4, this.h[i], false);
+      const res = hexFromBytes(out);
+      out.fill(0); this.block.fill(0); this.h.fill(0); this.w.fill(0);
+      return res;
+    }
+  }
+
+  class Sha1Stream extends Sha256Stream {
+    constructor() {
+      super();
+      this.h = new Uint32Array([0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]);
+      this.w = new Uint32Array(80);
+    }
+    _compress(blk) {
+      const w = this.w;
+      for (let i = 0; i < 16; i++) { const j = i * 4; w[i] = ((blk[j] << 24) | (blk[j + 1] << 16) | (blk[j + 2] << 8) | blk[j + 3]) >>> 0; }
+      for (let i = 16; i < 80; i++) { const x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = ((x << 1) | (x >>> 31)) >>> 0; }
+      let a = this.h[0], b = this.h[1], c = this.h[2], d = this.h[3], e = this.h[4];
+      for (let i = 0; i < 80; i++) {
+        let f, k;
+        if (i < 20) { f = (b & c) | (~b & d); k = 0x5a827999; }
+        else if (i < 40) { f = b ^ c ^ d; k = 0x6ed9eba1; }
+        else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc; }
+        else { f = b ^ c ^ d; k = 0xca62c1d6; }
+        const tmp = ((((a << 5) | (a >>> 27)) + f + e + k + w[i]) >>> 0);
+        e = d; d = c; c = ((b << 30) | (b >>> 2)) >>> 0; b = a; a = tmp;
+      }
+      this.h[0] = (this.h[0] + a) >>> 0; this.h[1] = (this.h[1] + b) >>> 0; this.h[2] = (this.h[2] + c) >>> 0;
+      this.h[3] = (this.h[3] + d) >>> 0; this.h[4] = (this.h[4] + e) >>> 0;
+    }
+    digestHex() {
+      const bitLen = BigInt(this.totalBytes) * 8n;
+      const pad = new Uint8Array(this.blockLen < 56 ? (56 - this.blockLen) : (120 - this.blockLen));
+      pad[0] = 0x80;
+      this.update(pad);
+      const lenBuf = new Uint8Array(8);
+      new DataView(lenBuf.buffer).setBigUint64(0, bitLen, false);
+      this.update(lenBuf);
+      const out = new Uint8Array(20);
+      const dv = new DataView(out.buffer);
+      for (let i = 0; i < 5; i++) dv.setUint32(i * 4, this.h[i], false);
+      const res = hexFromBytes(out);
+      out.fill(0); this.h.fill(0); this.block.fill(0); this.w.fill(0);
+      return res;
+    }
+  }
+
+  function readAscii(u8, start, len) {
+    let s = "";
+    const end = Math.min(u8.length, start + len);
+    for (let i = start; i < end; i++) {
+      const c = u8[i];
+      s += (c >= 32 && c <= 126) ? String.fromCharCode(c) : ".";
+    }
+    return s;
+  }
+
+  function looksLikePgpBinary(h, total) {
+    if (h.length < 8 || (h[0] & 0x80) === 0) return false;
+    let tag, len, hdr;
+    if (h[0] & 0x40) {
+      tag = h[0] & 0x3f; const l = h[1];
+      if (l < 192) { len = l; hdr = 2; } else if (l < 224) { len = ((l - 192) << 8) + h[2] + 192; hdr = 3; }
+      else if (l === 255) { len = ((h[2] << 24) | (h[3] << 16) | (h[4] << 8) | h[5]) >>> 0; hdr = 6; } else return false;
+    } else {
+      tag = (h[0] >> 2) & 15; const lt = h[0] & 3;
+      if (lt === 0) { len = h[1]; hdr = 2; } else if (lt === 1) { len = (h[1] << 8) | h[2]; hdr = 3; }
+      else if (lt === 2) { len = ((h[1] << 24) | (h[2] << 16) | (h[3] << 8) | h[4]) >>> 0; hdr = 5; } else return false;
+    }
+    if (hdr + len > total) return false;
+    const v = h[hdr];
+    return (tag === 1 && (v === 3 || v === 6)) || (tag === 3 && (v === 4 || v === 5 || v === 6)) || (tag === 18 && (v === 1 || v === 2)) || (tag === 20 && v === 1);
+  }
+  function looksLikePe(h, total) {
+    if (h.length < 64) return false;
+    const e = new DataView(h.buffer, h.byteOffset, h.byteLength).getUint32(0x3c, true);
+    if (e < 64 || e + 4 > total) return false;
+    if (e + 4 > h.length) return true;
+    return h[e] === 0x50 && h[e + 1] === 0x45 && h[e + 2] === 0 && h[e + 3] === 0;
+  }
+  function parseExifSummary(u8) {
+    const out = { make: "", model: "", software: "", gps: false };
+    try {
+      let p = 2;
+      while (p + 4 < u8.length && u8[p] === 0xff) {
+        const mk = u8[p + 1];
+        if (mk === 0xda || mk === 0xd9) break;
+        const len = (u8[p + 2] << 8) | u8[p + 3];
+        if (len < 2) break;
+        if (mk === 0xe1 && readAscii(u8, p + 4, 6) === "Exif..") {
+          const t = p + 10, end = Math.min(u8.length, p + 2 + len);
+          if (end - t < 8) break;
+          const le = u8[t] === 0x49, dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+          const g16 = (o) => dv.getUint16(o, le), g32 = (o) => dv.getUint32(o, le);
+          const str = (e) => { const n = g32(e + 4), o = n <= 4 ? e + 8 : t + g32(e + 8); return (o + n > end || n < 2) ? "" : readAscii(u8, o, n - 1).replace(/\.+$/, "").slice(0, 40); };
+          const ifd = (o, cb) => { if (o < t || o + 2 > end) return; const n = Math.min(g16(o), 256); for (let i = 0; i < n; i++) { const e = o + 2 + i * 12; if (e + 12 > end) break; cb(g16(e), e); } };
+          ifd(t + g32(t + 4), (tag, e) => {
+            if (tag === 0x10f) out.make = str(e); else if (tag === 0x110) out.model = str(e); else if (tag === 0x131) out.software = str(e);
+            else if (tag === 0x8825) ifd(t + g32(e + 8), (gt) => { if (gt === 2 || gt === 4) out.gps = true; });
+          });
+          break;
+        }
+        p += 2 + len;
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function detectMagicAndEncryption(head, tail, fileName, totalSize) {
+    const ext = (fileName.includes(".") ? fileName.split(".").pop() : "").toLowerCase();
+    const parts = fileName.split(".");
+    const doubleExt = parts.length >= 3 && /^(exe|scr|bat|cmd|com|ps1|vbs|js|jar|apk|msi|sh|elf|bin)$/i.test(parts[parts.length - 1]) && /^(pdf|jpg|jpeg|png|doc|docx|xls|xlsx|txt|zip)$/i.test(parts[parts.length - 2]);
+
+    let format = "UNKNOWN / RAW BINARY";
+    let expectedExts = [];
+    let encTier1 = null;
+    let isCompressed = false;
+
+    const s4 = readAscii(head, 0, 4);
+    const s6 = readAscii(head, 0, 6);
+    const s8 = readAscii(head, 0, 8);
+    const s24 = readAscii(head, 0, 24);
+
+    if (s4 === "XQR2" && head.length >= 48) {
+      const ver = head[4];
+      const m = head[5];
+      const kdf = head[6];
+      const flags = head[7];
+      const ecc = Boolean(flags & 0x02);
+      const comp = Boolean(flags & 0x10);
+      const mMap = { 1: "PASSPHRASE (0x01)", 2: "X25519 (0x02)", 3: "HYBRID (0x03)" };
+      format = "XEVQOR .XQR VAULT (XQR2)";
+      expectedExts = ["xqr", "xqr2"];
+      encTier1 = `ENCRYPTED (.XQR v0x0${ver} | ${mMap[m] || "MODE " + m} | KDF ${kdf === 2 ? "3.0M" : "1.2M"}${ecc ? " | RS-ECC" : ""}${comp ? " | DEFLATE" : ""})`;
+    } else if (s4 === "XQR!" && head.length >= 48) {
+      format = "XEVQOR LEGACY .XQR (XQR!)";
+      expectedExts = ["xqr"];
+      encTier1 = "ENCRYPTED (.XQR LEGACY STREAM-AEAD)";
+    } else if (s24.startsWith("age-encryption.org/v1")) {
+      format = "AGE ENCRYPTED ARCHIVE";
+      expectedExts = ["age"];
+      encTier1 = "ENCRYPTED (AGE v1 HEADER)";
+    } else if (s8 === "Salted__") {
+      format = "OPENSSL SALTED CIPHERTEXT";
+      expectedExts = ["enc", "bin", "aes", "dat"];
+      encTier1 = "ENCRYPTED (OPENSSL Salted__ HEADER)";
+    } else if (head[0] === 0x4d && head[1] === 0x5a && looksLikePe(head, totalSize)) {
+      format = "WINDOWS PE EXECUTABLE (EXE/DLL)";
+      expectedExts = ["exe", "dll", "sys", "scr", "msi"];
+    } else if (head.length >= 4 && head[0] === 0x7f && head[1] === 0x45 && head[2] === 0x4c && head[3] === 0x46) {
+      format = "LINUX / ANDROID ELF BINARY";
+      expectedExts = ["elf", "so", "bin", "out", ""];
+    } else if (head.length >= 4 && ((head[0] === 0xcf && head[1] === 0xfa && head[2] === 0xed && head[3] === 0xfe) || (head[0] === 0xca && head[1] === 0xfe && head[2] === 0xba && head[3] === 0xbe && head.length >= 8 && (((head[4] << 24) | (head[5] << 16) | (head[6] << 8) | head[7]) >>> 0) < 20))) {
+      format = "MACOS MACH-O BINARY";
+      expectedExts = ["dylib", "bundle", "app", ""];
+    } else if (head.length >= 8 && head[0] === 0xca && head[1] === 0xfe && head[2] === 0xba && head[3] === 0xbe) {
+      format = "JAVA CLASS FILE";
+      expectedExts = ["class"];
+    } else if (head.length >= 8 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) {
+      format = "PNG IMAGE";
+      expectedExts = ["png", "apng"];
+      isCompressed = true;
+    } else if (head.length >= 3 && head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) {
+      format = "JPEG IMAGE";
+      expectedExts = ["jpg", "jpeg", "jfif"];
+      isCompressed = true;
+    } else if (s4 === "RIFF" && readAscii(head, 8, 4) === "WEBP") {
+      format = "WEBP IMAGE";
+      expectedExts = ["webp"];
+      isCompressed = true;
+    } else if (s6 === "GIF87a" || s6 === "GIF89a") {
+      format = "GIF IMAGE";
+      expectedExts = ["gif"];
+      isCompressed = true;
+    } else if (s4 === "%PDF") {
+      format = "PDF DOCUMENT";
+      expectedExts = ["pdf"];
+    } else if (head.length >= 4 && head[0] === 0x50 && head[1] === 0x4b && (head[2] === 0x03 || head[2] === 0x05)) {
+      format = "ZIP / OOXML / APK ARCHIVE";
+      expectedExts = ["zip", "docx", "xlsx", "pptx", "apk", "jar", "odt", "ods", "epub"];
+      isCompressed = true;
+    } else if (head.length >= 6 && head[0] === 0x37 && head[1] === 0x7a && head[2] === 0xbc && head[3] === 0xaf) {
+      format = "7-ZIP ARCHIVE";
+      expectedExts = ["7z"];
+      isCompressed = true;
+    } else if (head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b) {
+      format = "GZIP COMPRESSED STREAM";
+      expectedExts = ["gz", "tgz"];
+      isCompressed = true;
+    } else if (head.length >= 4 && head[0] === 0x28 && head[1] === 0xb5 && head[2] === 0x2f && head[3] === 0xfd) {
+      format = "ZSTD COMPRESSED STREAM";
+      expectedExts = ["zst", "zstd"];
+      isCompressed = true;
+    } else if (head.length >= 12 && readAscii(head, 4, 4) === "ftyp") {
+      format = "ISO-BMFF MEDIA (MP4/MOV/M4A)";
+      expectedExts = ["mp4", "mov", "m4a", "m4v", "3gp"];
+      isCompressed = true;
+    } else if (s4 === "OggS") {
+      format = "OGG MEDIA CONTAINER";
+      expectedExts = ["ogg", "oga", "ogv", "opus"];
+      isCompressed = true;
+    } else if (s4 === "fLaC") {
+      format = "FLAC LOSSLESS AUDIO";
+      expectedExts = ["flac"];
+      isCompressed = true;
+    } else if (s4.startsWith("ID3") || (head.length >= 2 && head[0] === 0xff && (head[1] & 0xe0) === 0xe0)) {
+      format = "MP3 AUDIO";
+      expectedExts = ["mp3"];
+      isCompressed = true;
+    } else if (readAscii(head, 0, 16) === "SQLite format 3.") {
+      format = "SQLITE 3 DATABASE";
+      expectedExts = ["db", "sqlite", "sqlite3"];
+    } else if (head.length >= 4 && head[0] === 0x00 && head[1] === 0x61 && head[2] === 0x73 && head[3] === 0x6d) {
+      format = "WEBASSEMBLY BINARY (WASM)";
+      expectedExts = ["wasm"];
+    } else if (s4.startsWith("#!")) {
+      format = "EXECUTABLE SHELL / SCRIPT (#!)";
+      expectedExts = ["sh", "py", "pl", "rb", "bash", "zsh", ""];
+    }
+
+    const headLatin = new TextDecoder("latin1").decode(head);
+    if (headLatin.includes("-----BEGIN PGP MESSAGE-----")) {
+      format = "PGP ARMORED MESSAGE";
+      expectedExts = ["asc", "pgp", "gpg", "txt"];
+      encTier1 = "ENCRYPTED (PGP ASCII ARMORED)";
+    } else if (looksLikePgpBinary(head, totalSize)) {
+      format = "PGP BINARY PACKET";
+      expectedExts = ["pgp", "gpg"];
+      encTier1 = "ENCRYPTED (OPENPGP BINARY PACKET)";
+    }
+
+    if (!encTier1 && head.length >= 255 && ext === "xqr") {
+      encTier1 = "POSSIBLE RS-ECC .XQR ARCHIVE (VERIFY IN ENCRYPT MODULE)";
+    }
+
+    let spoofAlert = "";
+    if (doubleExt) {
+      spoofAlert = `DOUBLE EXTENSION DETECTED (${parts.slice(-2).join(".")})`;
+    } else if (ext && expectedExts.length > 0 && !expectedExts.includes(ext)) {
+      spoofAlert = `EXTENSION SPOOFING: FILE IS [${format}] BUT NAMED .${ext.toUpperCase()}`;
+    }
+
+    return { format, ext, encTier1, isCompressed, spoofAlert, headLatin };
+  }
+
+  async function scanBackwardMarker(blob, totalSize, maxWin, minOff, findFn) {
+    const WIN = 262144;
+    let end = totalSize;
+    const floor = Math.max(minOff, totalSize - maxWin);
+    while (end > floor) {
+      const start = Math.max(floor, end - WIN);
+      const buf = new Uint8Array(await blob.slice(start, end).arrayBuffer());
+      const hit = findFn(buf, start);
+      buf.fill(0);
+      if (hit !== -1) return hit;
+      if (start === floor) break;
+      end = Math.min(totalSize, start + 64);
+    }
+    return -1;
+  }
+  async function inspectContainerLeaksAndEof(blob, head, tail, totalSize, formatInfo) {
+    const leaks = [];
+    let eofNote = "NO TRAILING DATA DETECTED", trailingBytes = 0, trailingPreview = "", trailingSliceRange = null;
+    const tailLatin = new TextDecoder("latin1").decode(tail);
+    const fullLatin = head.length === totalSize ? formatInfo.headLatin : (formatInfo.headLatin + "\n" + tailLatin);
+    if (fullLatin.includes("XEVQOR88") || fullLatin.includes("XWD2")) leaks.push("STEGO MARKER: XEVQOR88 / XWD2 CONTAINER SIGNATURE DETECTED");
+    if (formatInfo.format === "JPEG IMAGE") {
+      if (formatInfo.headLatin.includes("Exif\0\0")) leaks.push("JPEG EXIF BLOCK PRESENT (CAMERA/DEVICE METADATA)");
+      if (formatInfo.headLatin.includes("http://ns.adobe.com/xap/")) leaks.push("JPEG XMP METADATA PRESENT");
+      const ex = parseExifSummary(head);
+      if (ex.make || ex.model) leaks.push(`DEVICE MAKE/MODEL: ${ex.make} ${ex.model}`.trim());
+      if (ex.software) leaks.push(`SOFTWARE: ${ex.software}`);
+      if (ex.gps || formatInfo.headLatin.includes("GPSLatitude")) leaks.push("GPS LOCATION PRESENT (EXIF/XMP COORDINATES)");
+      let lastEoi = -1, pos = 2, guard = 0, winStart = 0;
+      const CHUNK = 262144;
+      let winBuf = new Uint8Array(await blob.slice(0, Math.min(totalSize, CHUNK)).arrayBuffer());
+      const slideWin = async (idx) => {
+        winBuf.fill(0); winStart = idx;
+        winBuf = new Uint8Array(await blob.slice(winStart, Math.min(totalSize, winStart + CHUNK)).arrayBuffer());
+      };
+      const ensureWin = async (idx) => { if (idx < winStart || idx >= winStart + winBuf.length) await slideWin(idx); };
+      while (pos + 1 < totalSize && guard++ < 65536) {
+        await ensureWin(pos);
+        if (winBuf[pos - winStart] !== 0xff) break;
+        while (pos < totalSize) { await ensureWin(pos); if (winBuf[pos - winStart] !== 0xff) break; pos++; }
+        if (pos >= totalSize) break;
+        await ensureWin(pos);
+        const mk = winBuf[pos - winStart]; pos++;
+        if (mk === 0xd9) { lastEoi = pos - 2; break; }
+        if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7)) continue;
+        if (pos + 1 >= totalSize) break;
+        await ensureWin(pos);
+        const sl0 = winBuf[pos - winStart];
+        await ensureWin(pos + 1);
+        const segLen = (sl0 << 8) | winBuf[pos + 1 - winStart];
+        if (segLen < 2 || pos + segLen > totalSize) break;
+        pos += segLen;
+        if (mk === 0xda) {
+          while (pos + 1 < totalSize) {
+            await ensureWin(pos);
+            const maxIdx = winStart + winBuf.length;
+            let hit = false;
+            while (pos < maxIdx) {
+              const ffStart = pos;
+              if (winBuf[pos++ - winStart] === 0xff) {
+                while (pos < maxIdx && winBuf[pos - winStart] === 0xff) pos++;
+                if (pos >= maxIdx) {
+                  if (maxIdx < totalSize) { pos = ffStart; await slideWin(pos); }
+                  break;
+                }
+                const nx = winBuf[pos - winStart];
+                if (nx === 0x00 || (nx >= 0xd0 && nx <= 0xd7)) { pos++; continue; }
+                pos--; hit = true; break;
+              }
+            }
+            if (hit) break;
+          }
+        }
+      }
+      winBuf.fill(0);
+      if (lastEoi !== -1) {
+        const tailAfter = totalSize - (lastEoi + 2);
+        if (tailAfter > 0) {
+          trailingBytes = tailAfter; trailingSliceRange = [lastEoi + 2, totalSize];
+          const pv = new Uint8Array(await blob.slice(lastEoi + 2, Math.min(totalSize, lastEoi + 98)).arrayBuffer());
+          trailingPreview = readAscii(pv, 0, 96); pv.fill(0);
+          eofNote = `TRAILING OVERLAY: ${trailingBytes.toLocaleString()} BYTES AFTER JPEG EOI (FF D9)`;
+          leaks.push(eofNote);
+        } else eofNote = "CLEAN JPEG EOF (ENDS AT FF D9)";
+      }
+    }
+    if (formatInfo.format === "PNG IMAGE") {
+      let off = 8, chunks = 0, iendEnd = -1;
+      while (off + 12 <= totalSize && chunks++ < 4096) {
+        const hdr = new Uint8Array(await blob.slice(off, off + 8).arrayBuffer());
+        const len = new DataView(hdr.buffer, hdr.byteOffset, hdr.byteLength).getUint32(0, false);
+        const type = readAscii(hdr, 4, 4);
+        if (off + 12 + len > totalSize) break;
+        if ((type === "tEXt" || type === "iTXt" || type === "zTXt" || type === "eXIf" || type === "xqRv") && len > 0) {
+          const d = new Uint8Array(await blob.slice(off + 8, off + 8 + Math.min(len, 100)).arrayBuffer());
+          leaks.push(`PNG CHUNK [${type}] (${len}B): ${readAscii(d, 0, d.length).replace(/\.+ /g, " ")}`);
+          d.fill(0);
+        }
+        if (type === "IEND" && len === 0) {
+          const crc = new Uint8Array(await blob.slice(off + 8, off + 12).arrayBuffer());
+          if (new DataView(crc.buffer, crc.byteOffset, crc.byteLength).getUint32(0, false) === 0xae426082) iendEnd = off + 12;
+          break;
+        }
+        off += 12 + len;
+      }
+      if (iendEnd !== -1) {
+        const afterIend = totalSize - iendEnd;
+        if (afterIend > 0) {
+          trailingBytes = afterIend; trailingSliceRange = [iendEnd, totalSize];
+          const pv = new Uint8Array(await blob.slice(iendEnd, Math.min(totalSize, iendEnd + 96)).arrayBuffer());
+          trailingPreview = readAscii(pv, 0, 96); pv.fill(0);
+          eofNote = `TRAILING OVERLAY: ${trailingBytes.toLocaleString()} BYTES AFTER PNG IEND`;
+          leaks.push(eofNote);
+        } else eofNote = "CLEAN PNG EOF (ENDS AT IEND + CRC32)";
+      }
+    }
+    if (formatInfo.format === "PDF DOCUMENT") {
+      if (/\/Encrypt(?![A-Za-z0-9_#])/.test(fullLatin)) formatInfo.encTier1 = "ENCRYPTED PDF (/Encrypt DICTIONARY DETECTED)";
+      for (const k of ["Author", "Creator", "Producer", "Title", "Subject", "CreationDate", "ModDate"]) {
+        const m = fullLatin.match(new RegExp(`/${k}\\s*\\(([^)]{1,80})\\)`));
+        if (m) leaks.push(`PDF /${k}: ${m[1].replace(/[^\x20-\x7e]/g, "?")}`);
+      }
+      const tr = ["JavaScript", "JS", "OpenAction", "Launch", "AA", "EmbeddedFile", "RichMedia"].filter((t) => new RegExp("/" + t + "(?![A-Za-z0-9_#])").test(fullLatin)).map((t) => "/" + t);
+      if (tr.length) leaks.push(`PDF ACTIVE/SCRIPT TRIGGERS: ${tr.join(", ")}`);
+      const lastEof = await scanBackwardMarker(blob, totalSize, 16777216, 0, (buf, base) => {
+        for (let i = buf.length - 5; i >= 0; i--) if (buf[i]===0x25 && buf[i+1]===0x25 && buf[i+2]===0x45 && buf[i+3]===0x4f && buf[i+4]===0x46) return base + i;
+        return -1;
+      });
+      if (lastEof !== -1) {
+        const pr = new Uint8Array(await blob.slice(lastEof + 5, Math.min(totalSize, lastEof + 32)).arrayBuffer());
+        let sk = 0; while (sk < pr.length && (pr[sk]===0x0d || pr[sk]===0x0a || pr[sk]===0x20 || pr[sk]===0x00)) sk++;
+        const endPos = lastEof + 5 + sk;
+        if (endPos < totalSize) {
+          trailingBytes = totalSize - endPos; trailingSliceRange = [endPos, totalSize];
+          const pv = new Uint8Array(await blob.slice(endPos, Math.min(totalSize, endPos + 96)).arrayBuffer());
+          trailingPreview = readAscii(pv, 0, 96); pv.fill(0);
+          eofNote = `TRAILING OVERLAY: ${trailingBytes.toLocaleString()} BYTES AFTER %%EOF`;
+          leaks.push(eofNote);
+        } else eofNote = "CLEAN PDF EOF (ENDS AT %%EOF)";
+      }
+    }
+    if (formatInfo.format === "ZIP / OOXML / APK ARCHIVE") {
+      const globalEocd = await scanBackwardMarker(blob, totalSize, 4194304, 0, (buf, base) => {
+        for (let i = buf.length - 22; i >= 0; i--) if (buf[i]===0x50 && buf[i+1]===0x4b && buf[i+2]===0x05 && buf[i+3]===0x06) return base + i;
+        return -1;
+      });
+      if (globalEocd !== -1) {
+        const eb = new Uint8Array(await blob.slice(globalEocd, Math.min(totalSize, globalEocd + 22)).arrayBuffer());
+        const dv = new DataView(eb.buffer, eb.byteOffset, eb.byteLength);
+        const totalEntries = dv.getUint16(10, true), cdSize = dv.getUint32(12, true), cdOffset = dv.getUint32(16, true), cLen = dv.getUint16(20, true);
+        const expEnd = globalEocd + 22 + cLen;
+        if (expEnd < totalSize) {
+          trailingBytes = totalSize - expEnd; trailingSliceRange = [expEnd, totalSize];
+          const pv = new Uint8Array(await blob.slice(expEnd, Math.min(totalSize, expEnd + 96)).arrayBuffer());
+          trailingPreview = readAscii(pv, 0, 96); pv.fill(0);
+          eofNote = `TRAILING OVERLAY: ${trailingBytes.toLocaleString()} BYTES AFTER ZIP EOCD`;
+          leaks.push(eofNote);
+        } else eofNote = `CLEAN ZIP EOCD (${totalEntries} INTERNAL ENTRIES)`;
+        if (cdOffset === 0xffffffff) leaks.push("ZIP64 ARCHIVE STRUCTURE DETECTED");
+        else if (cdOffset + cdSize <= globalEocd && cdSize <= 16777216) {
+          if (cdOffset + cdSize < globalEocd) leaks.push("POLYGLOT / CONCATENATED ZIP ANOMALY DETECTED");
+          const cd = new Uint8Array(await blob.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
+          let p = 0, enc = 0, macro = false, core = false, trav = false;
+          const names = [];
+          while (p + 46 <= cd.length) {
+            const cdv = new DataView(cd.buffer, p, 46);
+            if (cdv.getUint32(0, true) !== 0x02014b50) break;
+            const gp = cdv.getUint16(8, true), cm = cdv.getUint16(10, true), nl = cdv.getUint16(28, true), xl = cdv.getUint16(30, true), cl = cdv.getUint16(32, true);
+            const nm = new TextDecoder("utf-8", { fatal: false }).decode(cd.subarray(p + 46, p + 46 + nl));
+            if (names.length < 40) names.push(nm);
+            if ((gp & 1) || cm === 99) enc++;
+            if (/vbaProject\.bin/i.test(nm)) macro = true;
+            if (/docProps\/(core|app)\.xml/i.test(nm)) core = true;
+            if (nm.includes("../") || nm.startsWith("/")) trav = true;
+            p += 46 + nl + xl + cl;
+          }
+          cd.fill(0);
+          if (enc > 0) formatInfo.encTier1 = `ENCRYPTED ZIP ARCHIVE (${enc}/${totalEntries} ENTRIES ENCRYPTED)`;
+          if (macro) leaks.push("OFFICE VBA MACRO DETECTED (vbaProject.bin)");
+          if (core) leaks.push("OOXML AUTHOR/APP METADATA PRESENT (docProps/core.xml)");
+          if (trav) leaks.push("PATH TRAVERSAL ANOMALY IN ZIP ENTRY (../)");
+          if (names.length) leaks.push(`ZIP ENTRIES (${totalEntries}): ${names.slice(0, 8).join(", ")}${totalEntries > 8 ? ` ... (+${totalEntries - 8} MORE)` : ""}`);
+        }
+      }
+    }
+    if (formatInfo.format === "ISO-BMFF MEDIA (MP4/MOV/M4A)") {
+      const toolMatch = fullLatin.match(/\xa9too.{4,8}([A-Za-z0-9 ._()-]{3,40})/);
+      if (toolMatch) leaks.push(`MEDIA ENCODER ATOM (\u00a9too): ${toolMatch[1].trim()}`);
+      if (fullLatin.includes("udta") || fullLatin.includes("meta")) leaks.push("ISO-BMFF USER/META ATOMS PRESENT (udta/meta)");
+    }
+    if (formatInfo.format === "MP3 AUDIO" && formatInfo.headLatin.startsWith("ID3")) {
+      leaks.push(`ID3v2 METADATA TAG PRESENT (v2.${head[3] || 0})`);
+    }
+
+    return { leaks, eofNote, trailingBytes, trailingPreview, trailingSliceRange };
+  }
+
+  function scanSecretsAndIocs(textChunk, foundSet) {
+    const rules = [
+      { label: "PEM PRIVATE KEY", re: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/g },
+      { label: "XEVQOR SECRET KEY", re: /\b(?:xqrsk1_|xqrsigsk1_)[A-Za-z0-9_-]{20,}/g },
+      { label: "AGE SECRET KEY", re: /\bAGE-SECRET-KEY-1[A-Z0-9]{20,}/g },
+      { label: "LOCAL PATH LEAK", re: /(?:[A-Za-z]:\\Users\\[^\s"'<>|]{2,45}|\/(?:Users|home|sdcard)\/[^\s"'<>|]{2,45})/g },
+      { label: "EMAIL ADDRESS", re: /\b[A-Za-z0-9._%+-]{2,32}@[A-Za-z0-9.-]{2,32}\.[A-Za-z]{2,8}\b/g },
+      { label: "EMBEDDED URL", re: /https?:\/\/[^\s"'<>()]{6,64}/g },
+      { label: "PRIVATE IPv4", re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b/g }
+    ];
+    for (const r of rules) {
+      let m;
+      while ((m = r.re.exec(textChunk)) !== null) {
+        if (foundSet.size >= 18) return;
+        if (r.label === "EMBEDDED URL" && /^https?:\/\/(?:schemas\.openxmlformats\.org|schemas\.microsoft\.com|www\.w3\.org|ns\.adobe\.com|purl\.org)\b/i.test(m[0])) continue;
+        const secretPfx = /^(?:xqrsigsk1_|xqrsk1_|AGE-SECRET-KEY-1)/.exec(m[0]);
+        const val = (r.label === "XEVQOR SECRET KEY" || r.label === "AGE SECRET KEY")
+          ? `${secretPfx ? secretPfx[0] : ""}[VALUE HIDDEN, ${m[0].length} CHARS]`
+          : (m[0].length > 52 ? m[0].slice(0, 49) + "..." : m[0]);
+        foundSet.add(`${r.label}: ${val}`);
+      }
+    }
+  }
+
+  async function auditTarget(target, isText, textName, myJob, progressBase = 0, progressSpan = 100) {
+    const blob = isText ? new Blob([target], { type: "text/plain;charset=utf-8" }) : target;
+    const name = isText ? (textName || "input.txt") : target.name;
+    const lastMod = isText ? "IN-MEMORY TEXT BUFFER" : new Date(target.lastModified).toUTCString();
+    const totalSize = blob.size;
+
+    const headLen = Math.min(totalSize, 65536);
+    const tailLen = Math.min(totalSize, 131072);
+    const head = new Uint8Array(await blob.slice(0, headLen).arrayBuffer());
+    const tail = tailLen === headLen && totalSize <= 65536
+      ? head
+      : new Uint8Array(await blob.slice(Math.max(0, totalSize - tailLen), totalSize).arrayBuffer());
+
+    const head4k = head.subarray(0, Math.min(4096, head.length));
+    const tail4k = tail.subarray(Math.max(0, tail.length - Math.min(4096, tail.length)));
+    const head4kSha = await sha256Bytes(head4k);
+    const tail4kSha = await sha256Bytes(tail4k);
+    const formatInfo = detectMagicAndEncryption(head, tail, name, totalSize);
+    const boundaryInfo = await inspectContainerLeaksAndEof(blob, head, tail, totalSize, formatInfo);
+    let trailingSha256 = "";
+    if (boundaryInfo.trailingSliceRange) {
+      const [ts, te] = boundaryInfo.trailingSliceRange;
+      const tBuf = new Uint8Array(await blob.slice(ts, te).arrayBuffer());
+      trailingSha256 = await sha256Bytes(tBuf);
+      tBuf.fill(0);
+    }
+
+    const freq = new Float64Array(256);
+    let nullBytes = 0;
+    let asciiBytes = 0;
+    let prevByte = -1;
+    let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0, pairCount = 0;
+    const secretSet = new Set();
+    let carryLatin = "";
+
+    function accumulateStats(u8) {
+      const len = u8.length;
+      for (let i = 0; i < len; i++) {
+        const b = u8[i];
+        freq[b]++;
+        if (b === 0) nullBytes++;
+        if ((b >= 0x20 && b <= 0x7e) || b === 0x09 || b === 0x0a || b === 0x0d) asciiBytes++;
+        if (prevByte !== -1) {
+          sumX += prevByte;
+          sumY += b;
+          sumXY += prevByte * b;
+          sumX2 += prevByte * prevByte;
+          sumY2 += b * b;
+          pairCount++;
+        }
+        prevByte = b;
+      }
+      if (secretSet.size < 18) {
+        const decoded = carryLatin + new TextDecoder("latin1").decode(u8);
+        scanSecretsAndIocs(decoded, secretSet);
+        carryLatin = decoded.slice(-128);
+      }
+    }
+
+    let sha256 = "", sha384 = "", sha512 = "", sha1 = "";
+    const useFastWebCrypto = totalSize <= FAST_LIMIT && window.crypto && crypto.subtle;
+
+    if (useFastWebCrypto) {
+      if (myJob === jobId) setProgress(progressBase + progressSpan * 0.25);
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      try {
+        for (let p0 = 0, st = 0; p0 < buf.length; p0 += CHUNK_SIZE) {
+          if (myJob !== jobId) return null;
+          accumulateStats(buf.subarray(p0, Math.min(buf.length, p0 + CHUNK_SIZE)));
+          if (++st % 2 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+        if (myJob === jobId) setProgress(progressBase + progressSpan * 0.65);
+        const [d256, d384, d512, d1] = await Promise.all([
+          crypto.subtle.digest("SHA-256", buf),
+          crypto.subtle.digest("SHA-384", buf),
+          crypto.subtle.digest("SHA-512", buf),
+          crypto.subtle.digest("SHA-1", buf)
+        ]);
+        sha256 = hexFromBytes(new Uint8Array(d256));
+        sha384 = hexFromBytes(new Uint8Array(d384));
+        sha512 = hexFromBytes(new Uint8Array(d512));
+        sha1 = hexFromBytes(new Uint8Array(d1));
+      } finally {
+        buf.fill(0);
+      }
+    } else {
+      const s256 = new Sha256Stream();
+      const s512 = new Sha512Stream(false);
+      const s384 = new Sha512Stream(true);
+      const s1 = new Sha1Stream();
+      let pos = 0;
+      let step = 0;
+      while (pos < totalSize) {
+        if (myJob !== jobId) return null;
+        const slice = new Uint8Array(await blob.slice(pos, pos + CHUNK_SIZE).arrayBuffer());
+        if (myJob !== jobId) return null;
+        s256.update(slice);
+        s512.update(slice);
+        s384.update(slice);
+        s1.update(slice);
+        accumulateStats(slice);
+        pos += slice.byteLength;
+        slice.fill(0);
+        const pct = progressBase + (totalSize > 0 ? (pos / totalSize) * progressSpan : progressSpan);
+        setProgress(pct);
+        if (++step % 3 === 0) await new Promise((r) => setTimeout(r, 0));
+      }
+      sha256 = s256.digestHex();
+      sha512 = s512.digestHex();
+      sha384 = s384.digestHex();
+      sha1 = s1.digestHex();
+    }
+
+    let entropy = 0;
+    let chiSquare = 0;
+    const expectedFreq = totalSize / 256;
+    if (totalSize > 0) {
+      for (let i = 0; i < 256; i++) {
+        const c = freq[i];
+        if (c > 0) {
+          const p = c / totalSize;
+          entropy -= p * Math.log2(p);
+        }
+        if (expectedFreq > 0) {
+          const diff = c - expectedFreq;
+          chiSquare += (diff * diff) / expectedFreq;
+        }
+      }
+    }
+
+    let serialCorr = 0;
+    if (pairCount > 1) {
+      const num = pairCount * sumXY - sumX * sumY;
+      const den = Math.sqrt((pairCount * sumX2 - sumX * sumX) * (pairCount * sumY2 - sumY * sumY));
+      serialCorr = den > 0 ? num / den : 0;
+    }
+
+    const nullPct = totalSize > 0 ? (nullBytes / totalSize) * 100 : 0;
+    const asciiPct = totalSize > 0 ? (asciiBytes / totalSize) * 100 : 0;
+
+    let cryptoVerdict = "PLAINTEXT / STRUCTURED DATA";
+    let cryptoTone = "ok";
+    const minEnt = totalSize >= 16384 ? 7.985 : Math.max(7.10, 8.0 - (255 / (2 * totalSize * Math.LN2)) - 0.14);
+    if (formatInfo.encTier1) {
+      cryptoVerdict = formatInfo.encTier1;
+      cryptoTone = "cyan";
+    } else if (totalSize >= 256 && entropy >= minEnt && chiSquare >= 150 && chiSquare <= 380 && Math.abs(serialCorr) < 0.03 && !formatInfo.isCompressed) {
+      cryptoVerdict = "ENCRYPTED / RAW CSPRNG STREAM (NO HEADER)";
+      cryptoTone = "cyan";
+    } else if (formatInfo.isCompressed || entropy >= 7.4) {
+      cryptoVerdict = "COMPRESSED / HIGH-ENTROPY MEDIA";
+      cryptoTone = "";
+    } else if (asciiPct >= 88 && nullBytes === 0) {
+      cryptoVerdict = "PLAINTEXT / UTF-8 / ASCII";
+      cryptoTone = "ok";
+    }
+
+    if (head !== tail) {
+      head.fill(0);
+      tail.fill(0);
+    } else {
+      head.fill(0);
+    }
+
+    return {
+      blob,
+      name,
+      isText,
+      lastMod,
+      totalSize,
+      sha256,
+      sha384,
+      sha512,
+      sha1,
+      head4kSha,
+      tail4kSha,
+      formatInfo,
+      boundaryInfo,
+      trailingSha256,
+      secretLeaks: Array.from(secretSet),
+      entropy,
+      chiSquare,
+      serialCorr,
+      nullPct,
+      asciiPct,
+      cryptoVerdict,
+      cryptoTone,
+      engineUsed: useFastWebCrypto ? "NATIVE WEBCRYPTO (HARDWARE)" : "4MB STREAMING CHUNKED ENGINE"
+    };
+  }
+
+  async function compareTwoBlobs(resA, resB, myJob) {
+    const sameSize = resA.totalSize === resB.totalSize;
+    const exactMatch = sameSize && constantTimeEqual(resA.sha256, resB.sha256) && constantTimeEqual(resA.sha512, resB.sha512);
+    const sizeDelta = resB.totalSize - resA.totalSize;
+    const entropyDelta = resB.entropy - resA.entropy;
+
+    if (exactMatch) {
+      return {
+        exactMatch: true,
+        sizeDelta: 0,
+        entropyDelta: 0,
+        firstDiffOffset: -1,
+        totalBlocks: Math.max(1, Math.ceil(resA.totalSize / 1048576)),
+        diffBlocks: [],
+        diffCount: 0
+      };
+    }
+
+    const BLOCK = 1048576;
+    const minSize = Math.min(resA.totalSize, resB.totalSize);
+    const maxSize = Math.max(resA.totalSize, resB.totalSize);
+    const totalBlocks = Math.max(1, Math.ceil(maxSize / BLOCK));
+    let firstDiffOffset = -1;
+    let diffCount = 0;
+    const diffBlocks = [];
+
+    for (let bIdx = 0; bIdx < totalBlocks; bIdx++) {
+      if (myJob !== jobId) break;
+      const start = bIdx * BLOCK;
+      const endA = Math.min(resA.totalSize, start + BLOCK);
+      const endB = Math.min(resB.totalSize, start + BLOCK);
+
+      const bufA = new Uint8Array(await resA.blob.slice(start, endA).arrayBuffer());
+      const bufB = new Uint8Array(await resB.blob.slice(start, endB).arrayBuffer());
+      let blockDiff = false;
+      const common = Math.min(bufA.length, bufB.length);
+      for (let i = 0; i < common; i++) {
+        if (bufA[i] !== bufB[i]) {
+          blockDiff = true;
+          if (firstDiffOffset === -1) firstDiffOffset = start + i;
+          break;
+        }
+      }
+      const sizeEdge = bufA.length !== bufB.length;
+      if (sizeEdge) {
+        blockDiff = true;
+        if (firstDiffOffset === -1) firstDiffOffset = start + common;
+      }
+      bufA.fill(0);
+      bufB.fill(0);
+      if (blockDiff) {
+        diffCount++;
+        if (diffBlocks.length < 24) {
+          diffBlocks.push(`#${bIdx} [${formatBytes(start)} - ${formatBytes(Math.max(endA, endB))}]${sizeEdge ? " (SIZE BOUNDARY)" : ""}`);
+        }
+      }
+      if (bIdx % 8 === 7) await new Promise((r) => setTimeout(r, 0));
+    }
+
+    if (firstDiffOffset === -1 && !sameSize) firstDiffOffset = minSize;
+
+    return {
+      exactMatch: false,
+      sizeDelta,
+      entropyDelta,
+      firstDiffOffset,
+      totalBlocks,
+      diffBlocks,
+      diffCount
+    };
+  }
+
+  function renderDigestDisplays() {
+    if (!auditA) {
+      outSha256.textContent = "\u2014";
+      outSha512.textContent = "\u2014";
+      outSha384.textContent = "\u2014";
+      outSha1.textContent = "\u2014";
+      return;
+    }
+    outSha256.textContent = formatDigest(auditA.sha256, "sha256");
+    outSha512.textContent = formatDigest(auditA.sha512, "sha512");
+    outSha384.textContent = formatDigest(auditA.sha384, "sha384");
+    outSha1.textContent = formatDigest(auditA.sha1, "sha1");
+  }
+
+  function renderAuditResults() {
+    renderDigestDisplays();
+    if (!auditA) return;
+
+    const totalLeaks = auditA.boundaryInfo.leaks.length + auditA.secretLeaks.length + (auditA.formatInfo.spoofAlert ? 1 : 0);
+
+    pillFormat.textContent = `FORMAT: ${auditA.formatInfo.format}`;
+    pillFormat.className = "cap-pill" + (auditA.formatInfo.spoofAlert ? " err" : "");
+
+    pillCrypto.textContent = auditA.cryptoVerdict.startsWith("ENCRYPTED") ? "CRYPTO: ENCRYPTED" : (auditA.cryptoVerdict.startsWith("COMPRESSED") ? "CRYPTO: COMPRESSED" : "CRYPTO: PLAINTEXT");
+    pillCrypto.className = "cap-pill" + (auditA.cryptoTone ? " " + auditA.cryptoTone : "");
+
+    pillEntropy.textContent = `ENTROPY: ${auditA.entropy.toFixed(3)} B/B`;
+    pillEntropy.className = "cap-pill" + (auditA.entropy >= 7.95 ? " cyan" : "");
+
+    pillLeaks.textContent = totalLeaks > 0 ? `ALERTS/LEAKS: ${totalLeaks}` : "LEAKS / EOF: CLEAN";
+    pillLeaks.className = "cap-pill" + (totalLeaks > 0 ? " warn" : " ok");
+
+    if (modeB === "file" && auditB && compareResult) {
+      if (compareResult.exactMatch) {
+        verdictBar.className = "verdict-bar ok";
+        verdictText.textContent = "BIT-EXACT MATCH (SLOT A == SLOT B)";
+      } else {
+        verdictBar.className = "verdict-bar err";
+        verdictText.textContent = `MISMATCH DETECTED (${compareResult.diffCount} DIFF BLOCKS)`;
+      }
+    } else if (modeB === "hash" && expectedHashB.value.trim()) {
+      const parsed = parseExpectedHashInput(expectedHashB.value);
+      if (!parsed || parsed.algo === "UNKNOWN") {
+        verdictBar.className = "verdict-bar warn";
+        verdictText.textContent = "UNRECOGNIZED EXPECTED HASH FORMAT";
+      } else {
+        const targetMap = { "SHA-256": auditA.sha256, "SHA-512": auditA.sha512, "SHA-384": auditA.sha384, "SHA-1": auditA.sha1 };
+        const actual = targetMap[parsed.algo] || "";
+        if (!actual || actual.startsWith("N/A")) {
+          verdictBar.className = "verdict-bar warn";
+          verdictText.textContent = `${parsed.algo} N/A ON >64MB STREAM — USE SHA-256/512`;
+        } else if (constantTimeEqual(actual, parsed.hex)) {
+          verdictBar.className = "verdict-bar ok";
+          verdictText.textContent = `${parsed.algo} CHECKSUM VERIFIED: MATCH`;
+        } else {
+          verdictBar.className = "verdict-bar err";
+          verdictText.textContent = `${parsed.algo} CHECKSUM FAILED: MISMATCH`;
+        }
+      }
+    } else {
+      if (auditA.formatInfo.spoofAlert) {
+        verdictBar.className = "verdict-bar err";
+        verdictText.textContent = `SPOOFING ALERT \u2022 ${auditA.formatInfo.format}`;
+      } else if (auditA.boundaryInfo.trailingBytes > 0) {
+        verdictBar.className = "verdict-bar warn";
+        verdictText.textContent = `EOF OVERLAY: +${auditA.boundaryInfo.trailingBytes.toLocaleString()} TRAILING BYTES`;
+      } else if (auditA.cryptoVerdict.startsWith("ENCRYPTED")) {
+        verdictBar.className = "verdict-bar ok";
+        verdictText.textContent = `AUDIT OK \u2022 ${auditA.cryptoVerdict}`;
+      } else {
+        verdictBar.className = "verdict-bar ok";
+        verdictText.textContent = `AUDIT COMPLETE \u2022 ${auditA.formatInfo.format}`;
+      }
+    }
+
+    const fLines = [
+      `TARGET FILE     : ${auditA.name}`,
+      `EXACT SIZE      : ${auditA.totalSize.toLocaleString()} BYTES (${formatBytes(auditA.totalSize)})`,
+      `LAST MODIFIED   : ${auditA.lastMod}`,
+      `HASH ENGINE     : ${auditA.engineUsed}`,
+      `ACTUAL FORMAT   : ${auditA.formatInfo.format}${auditA.formatInfo.ext ? " (EXT: ." + auditA.formatInfo.ext + ")" : ""}`,
+      `CRYPTO STATUS   : ${auditA.cryptoVerdict}`,
+      `SHANNON ENTROPY : ${auditA.entropy.toFixed(4)} / 8.0000 BITS/BYTE`,
+      `CHI-SQUARE (X2) : ${auditA.chiSquare.toFixed(2)} (UNIFORM RANDOM ~150..380)`,
+      `SERIAL CORR     : ${auditA.serialCorr.toFixed(5)} (0.000 = UNCORRELATED)`,
+      `BYTE PROFILE    : ASCII ${auditA.asciiPct.toFixed(1)}% | NULL (0x00) ${auditA.nullPct.toFixed(2)}%`,
+      `EOF BOUNDARY    : ${auditA.boundaryInfo.eofNote}`
+    ];
+    if (auditA.formatInfo.spoofAlert) {
+      fLines.push(`[!] SPOOF ALERT : ${auditA.formatInfo.spoofAlert}`);
+    }
+    if (auditA.trailingSha256) {
+      fLines.push(`TRAILING SHA256 : ${auditA.trailingSha256}`);
+      fLines.push(`TRAILING ASCII  : ${auditA.boundaryInfo.trailingPreview}`);
+    }
+    if (auditA.boundaryInfo.leaks.length) {
+      fLines.push("", "--- CONTAINER & METADATA LEAKS ---");
+      auditA.boundaryInfo.leaks.forEach((l) => fLines.push(`\u2022 ${l}`));
+    }
+    if (auditA.secretLeaks.length) {
+      fLines.push("", "--- SECRET / KEY / IOC PATTERNS ---");
+      auditA.secretLeaks.forEach((s) => fLines.push(`\u2022 ${s}`));
+    }
+    if (!auditA.boundaryInfo.leaks.length && !auditA.secretLeaks.length && !auditA.formatInfo.spoofAlert) {
+      fLines.push("", "NO METADATA LEAKS, TRAILING OVERLAYS, OR SECRET PATTERNS DETECTED.");
+    }
+    forensicReport.textContent = fLines.join("\n");
+
+    zoneReport.textContent =
+      `HEADER 4KB SHA-256 : ${auditA.head4kSha}\n` +
+      `TAIL   4KB SHA-256 : ${auditA.tail4kSha}`;
+
+    if (modeB === "file" && auditB && compareResult) {
+      const cLines = [
+        `VERDICT         : ${compareResult.exactMatch ? "BIT-EXACT MATCH (100% IDENTICAL)" : "MISMATCH DETECTED"}`,
+        `SLOT A          : ${auditA.name} (${auditA.totalSize.toLocaleString()} B | ${auditA.formatInfo.format})`,
+        `SLOT B          : ${auditB.name} (${auditB.totalSize.toLocaleString()} B | ${auditB.formatInfo.format})`,
+        `SIZE DELTA (B-A): ${compareResult.sizeDelta >= 0 ? "+" : ""}${compareResult.sizeDelta.toLocaleString()} BYTES`,
+        `ENTROPY A vs B  : ${auditA.entropy.toFixed(4)} vs ${auditB.entropy.toFixed(4)} (DELTA: ${compareResult.entropyDelta >= 0 ? "+" : ""}${compareResult.entropyDelta.toFixed(4)})`,
+        `SLOT A SHA-256  : ${auditA.sha256}`,
+        `SLOT B SHA-256  : ${auditB.sha256}`
+      ];
+      if (!compareResult.exactMatch) {
+        cLines.push(`FIRST DIVERGENCE: BYTE ${compareResult.firstDiffOffset.toLocaleString()} (0x${compareResult.firstDiffOffset.toString(16).toUpperCase()})`);
+        cLines.push(`BLOCK MAP (1MB) : ${compareResult.totalBlocks - compareResult.diffCount}/${compareResult.totalBlocks} BLOCKS IDENTICAL`);
+        if (compareResult.diffBlocks.length) {
+          cLines.push("DIFFERING BLOCKS:");
+          compareResult.diffBlocks.forEach((b) => cLines.push(`  \u2022 ${b}`));
+        }
+      }
+      compareReport.textContent = cLines.join("\n");
+    } else {
+      compareReport.textContent = "LOAD FILES IN BOTH SLOT A AND SLOT B TO RUN BIT-EXACT DIFF, ENTROPY DELTA, FIRST-DIVERGENCE OFFSET, AND BLOCK-LEVEL CORRUPTION MAPPING.";
+    }
+  }
+
+  function buildFullExportText() {
+    if (!auditA) return "";
+    const lines = [
+      "================================================================================",
+      "XEVQOR // HASH — CRYPTOGRAPHIC DIGEST & DEEP FILE FORENSIC AUDIT REPORT",
+      "================================================================================",
+      `GENERATED (UTC) : ${new Date().toUTCString()}`,
+      `VERDICT         : ${verdictText.textContent}`,
+      "",
+      "--------------------------------------------------------------------------------",
+      "[1] PRIMARY TARGET (SLOT A) — CRYPTOGRAPHIC DIGESTS",
+      "--------------------------------------------------------------------------------",
+      `FILE / LABEL    : ${auditA.name}`,
+      `EXACT SIZE      : ${auditA.totalSize.toLocaleString()} BYTES (${formatBytes(auditA.totalSize)})`,
+      `LAST MODIFIED   : ${auditA.lastMod}`,
+      `SHA-256         : ${auditA.sha256}`,
+      `SHA-512         : ${auditA.sha512}`,
+      `SHA-384         : ${auditA.sha384}`,
+      `SHA-1 (LEGACY)  : ${auditA.sha1}`,
+      `SRI (SHA-256)   : sha256-${b64FromHex(auditA.sha256)}`,
+      `HEADER 4KB 256  : ${auditA.head4kSha}`,
+      `TAIL   4KB 256  : ${auditA.tail4kSha}`,
+      "",
+      "--------------------------------------------------------------------------------",
+      "[2] DEEP FILE FORENSICS, ENCRYPTION & LEAK X-RAY",
+      "--------------------------------------------------------------------------------",
+      forensicReport.textContent
+    ];
+
+    if (modeB === "file" && auditB && compareResult) {
+      lines.push(
+        "",
+        "--------------------------------------------------------------------------------",
+        "[3] 2-FILE DEEP COMPARATOR (SLOT A vs SLOT B)",
+        "--------------------------------------------------------------------------------",
+        compareReport.textContent
+      );
+    } else if (modeB === "hash" && expectedHashB.value.trim()) {
+      lines.push(
+        "",
+        "--------------------------------------------------------------------------------",
+        "[3] EXPECTED CHECKSUM VERIFICATION",
+        "--------------------------------------------------------------------------------",
+        `INPUT STRING    : ${expectedHashB.value.trim()}`,
+        `VERDICT         : ${verdictText.textContent}`
+      );
+    }
+
+    if (hmacResult) {
+      lines.push(
+        "",
+        "--------------------------------------------------------------------------------",
+        "[4] KEYED-HMAC AUTHENTICATION",
+        "--------------------------------------------------------------------------------",
+        hmacReport.textContent
+      );
+    }
+
+    lines.push(
+      "",
+      "================================================================================",
+      "END OF XEVQOR AUDIT REPORT",
+      "================================================================================"
+    );
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  async function runFullAudit() {
+    const myJob = ++jobId;
+    compareResult = null;
+    hmacResult = null;
+    hmacReport.textContent = "HMAC-SHA256 : \u2014\nHMAC-SHA512 : \u2014";
+
+    try {
+      const hasA = modeA === "file" ? Boolean(fileA) : Boolean(rawTextA.value.length);
+      if (!hasA) {
+        setStatus("SELECT A FILE IN SLOT A OR ENTER TEXT", "warn");
+        return;
+      }
+
+      const hasFileB = modeB === "file" && Boolean(fileB);
+      setStatus(hasFileB ? "AUDITING & COMPARING SLOT A vs SLOT B..." : "RUNNING CRYPTOGRAPHIC & FORENSIC AUDIT...", "");
+      setProgress(5);
+
+      const targetA = modeA === "file" ? fileA : rawTextA.value;
+      const resA = await auditTarget(targetA, modeA === "text", textLabelA.value.trim() || "input.txt", myJob, 0, hasFileB ? 45 : 100);
+      if (!resA || myJob !== jobId) return;
+      auditA = resA;
+
+      if (hasFileB) {
+        const resB = await auditTarget(fileB, false, fileB.name, myJob, 45, 45);
+        if (!resB || myJob !== jobId) return;
+        auditB = resB;
+        setStatus("RUNNING BLOCK-LEVEL DIFF & DIVERGENCE SCAN...", "");
+        compareResult = await compareTwoBlobs(auditA, auditB, myJob);
+        if (myJob !== jobId) return;
+        setProgress(100);
+      } else {
+        auditB = null;
+        setProgress(100);
+      }
+
+      renderAuditResults();
+      setStatus("AUDIT COMPLETE", "ok");
+      setTimeout(() => { if (myJob === jobId) setProgress(null); }, 900);
+    } catch (e) {
+      setProgress(100, true);
+      setStatus("AUDIT ERROR: " + (e && e.message ? e.message.toUpperCase() : String(e)), "err");
+    }
+  }
+
+  function bindDropzone(zoneEl, onFile) {
+    ["dragenter", "dragover"].forEach((ev) => {
+      zoneEl.addEventListener(ev, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        zoneEl.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      zoneEl.addEventListener(ev, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        zoneEl.classList.remove("dragover");
+      });
+    });
+    zoneEl.addEventListener("drop", (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        onFile(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  function setDropName(el, name) {
+    el.textContent = "";
+    const sp = document.createElement("span");
+    sp.className = "dz-name";
+    sp.textContent = `\u27E1 ${name} \u27E1`;
+    el.title = name;
+    el.appendChild(sp);
+  }
+
+  function setFileA(f) {
+    if (!f) return;
+    fileA = f;
+    modeA = "file";
+    fileWrapA.classList.remove("is-hidden");
+    textBoxA.classList.add("is-hidden");
+    dropA.classList.add("active");
+    setDropName(dropA, f.name);
+    metaA.textContent = `${formatBytes(f.size)} (${f.size.toLocaleString()} B)`;
+    metaA.className = "slot-meta ok";
+    runFullAudit();
+  }
+
+  function setFileB(f) {
+    if (!f) return;
+    fileB = f;
+    modeB = "file";
+    fileWrapB.classList.remove("is-hidden");
+    hashBoxB.classList.add("is-hidden");
+    dropB.classList.add("active-b");
+    setDropName(dropB, f.name);
+    metaB.textContent = `${formatBytes(f.size)} (${f.size.toLocaleString()} B)`;
+    metaB.className = "slot-meta cyan";
+    if (auditA || (modeA === "text" && rawTextA.value)) runFullAudit();
+  }
+
+  [fileAInput, fileBInput, batchFilesInput, sumsFileInput].forEach((inp) => inp.addEventListener("click", () => { inp.value = ""; }));
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => e.preventDefault());
+  fileAInput.addEventListener("change", () => setFileA(fileAInput.files[0]));
+  fileBInput.addEventListener("change", () => setFileB(fileBInput.files[0]));
+  bindDropzone(dropA, setFileA);
+  bindDropzone(dropB, setFileB);
+
+  btnToggleTextA.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    modeA = "text";
+    fileWrapA.classList.add("is-hidden");
+    textBoxA.classList.remove("is-hidden");
+    metaA.textContent = "RAW TEXT BUFFER MODE";
+    metaA.className = "slot-meta ok";
+    rawTextA.focus();
+  });
+
+  function resetAuditPanel() {
+    auditA = null; auditB = null; compareResult = null; hmacResult = null;
+    verdictBar.className = "verdict-bar";
+    verdictText.textContent = "READY \u2022 SELECT FILE OR ENTER TEXT";
+    pillFormat.textContent = "FORMAT: \u2014"; pillFormat.className = "cap-pill";
+    pillCrypto.textContent = "CRYPTO: \u2014"; pillCrypto.className = "cap-pill";
+    pillEntropy.textContent = "ENTROPY: \u2014"; pillEntropy.className = "cap-pill";
+    pillLeaks.textContent = "LEAKS / EOF: \u2014"; pillLeaks.className = "cap-pill";
+    renderDigestDisplays();
+    zoneReport.textContent = "HEADER 4KB SHA-256 : \u2014\nTAIL   4KB SHA-256 : \u2014";
+    outSliceHash.textContent = "CUSTOM SLICE SHA-256: \u2014";
+    hmacReport.textContent = "HMAC-SHA256 : \u2014\nHMAC-SHA512 : \u2014";
+  }
+  btnBackFileA.addEventListener("click", () => {
+    modeA = "file";
+    textBoxA.classList.add("is-hidden");
+    fileWrapA.classList.remove("is-hidden");
+    metaA.textContent = fileA ? `${formatBytes(fileA.size)} (${fileA.size.toLocaleString()} B)` : "NO FILE SELECTED";
+    metaA.className = fileA ? "slot-meta ok" : "slot-meta";
+    if (fileA) runFullAudit(); else resetAuditPanel();
+  });
+
+  btnToggleHashB.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    modeB = "hash";
+    fileWrapB.classList.add("is-hidden");
+    hashBoxB.classList.remove("is-hidden");
+    metaB.textContent = "EXPECTED CHECKSUM VERIFIER";
+    metaB.className = "slot-meta cyan";
+    expectedHashB.focus();
+  });
+
+  btnBackFileB.addEventListener("click", () => {
+    modeB = "file";
+    hashBoxB.classList.add("is-hidden");
+    fileWrapB.classList.remove("is-hidden");
+    metaB.textContent = fileB ? `${formatBytes(fileB.size)} (${fileB.size.toLocaleString()} B)` : "OPTIONAL COMPARE / CHECKSUM";
+    metaB.className = fileB ? "slot-meta cyan" : "slot-meta";
+    if (auditA) renderAuditResults();
+  });
+
+  let textDebounce = null;
+  rawTextA.addEventListener("input", () => {
+    clearTimeout(textDebounce);
+    textDebounce = setTimeout(() => {
+      if (rawTextA.value.length) runFullAudit();
+    }, 220);
+  });
+
+  expectedHashB.addEventListener("input", () => {
+    const parsed = parseExpectedHashInput(expectedHashB.value);
+    if (!parsed) {
+      hashTypeHint.textContent = "AUTO-DETECT HASH";
+    } else if (parsed.algo === "UNKNOWN") {
+      hashTypeHint.textContent = "UNRECOGNIZED FORMAT";
+    } else {
+      hashTypeHint.textContent = `DETECTED: ${parsed.algo} (${parsed.source})`;
+    }
+    if (auditA) renderAuditResults();
+  });
+
+  document.querySelectorAll(".fmt-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      displayFmt = btn.getAttribute("data-fmt") || "hex";
+      document.querySelectorAll(".fmt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderDigestDisplays();
+    });
+  });
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    activeUrls.push(url);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} activeUrls = activeUrls.filter((u) => u !== url); }, 30000);
+  }
+
+  async function copyTextSafe(text, btnEl, labelMsg) {
+    if (!text || text === "\u2014" || text.startsWith("N/A")) {
+      setStatus("NOTHING TO COPY", "warn");
+      return;
+    }
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (_) {}
+
+    if (copied) {
+      manualCopyBox.classList.add("is-hidden");
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = "COPIED";
+        btnEl.classList.add("copied");
+        setTimeout(() => {
+          btnEl.textContent = orig;
+          btnEl.classList.remove("copied");
+        }, 1500);
+      }
+      setStatus(labelMsg || "COPIED TO CLIPBOARD", "ok");
+    } else {
+      manualCopyField.value = text;
+      manualCopyBox.classList.remove("is-hidden");
+      setTimeout(() => {
+        try {
+          manualCopyField.focus();
+          manualCopyField.select();
+          manualCopyField.setSelectionRange(0, text.length);
+        } catch (_) {}
+      }, 50);
+      setStatus("CLIPBOARD RESTRICTED — TAP & HOLD FIELD TO COPY", "warn");
+    }
+  }
+
+  $("btnCopy256").addEventListener("click", () => copyTextSafe(outSha256.textContent, $("btnCopy256"), "SHA-256 COPIED"));
+  $("btnCopy512").addEventListener("click", () => copyTextSafe(outSha512.textContent, $("btnCopy512"), "SHA-512 COPIED"));
+  $("btnCopy384").addEventListener("click", () => copyTextSafe(outSha384.textContent, $("btnCopy384"), "SHA-384 COPIED"));
+  $("btnCopy1").addEventListener("click", () => copyTextSafe(outSha1.textContent, $("btnCopy1"), "SHA-1 COPIED"));
+
+  $("btnCopyReport").addEventListener("click", () => {
+    const rep = buildFullExportText();
+    if (!rep) return setStatus("RUN AN AUDIT FIRST BEFORE COPYING REPORT", "warn");
+    copyTextSafe(rep, $("btnCopyReport"), "FULL AUDIT REPORT COPIED");
+  });
+
+  $("btnExportTxt").addEventListener("click", () => {
+    const rep = buildFullExportText();
+    if (!rep) return setStatus("RUN AN AUDIT FIRST BEFORE EXPORTING .TXT", "warn");
+    const baseName = (auditA.name || "xevqor-audit").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
+    const outFile = `${baseName}.audit.txt`;
+    const blob = new Blob([rep], { type: "text/plain;charset=utf-8" });
+    downloadBlob(blob, outFile);
+    setStatus(`EXPORTED ${outFile}`, "ok");
+  });
+
+  $("btnSwapSlots").addEventListener("click", () => {
+    if (modeA !== "file" || modeB !== "file") {
+      return setStatus("SWAP REQUIRES FILE MODE ON BOTH SLOTS", "warn");
+    }
+    const tmp = fileA;
+    fileA = fileB;
+    fileB = tmp;
+    if (fileA) {
+      dropA.classList.add("active");
+      setDropName(dropA, fileA.name);
+      metaA.textContent = `${formatBytes(fileA.size)} (${fileA.size.toLocaleString()} B)`;
+      metaA.className = "slot-meta ok";
+    } else {
+      dropA.classList.remove("active");
+      dropA.textContent = "\u27E1 SLOT A: DROP OR SELECT FILE \u27E1";
+      metaA.textContent = "NO FILE SELECTED";
+      metaA.className = "slot-meta";
+    }
+    if (fileB) {
+      dropB.classList.add("active-b");
+      setDropName(dropB, fileB.name);
+      metaB.textContent = `${formatBytes(fileB.size)} (${fileB.size.toLocaleString()} B)`;
+      metaB.className = "slot-meta cyan";
+    } else {
+      dropB.classList.remove("active-b");
+      dropB.textContent = "\u27E1 SLOT B: COMPARE FILE (OPT) \u27E1";
+      metaB.textContent = "OPTIONAL COMPARE / CHECKSUM";
+      metaB.className = "slot-meta";
+    }
+    if (fileA) runFullAudit(); else resetAuditPanel();
+  });
+
+  btnAdvToggle.addEventListener("click", () => {
+    const willOpen = advDrawer.classList.contains("is-hidden");
+    advDrawer.classList.toggle("is-hidden", !willOpen);
+    btnAdvToggle.classList.toggle("active", willOpen);
+    btnAdvToggle.textContent = willOpen ? "- HIDE ADVANCED AUDIT & WORKBENCH" : "+ ADVANCED AUDIT & WORKBENCH";
+  });
+
+  $("btnSliceHash").addEventListener("click", async () => {
+    try {
+      if (!auditA || !auditA.blob) return setStatus("LOAD A FILE OR TEXT IN SLOT A FIRST", "warn");
+      const rawOff = sliceOffset.value.trim();
+      const rawLen = sliceLength.value.trim();
+      const off = rawOff.startsWith("0x") || rawOff.startsWith("0X") ? parseInt(rawOff, 16) : parseInt(rawOff || "0", 10);
+      const len = rawLen.startsWith("0x") || rawLen.startsWith("0X") ? parseInt(rawLen, 16) : parseInt(rawLen || "0", 10);
+      if (!Number.isFinite(off) || off < 0 || !Number.isFinite(len) || len <= 0) {
+        return setStatus("INVALID SLICE OFFSET OR LENGTH", "err");
+      }
+      if (off >= auditA.totalSize) return setStatus("SLICE OFFSET EXCEEDS FILE SIZE", "err");
+      const end = Math.min(auditA.totalSize, off + len);
+      const actualLen = end - off;
+      let h = "";
+      if (actualLen <= FAST_LIMIT && window.crypto && crypto.subtle) {
+        const buf = new Uint8Array(await auditA.blob.slice(off, end).arrayBuffer());
+        h = await sha256Bytes(buf); buf.fill(0);
+      } else {
+        const st = new Sha256Stream();
+        for (let p0 = off; p0 < end; ) {
+          const sl = new Uint8Array(await auditA.blob.slice(p0, Math.min(end, p0 + CHUNK_SIZE)).arrayBuffer());
+          st.update(sl); p0 += sl.byteLength; sl.fill(0);
+        }
+        h = st.digestHex();
+      }
+      outSliceHash.textContent = `SLICE [${off}..${end}] (${actualLen} B): ${h}`;
+      setStatus("CUSTOM BYTE SLICE HASHED", "ok");
+    } catch (e) {
+      setStatus("SLICE HASH FAILED: " + e.message, "err");
+    }
+  });
+
+  $("btnRunHmac").addEventListener("click", async () => {
+    try {
+      if (!auditA || !auditA.blob) return setStatus("LOAD A FILE OR TEXT IN SLOT A FIRST", "warn");
+      const secret = hmacKeyInput.value;
+      if (!secret) return setStatus("ENTER HMAC SECRET KEY", "warn");
+      const keyBytes = new TextEncoder().encode(secret);
+      let dataBuf = null;
+      try {
+        let sig256 = "", sig512 = "";
+        if (auditA.totalSize <= FAST_LIMIT && window.crypto && crypto.subtle) {
+          dataBuf = new Uint8Array(await auditA.blob.arrayBuffer());
+          const k256 = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+          const k512 = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+          sig256 = hexFromBytes(new Uint8Array(await crypto.subtle.sign("HMAC", k256, dataBuf)));
+          sig512 = hexFromBytes(new Uint8Array(await crypto.subtle.sign("HMAC", k512, dataBuf)));
+          dataBuf.fill(0);
+        } else {
+          sig256 = await hmacStreamFallback(false, keyBytes, auditA.blob);
+          sig512 = await hmacStreamFallback(true, keyBytes, auditA.blob);
+        }
+        hmacResult = { sig256, sig512 };
+        let verifyNote = "";
+        if (modeB === "hash" && expectedHashB.value.trim()) {
+          const parsed = parseExpectedHashInput(expectedHashB.value);
+          if (parsed && parsed.hex) {
+            const ok = constantTimeEqual(sig256, parsed.hex) || constantTimeEqual(sig512, parsed.hex);
+            verifyNote = ok ? "\nVERIFY VS SLOT B : HMAC MATCH (AUTHENTIC)" : "\nVERIFY VS SLOT B : HMAC MISMATCH";
+          }
+        }
+        hmacReport.textContent = `HMAC-SHA256 : ${sig256}\nHMAC-SHA512 : ${sig512}${verifyNote}`;
+        setStatus("KEYED-HMAC COMPUTED", "ok");
+      } finally {
+        keyBytes.fill(0);
+        if (dataBuf) dataBuf.fill(0);
+      }
+    } catch (e) {
+      setStatus("HMAC FAILED: " + e.message, "err");
+    }
+  });
+
+  let lastGeneratedSums = "";
+  function cmpCodePoints(a, b) {
+    const A = Array.from(a), B = Array.from(b);
+    const n = Math.min(A.length, B.length);
+    for (let i = 0; i < n; i++) {
+      const d = A[i].codePointAt(0) - B[i].codePointAt(0);
+      if (d) return d;
+    }
+    return A.length - B.length;
+  }
+
+  function parseSumsManifest(txt) {
+    const map = new Map();
+    const lines = String(txt || "").split(/\r?\n/);
+    for (const line of lines) {
+      const m = line.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+      if (m) map.set(m[2].trim().replace(/^\.\/+/ , ""), m[1].toLowerCase());
+    }
+    return map;
+  }
+
+  sumsFileInput.addEventListener("change", async () => {
+    const f = sumsFileInput.files[0];
+    if (!f) return;
+    sumsInput.value = await f.text();
+    setStatus(`LOADED MANIFEST: ${f.name}`, "ok");
+  });
+
+  batchFilesInput.addEventListener("change", async () => {
+    const files = Array.from(batchFilesInput.files || []);
+    if (!files.length) return;
+    const myJob = ++jobId;
+    const existingManifest = parseSumsManifest(sumsInput.value);
+    const verifyMode = existingManifest.size > 0 && sumsInput.value !== lastGeneratedSums;
+
+    files.sort((a, b) => cmpCodePoints(a.name, b.name));
+    batchResults = [];
+    const outLines = [];
+    const reportLines = [];
+    let okCount = 0;
+    let failCount = 0;
+
+    setStatus(`BATCH PROCESSING ${files.length} FILE(S)...`, "");
+    const seenBatch = new Set();
+    let curName = "";
+    try {
+    for (let i = 0; i < files.length; i++) {
+      if (myJob !== jobId) return;
+      const f = files[i];
+      curName = f.name;
+      if (seenBatch.has(f.name)) reportLines.push(`[DUPLICATE NAME] ${f.name} (AMBIGUOUS IN MANIFEST)`);
+      seenBatch.add(f.name);
+      setProgress(Math.floor(((i + 0.5) / files.length) * 100));
+      let h = "";
+      if (f.size <= FAST_LIMIT && window.crypto && crypto.subtle) {
+        const b = new Uint8Array(await f.arrayBuffer());
+        h = hexFromBytes(new Uint8Array(await crypto.subtle.digest("SHA-256", b)));
+        b.fill(0);
+      } else {
+        const s = new Sha256Stream();
+        let pos = 0;
+        while (pos < f.size) {
+          const sl = new Uint8Array(await f.slice(pos, pos + CHUNK_SIZE).arrayBuffer());
+          s.update(sl);
+          pos += sl.byteLength;
+          sl.fill(0);
+        }
+        h = s.digestHex();
+      }
+      batchResults.push({ name: f.name, size: f.size, sha256: h });
+      outLines.push(`${h}  ${f.name}`);
+
+      if (verifyMode) {
+        const exp = existingManifest.get(f.name);
+        if (!exp) {
+          reportLines.push(`[UNLISTED] ${f.name} -> ${h.slice(0, 16)}...`);
+        } else if (constantTimeEqual(h, exp)) {
+          okCount++;
+          reportLines.push(`[OK]       ${f.name}`);
+        } else {
+          failCount++;
+          reportLines.push(`[FAILED]   ${f.name} (EXPECTED ${exp.slice(0, 16)}... GOT ${h.slice(0, 16)}...)`);
+        }
+      } else {
+        reportLines.push(`${h}  ${f.name} (${formatBytes(f.size)})`);
+      }
+    }
+    } catch (e) {
+      setProgress(100, true);
+      setStatus("BATCH ERROR ON " + curName.toUpperCase() + ": " + (e && e.message ? e.message.toUpperCase() : String(e)), "err");
+      return;
+    }
+
+    if (verifyMode) {
+      const seenNames = new Set(files.map((x) => x.name));
+      let missingCount = 0;
+      for (const [mName] of existingManifest) {
+        if (!seenNames.has(mName)) {
+          missingCount++;
+          reportLines.push(`[MISSING]  ${mName}`);
+        }
+      }
+      batchReport.textContent = `VERIFICATION SUMMARY: ${okCount} OK | ${failCount} FAILED | ${missingCount} MISSING\n\n` + reportLines.join("\n");
+      setStatus(`MANIFEST CHECK: ${okCount} OK, ${failCount} FAILED, ${missingCount} MISSING`, failCount > 0 || missingCount > 0 ? "err" : "ok");
+    } else {
+      sumsInput.value = outLines.join("\n") + "\n";
+      lastGeneratedSums = sumsInput.value;
+      batchReport.textContent = `GENERATED ${files.length} LC_ALL=C SORTED SHA-256 ENTRIES:\n\n` + reportLines.join("\n");
+      setStatus(`BATCH HASHED ${files.length} FILES`, "ok");
+    }
+    setProgress(null);
+  });
+
+  $("btnExportSums").addEventListener("click", () => {
+    const txt = sumsInput.value.trim();
+    if (!txt) return setStatus("NO SHA256SUMS CONTENT TO EXPORT", "warn");
+    const blob = new Blob([txt + "\n"], { type: "text/plain;charset=utf-8" });
+    downloadBlob(blob, "SHA256SUMS.txt");
+    setStatus("EXPORTED SHA256SUMS.TXT", "ok");
+  });
+
+  document.querySelectorAll("textarea, input[type=text], input[type=password]").forEach((el) => {
+    if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", (el.placeholder || el.id).toLowerCase());
+  });
+  document.querySelectorAll('label[role="button"]').forEach((lb) => lb.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const t = document.getElementById(lb.getAttribute("for")); if (t) t.click(); }
+  }));
+  btnCancel.addEventListener("click", () => {
+    jobId++;
+    setProgress(null);
+    setStatus("CANCELLED", "warn");
+  });
+  $("btnAudit").addEventListener("click", runFullAudit);
+
+  $("btnWipe").addEventListener("click", () => {
+    jobId++;
+    for (const u of activeUrls) {
+      try { URL.revokeObjectURL(u); } catch (_) {}
+    }
+    activeUrls = [];
+    fileA = null;
+    fileB = null;
+    auditA = null;
+    auditB = null;
+    compareResult = null;
+    hmacResult = null;
+    batchResults = [];
+    fileAInput.value = "";
+    fileBInput.value = "";
+    batchFilesInput.value = "";
+    sumsFileInput.value = "";
+    rawTextA.value = "";
+    textLabelA.value = "input.txt";
+    expectedHashB.value = "";
+    sliceOffset.value = "";
+    sliceLength.value = "";
+    hmacKeyInput.value = "";
+    sumsInput.value = "";
+
+    modeA = "file";
+    modeB = "file";
+    fileWrapA.classList.remove("is-hidden");
+    textBoxA.classList.add("is-hidden");
+    fileWrapB.classList.remove("is-hidden");
+    hashBoxB.classList.add("is-hidden");
+    dropA.classList.remove("active");
+    dropB.classList.remove("active-b");
+    dropA.textContent = "\u27E1 SLOT A: DROP OR SELECT FILE \u27E1";
+    dropB.textContent = "\u27E1 SLOT B: COMPARE FILE (OPT) \u27E1";
+    metaA.textContent = "NO FILE SELECTED";
+    metaA.className = "slot-meta";
+    metaB.textContent = "OPTIONAL COMPARE / CHECKSUM";
+    metaB.className = "slot-meta";
+    hashTypeHint.textContent = "AUTO-DETECT HASH";
+
+    verdictBar.className = "verdict-bar";
+    verdictText.textContent = "READY \u2022 SELECT FILE OR ENTER TEXT";
+    pillFormat.textContent = "FORMAT: \u2014";
+    pillFormat.className = "cap-pill";
+    pillCrypto.textContent = "CRYPTO: \u2014";
+    pillCrypto.className = "cap-pill";
+    pillEntropy.textContent = "ENTROPY: \u2014";
+    pillEntropy.className = "cap-pill";
+    pillLeaks.textContent = "LEAKS / EOF: \u2014";
+    pillLeaks.className = "cap-pill";
+
+    renderDigestDisplays();
+    manualCopyBox.classList.add("is-hidden");
+    manualCopyField.value = "";
+    forensicReport.textContent = "LOAD A FILE IN SLOT A TO INSPECT MAGIC-BYTES, ENCRYPTION HEADERS, ENTROPY/CHI-SQUARE, EOF TRAILING OVERLAYS, EXIF/PDF/ZIP METADATA, AND LEAKED SECRETS.";
+    compareReport.textContent = "LOAD FILES IN BOTH SLOT A AND SLOT B TO RUN BIT-EXACT DIFF, ENTROPY DELTA, FIRST-DIVERGENCE OFFSET, AND BLOCK-LEVEL CORRUPTION MAPPING.";
+    zoneReport.textContent = "HEADER 4KB SHA-256 : \u2014\nTAIL   4KB SHA-256 : \u2014";
+    outSliceHash.textContent = "CUSTOM SLICE SHA-256: \u2014";
+    hmacReport.textContent = "HMAC-SHA256 : \u2014\nHMAC-SHA512 : \u2014";
+    batchReport.textContent = "NO BATCH FILES PROCESSED YET.";
+
+    setProgress(null);
+    setStatus("SYSTEM WIPED", "");
+  });
+})();
+</script>
+</body>
+</html>

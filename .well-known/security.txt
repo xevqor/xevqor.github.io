@@ -1,0 +1,5 @@
+Contact: https://github.com/xevqor/xevqor.github.io/security/advisories/new
+Expires: 2027-11-30T23:59:59.000Z
+Preferred-Languages: en, id
+Canonical: https://xevqor.org/.well-known/security.txt
+Policy: https://xevqor.org/SECURITY.md

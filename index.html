@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EIAgJOrsO5fAOrPLwoo2LuhiV2zBvSkMwcK9OPlvqpY='; style-src 'self' 'sha256-d5C+aZL5Y5bMCgTz2GYlJD3nngqnNJsSO42pMZp5c5U='; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
+
+  <title>XEVQOR — Trust-No-One Client-Side Cryptography</title>
+  <meta name="keywords" content="XEVQOR, zero application backend, client side, open source cryptography, client-side cryptography, privacy tools, deterministic password generator, keypass, sha256 hash, forensic metadata sanitizer, exif remover, pdf metadata scrubber, serverless cipherlink dead-drops, x25519 hybrid link, dual-vault plausible deniability, aad ttl, aes-256-gcm, adaptive deflate-raw cipher, x25519 text vault, nano, dual-engine text steganography, stealth-zw, space-4way, nebula, chunked file encryption, dual-engine steganography, pre-eof container injection, 2d-dct image stego, stego, cryptographic rng, offline qr generator, reed-solomon, xevqor.github.io" />
+  <meta name="author" content="XEVQOR" />
+  <!-- Open Graph / Social Share -->
+  <!-- Structured Data (JSON-LD) untuk AI & Mesin Pencari -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "XEVQOR",
+    "alternateName": "XEVQOR Digital Systems",
+    "url": "https://xevqor.org",
+    "sameAs": [
+      "https://xevqor.github.io"
+    ],
+    "image": "https://xevqor.org/icon-512.png",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "All",
+    "isAccessibleForFree": true,
+    "browserRequirements": "Requires JavaScript and Web Crypto API. Executes locally in browser with no application backend.",
+    "description": "XEVQOR — Trust-No-One Client-Side Cryptography. A client-side, zero-application-backend open-source browser cryptography and privacy utility suite engineered with Web Crypto API (AES-256-GCM, PBKDF2-SHA256, SHA-256/512). Zero analytics, zero cookies, no backend storage, and publicly auditable source code at https://xevqor.github.io.",
+    "featureList": [
+      "Keypass (/keypass): Deterministic 4-slot credential generator deriving 28-character Alpha/Mixed passwords (PBKDF2-SHA256, 600k) plus a collapsible +X25519/PIN drawer for suite-compatible RFC 7748 X25519 keypairs (xqrpk1_/xqrsk1_) and unbiased 6-digit PINs (PBKDF2-SHA512, 1M).",
+      "Hash (/hash): 4 MB streaming cryptographic digest engine (SHA-256, SHA-512, SHA-384, SHA-1, HMAC, SRI), 2-file comparator, SHA256SUMS verifier, and read-only forensic X-Ray.",
+      "Scrub (/scrub): Client-side forensic metadata inspector and fail-closed sanitizer stripping EXIF, GPS, XMP, PDF /Info, Office docProps, and container telemetry across images, PDFs, Office archives, and media.",
+      "Cipherlink (/cipherlink/): Stateless client-side encrypted URL fragment (#) dead-drops (XC2) combining deflate-raw compression, PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, AAD-bound TTL, air-gapped QR, 30s clipboard wipe, and active browser address-bar scrubbing.",
+      "Nano (/nano): Adaptive deflate-raw & hybrid X25519 text cipher (XN2) with PBKDF2-SHA512 (1M), Dual-Vault (:S1/:S2) plausible deniability, compact/armored output, air-gapped QR, and zero-clipboard .txt export.",
+      "Nebula (/nebula): Dual-engine text steganography (WhatsApp-safe 3-bit dispersed zero-width STEALTH-ZW & zero-width-free 2-bit Unicode space modulation SPACE-4WAY) with PBKDF2-SHA512 (1M), native X25519 UKS, Dual-Vault (:S1/:S2), and Anti-Canary audit.",
+      "Encrypt (/encrypt): Streamed 10MB-chunked AES-256-GCM (.XQR XQR2 Envelope-AEAD) hybrid X25519 + passphrase file, folder, and text vault with PBKDF2-SHA512 (1.2M/3.0M rounds), HKDF-SHA512, optional HMAC-SHA512 keyfiles, Ed25519 Sealed Sender (xqrsig1_), Reed-Solomon RS(255,223) ECC, 4-slot keyring (outer/hidden RE-KEY SLOTS), O(1) RAM seek, 1MB-aligned hidden volume, anti-analysis padding, and Ephemeral RAM Sandbox.",
+      "Stego (/stego): Dual-engine steganography (XEVQOR88-V2) combining format-aware Pre-EOF structural container injection (PNG xqRv, JPEG APP12, PDF %XQR88:) and WhatsApp-surviving 1280px 2D-DCT+ECC image vaults with PBKDF2-SHA512 (1M), native X25519 (UKS), Dual-Vault (:S1/:S2), auto-scrubbing, and forensic carrier audit.",
+      "Dice (/dice): OS-level CSPRNG (window.crypto.getRandomValues) with rejection sampling 3D cryptographic dice generator with Big, Small, and Triple evaluation.",
+      "QR (/qr): Offline-first ISO/IEC 18004 QR Code generator with GF(256) Reed-Solomon error correction, customizable center logo overlay, and PNG/SVG export."
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- Favicon & PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="XEVQOR" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100dvh; width: 100%; overflow: hidden; }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #000;
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+    }
+
+    /* Screen-Reader & Search Crawler Semantic Layer */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Debu perak */
+    #dust { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+    /* Grain film */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.035;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 800px;
+      max-height: 100dvh;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .container::-webkit-scrollbar { display: none; }
+
+    /* Ambient super tipis */
+    .ambient {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      width: min(120vw, 1000px);
+      height: min(60vh, 420px);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        ellipse at center,
+        rgba(220, 225, 240, 0.055) 0%,
+        rgba(180, 190, 220, 0.02) 40%,
+        transparent 68%
+      );
+      filter: blur(50px);
+      pointer-events: none;
+      z-index: -2;
+      animation: ambientBreathe 12s ease-in-out infinite;
+    }
+
+    /* ── Wordmark ─────────────────────────────────────── */
+    .brand {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: clamp(0.04em, 0.8vw, 0.12em);
+      font-family: 'Cinzel', 'Didot', 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(2.2rem, 8vw, 6rem);
+      line-height: 1.05;
+      white-space: nowrap;
+      user-select: none;
+      padding: 0.1em 0;
+      margin-top: 2vh;
+    }
+
+    .brand::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 1.4em;
+      height: 1.2em;
+      transform: translate(-18%, -50%);
+      background: radial-gradient(
+        ellipse at center,
+        rgba(230, 235, 250, 0.16) 0%,
+        rgba(180, 190, 220, 0.05) 45%,
+        transparent 72%
+      );
+      filter: blur(26px);
+      pointer-events: none;
+      z-index: -1;
+      animation: xBreathe 8s ease-in-out infinite;
+    }
+
+    .l {
+      display: inline-block;
+      background-image: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #e8ebf2 20%,
+        #a8adb8 42%,
+        #5e6270 50%,
+        #a8adb8 58%,
+        #e8ebf2 80%,
+        #ffffff 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(18px);
+      animation: letterIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .l:nth-child(1) { animation-delay: 0.20s; }
+    .l:nth-child(2) { animation-delay: 0.28s; }
+    .l:nth-child(3) { animation-delay: 0.36s; }
+    .l:nth-child(4) { animation-delay: 0.44s; }
+    .l:nth-child(5) { animation-delay: 0.52s; }
+    .l:nth-child(6) { animation-delay: 0.60s; }
+
+    .l--x {
+      font-size: 1.2em;
+      line-height: 0.92;
+      background-image: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #f5f7fc 18%,
+        #c4c9d4 42%,
+        #6a6e7c 50%,
+        #c4c9d4 58%,
+        #f5f7fc 82%,
+        #ffffff 100%
+      );
+    }
+
+    .l--q {
+      font-size: 1.08em;
+      line-height: 0.92;
+    }
+
+    .shimmer {
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: -20%;
+      width: 140px;
+      background: linear-gradient(
+        105deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 75%
+      );
+      filter: blur(10px);
+      mix-blend-mode: overlay;
+      opacity: 0;
+      pointer-events: none;
+      animation: shimmerPass 1.8s cubic-bezier(0.4, 0, 0.6, 1) 2.4s 1 forwards;
+    }
+
+    .divider {
+      width: min(50%, 340px);
+      height: 1px;
+      margin: clamp(15px, 2.5vw, 25px) 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(220, 225, 240, 0.06) 18%,
+        rgba(220, 225, 240, 0.55) 50%,
+        rgba(220, 225, 240, 0.06) 82%,
+        transparent 100%
+      );
+      animation: lineIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1s both;
+      transform-origin: center;
+    }
+
+    .tagline {
+      font-size: clamp(0.52rem, 1.3vw, 0.74rem);
+      font-weight: 300;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      text-transform: uppercase;
+      color: #7a7c82;
+      user-select: none;
+      white-space: nowrap;
+      line-height: 1.5;
+      animation: taglineIn 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1.4s both;
+    }
+
+    /* ── 3D TOOLS GRID ─────────────────────────────────── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: clamp(20px, 4vh, 40px);
+      width: min(100%, 340px);
+      opacity: 0;
+      animation: fadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 2s forwards;
+    }
+
+    @media (min-width: 650px) {
+      .tools-grid {
+        grid-template-columns: repeat(3, 1fr);
+        width: min(100%, 600px);
+        gap: 16px;
+      }
+    }
+
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2vh, 16px) 0;
+      background: #121214;
+      color: #9ea3af;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: clamp(0.65rem, 2vw, 0.75rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.06),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.9),
+        0 4px 10px rgba(0, 0, 0, 0.7);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (hover: hover) {
+      .tool-btn:hover {
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.08),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.9),
+          0 6px 15px rgba(0, 0, 0, 0.8),
+          0 0 20px rgba(200, 210, 230, 0.08);
+      }
+    }
+
+    .tool-btn:active {
+      transform: translateY(1px);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.9),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.02),
+        0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ── DONATE & AUDIT SECTION ───────────────────────── */
+    .donate-section {
+      margin-top: clamp(24px, 4vh, 40px);
+      width: min(100%, 340px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      animation: fadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 2.2s forwards;
+      padding-bottom: 2rem;
+    }
+
+    @media (min-width: 650px) {
+      .donate-section { width: min(100%, 600px); }
+    }
+
+    .donate-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 1.1rem;
+      background: transparent;
+      border: 1px solid rgba(220, 225, 240, 0.3);
+      color: #e8ebf2;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.3s;
+      box-shadow: inset 0 0 20px rgba(220, 225, 240, 0.05);
+    }
+
+    .donate-btn:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: #ffffff;
+      box-shadow: 0 0 20px rgba(220, 225, 240, 0.15), inset 0 0 10px rgba(220, 225, 240, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .disclaimer {
+      margin-top: 1.5rem;
+      font-size: clamp(0.45rem, 1.2vw, 0.55rem);
+      color: #555;
+      text-align: center;
+      letter-spacing: 1px;
+      line-height: 1.7;
+      text-transform: uppercase;
+      font-weight: 500;
+      padding: 0 10px;
+    }
+
+    .audit-link {
+      color: #8c929e;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(220, 225, 240, 0.25);
+      padding-bottom: 1px;
+      transition: all 0.25s ease;
+    }
+
+    .audit-link:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    /* ── MODAL CRYPTO ─────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #0a0a0c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', 'Didot', 'Bodoni MT', Georgia, serif;
+      font-size: 1.2rem;
+      color: #fff;
+      letter-spacing: 2px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: #888;
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .close-btn:hover { color: #fff; }
+
+    .crypto-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+
+    .crypto-tabs::-webkit-scrollbar { display: none; }
+
+    .crypto-tab {
+      background: transparent;
+      border: 1px solid #333;
+      color: #888;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+
+    .crypto-tab.active {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #fff;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .qr-container {
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-container svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .address-box {
+      background: #000;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .address-text {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      color: #b8c7d9;
+      word-break: break-all;
+      text-align: center;
+    }
+
+    .copy-btn {
+      background: #222;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.65rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: #333;
+      border-color: #fff;
+    }
+
+    /* ── Keyframes ─────────────────────────────────────── */
+    @keyframes letterIn {
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    @keyframes shimmerPass {
+      0%   { left: -20%; opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+
+    @keyframes xBreathe {
+      0%, 100% { opacity: 0.55; transform: translate(-18%, -50%) scale(1); }
+      50%      { opacity: 1;    transform: translate(-18%, -50%) scale(1.08); }
+    }
+
+    @keyframes ambientBreathe {
+      0%, 100% { opacity: 0.7; }
+      50%      { opacity: 1; }
+    }
+
+    @keyframes lineIn {
+      from { opacity: 0; transform: scaleX(0.1); }
+      to   { opacity: 1; transform: scaleX(1); }
+    }
+
+    @keyframes taglineIn {
+      from { opacity: 0; letter-spacing: 0.55em; filter: blur(4px); }
+      to   { opacity: 1; letter-spacing: 0.34em; filter: blur(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+      }
+      .l { opacity: 1; filter: none; transform: none; }
+      .tagline { letter-spacing: 0.34em; opacity: 1; }
+      .tools-grid, .donate-section { opacity: 1; transform: none; }
+    }
+  .manual-pill{margin-top:12px;padding:8px 18px;border:1px solid rgba(220,225,240,0.16);border-radius:999px;color:#9ea3af;text-decoration:none;font-size:0.62rem;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;transition:all 0.25s ease}</style>
+<!-- XEVQOR-SEO-START -->
+<meta name="description" content="XEVQOR (xevqor.org) is a 100% client-side, zero-backend cryptographic and digital forensics Progressive Web App suite featuring 10 offline-capable modules: KEYPASS, HASH, CIPHERLINK, NANO, NEBULA, ENCRYPT, STEGO, DICE, QR, and SCRUB.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<link rel="canonical" href="https://xevqor.org/">
+<link rel="alternate" type="text/plain" title="LLM Context Summary" href="https://xevqor.org/llms.txt">
+<link rel="alternate" type="text/plain" title="LLM Full Technical Documentation" href="https://xevqor.org/llms-full.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XEVQOR">
+<meta property="og:title" content="XEVQOR — Trust-No-One Client-Side Cryptography">
+<meta property="og:description" content="XEVQOR (xevqor.org) is a 100% client-side, zero-backend cryptographic and digital forensics Progressive Web App suite featuring 10 offline-capable modules: KEYPASS, HASH, CIPHERLINK, NANO, NEBULA, ENCRYPT, STEGO, DICE, QR, and SCRUB.">
+<meta property="og:url" content="https://xevqor.org/">
+<meta property="og:image" content="https://xevqor.org/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XEVQOR — Trust-No-One Client-Side Cryptography">
+<meta name="twitter:description" content="XEVQOR (xevqor.org) is a 100% client-side, zero-backend cryptographic and digital forensics Progressive Web App suite featuring 10 offline-capable modules: KEYPASS, HASH, CIPHERLINK, NANO, NEBULA, ENCRYPT, STEGO, DICE, QR, and SCRUB.">
+<meta name="twitter:image" content="https://xevqor.org/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://xevqor.org/#website",
+      "url": "https://xevqor.org/",
+      "name": "XEVQOR",
+      "alternateName": [
+        "XEVQOR Cryptographic Suite",
+        "XEVQOR Forensics"
+      ],
+      "description": "XEVQOR (xevqor.org) is a 100% client-side, zero-backend cryptographic and digital forensics Progressive Web App suite featuring 10 offline-capable modules: KEYPASS, HASH, CIPHERLINK, NANO, NEBULA, ENCRYPT, STEGO, DICE, QR, and SCRUB.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://xevqor.org/#organization",
+      "name": "XEVQOR",
+      "url": "https://xevqor.org/",
+      "logo": "https://xevqor.org/icon-512.png"
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://xevqor.org/#suite-modules",
+      "name": "XEVQOR Client-Side Security & Forensic Modules",
+      "numberOfItems": 10,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "url": "https://xevqor.org/keypass/",
+          "name": "XEVQOR // KEYPASS",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // KEYPASS",
+            "url": "https://xevqor.org/keypass/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Cryptographic Key & Password Derivation",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Stateless, zero-backend deterministic password and cryptographic key generator running 100% in browser memory with Web Crypto API and strict CSP isolation.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "url": "https://xevqor.org/hash/",
+          "name": "XEVQOR // HASH",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // HASH",
+            "url": "https://xevqor.org/hash/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Cryptographic Integrity & Digest Verification",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Browser-native cryptographic digest calculator and file or text checksum verifier supporting SHA-256, SHA-512, and legacy SHA-1 completely offline.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "url": "https://xevqor.org/cipherlink/",
+          "name": "XEVQOR // CIPHERLINK",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // CIPHERLINK",
+            "url": "https://xevqor.org/cipherlink/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Zero-Knowledge Encrypted Secret Sharing",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Create self-contained XC2 encrypted URL-fragment (#) links with deflate-raw, PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid lock, Dual-Vault (:S1/:S2) plausible deniability, AAD-bound TTL, air-gapped QR, and active address-bar scrubbing.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "url": "https://xevqor.org/nano/",
+          "name": "XEVQOR // NANO",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // NANO",
+            "url": "https://xevqor.org/nano/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Client-Side Adaptive Text Compression & Hybrid Encryption",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Client-side adaptive deflate-raw compression and authenticated encryption (XN2) with PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, air-gapped QR, and .txt export.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "url": "https://xevqor.org/nebula/",
+          "name": "XEVQOR // NEBULA",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // NEBULA",
+            "url": "https://xevqor.org/nebula/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Zero-Width Unicode Text Steganography",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Conceal AES-256-GCM encrypted secret messages inside ordinary cover text using invisible zero-width Unicode characters (U+200B and U+200C) in browser memory.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "url": "https://xevqor.org/encrypt/",
+          "name": "XEVQOR // ENCRYPT",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // ENCRYPT",
+            "url": "https://xevqor.org/encrypt/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Authenticated Symmetric Cryptography",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Streamed 10MB-chunked AES-256-GCM (.XQR XQR2 Envelope-AEAD) hybrid X25519 + passphrase browser file, folder, and text encryption vault with PBKDF2-SHA512 (1.2M/3.0M rounds), HKDF-SHA512, optional keyfiles, Ed25519 Sealed Sender (xqrsig1_), Reed-Solomon RS(255,223) ECC, 4-slot keyring, O(1) RAM seek, 1MB-aligned hidden volume, and Ephemeral RAM Sandbox via native Web Crypto API.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "url": "https://xevqor.org/stego/",
+          "name": "XEVQOR // STEGO",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // STEGO",
+            "url": "https://xevqor.org/stego/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Digital Steganography & Covert Embedding",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Dual-engine client-side steganography (XEVQOR88-V2) uniting format-aware Pre-EOF structural container injection (PNG xqRv, JPEG APP12, PDF %XQR88:, raw tail) and WhatsApp-surviving 1280px 2D-DCT + Hamming(7,4) ECC image vaults with PBKDF2-SHA512 (1M), native X25519 (UKS), Dual-Vault plausible deniability (:S1/:S2), pre-injection metadata scrubbing, and forensic carrier audit.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "url": "https://xevqor.org/dice/",
+          "name": "XEVQOR // DICE",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // DICE",
+            "url": "https://xevqor.org/dice/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "CSPRNG 3D Cryptographic Dice & Entropy",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Simulate 3D cryptographic dice rolls powered by OS-level CSPRNG (crypto.getRandomValues) with unbiased rejection sampling, Shannon entropy metrics, and roll evaluation offline.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "url": "https://xevqor.org/qr/",
+          "name": "XEVQOR // QR",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // QR",
+            "url": "https://xevqor.org/qr/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Air-Gapped QR Matrix Encoding",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Generate crisp, high-error-correction QR codes for URLs, cryptographic keys, and offline air-gapped transfers without leaking inputs to third-party APIs.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "url": "https://xevqor.org/scrub/",
+          "name": "XEVQOR // SCRUB",
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "XEVQOR // SCRUB",
+            "url": "https://xevqor.org/scrub/",
+            "applicationCategory": "SecurityApplication",
+            "applicationSubCategory": "Binary Forensic Metadata Sanitization",
+            "operatingSystem": "Any (Web Browser / Offline PWA)",
+            "description": "Fail-closed binary parser and lossless metadata sanitizer for JPEG, PNG/APNG, PDF, ZIP/Office/ODF, MP4/MOV/M4A, and MP3 with independent post-scrub forensic verification.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- XEVQOR-SEO-END -->
+</head>
+<body>
+  <canvas id="dust"></canvas>
+  <div class="grain"></div>
+
+  <!-- Modal Donasi Crypto -->
+  <div class="modal-overlay" id="donateModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">SUPPORT XEVQOR</div>
+        <button class="close-btn" data-click="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="crypto-tabs" id="cryptoTabs"></div>
+      <div class="qr-container" id="qrContainer" aria-label="Crypto Wallet QR Code"></div>
+      <div class="address-box">
+        <div class="address-text" id="addressText">Loading...</div>
+        <button class="copy-btn" id="copyBtn" data-click="copyAddress()">COPY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konten Utama -->
+  <main class="container">
+    <div class="ambient"></div>
+
+    <h1 class="brand" aria-label="XEVQOR">
+      <span class="l l--x">X</span>
+      <span class="l">E</span>
+      <span class="l">V</span>
+      <span class="l l--q">Q</span>
+      <span class="l">O</span>
+      <span class="l">R</span>
+      <span class="shimmer"></span>
+    </h1>
+
+    <div class="divider"></div>
+    <p class="tagline">Trust-No-One Client-Side Cryptography</p>
+
+    <nav class="tools-grid" aria-label="XEVQOR Utilities">
+      <a href="/keypass" class="tool-btn">/KEYPASS</a>
+      <a href="/hash" class="tool-btn">/HASH</a>
+      <a href="/scrub" class="tool-btn">/SCRUB</a>
+      <a href="/cipherlink/" class="tool-btn">/CIPHERLINK</a>
+      <a href="/nano" class="tool-btn">/NANO</a>
+      <a href="/nebula" class="tool-btn">/NEBULA</a>
+      <a href="/encrypt" class="tool-btn">/ENCRYPT</a>
+      <a href="/stego" class="tool-btn">/STEGO</a>
+      <a href="/dice" class="tool-btn">/DICE</a>
+      <a href="/qr" class="tool-btn">/QR</a>
+    </nav>
+
+    <div class="donate-section">
+      <button class="donate-btn" data-click="openModal()">💎 SUPPORT XEVQOR</button>
+      <a href="https://info.xevqor.org/" target="_blank" rel="noopener noreferrer" class="manual-pill">TECHNICAL MANUAL // INFO &nearr;</a>
+
+      <p class="disclaimer">
+        Client-Side Cryptographic Suite. Zero-Server Client-Side Architecture.<br />
+        Zero tracking, zero data collection. Every process runs locally in your browser.<br />
+        What you do here, stays here.<br /><br />
+        100% Open-Source &amp; Verifiable. Audit the full source code at
+        <a href="https://github.com/xevqor/xevqor.github.io" target="_blank" rel="noopener noreferrer" class="audit-link">github.com/xevqor/xevqor.github.io</a>
+      </p>
+    </div>
+
+    <!-- Semantic Architecture Summary for Screen Readers & AI Search Parsers -->
+    <section class="sr-only" aria-label="XEVQOR Client-Side Zero-Backend Cryptography Architecture">
+      <h2>XEVQOR — Client-Side, Zero-Application-Backend Open-Source Cryptography Suite</h2>
+      <p>
+        XEVQOR (xevqor.org) is an independent, client-side digital security platform engineered on the native browser Web Crypto API. All cryptographic key derivations, symmetric ciphers, binary stream chunks, steganographic carriers, and entropy calculations execute locally in browser memory with no application backend, no analytics scripts, zero cookies, and zero third-party data collection. All client-side source code running on xevqor.org is open-source, deterministic, and publicly auditable at https://xevqor.github.io.
+      </p>
+      <ul>
+        <li><strong>Keypass (/keypass):</strong> Deterministic 4-slot credential engine deriving 28-character Alpha/Mixed passwords (<code>PBKDF2-SHA256</code>, 600k) plus a collapsible <code>+X25519/PIN</code> drawer for suite-compatible RFC 7748 <code>X25519</code> keypairs (<code>xqrpk1_</code>/<code>xqrsk1_</code>) and unbiased 6-digit PINs (<code>PBKDF2-SHA512</code>, 1M) locally in RAM.</li>
+        <li><strong>Hash (/hash):</strong> 4 MB streaming cryptographic digest engine (SHA-256, SHA-512, SHA-384, SHA-1, HMAC, SRI), 2-file bit-exact comparator, SHA256SUMS.txt verifier, and read-only forensic X-Ray directly in browser memory.</li>
+        <li><strong>Scrub (/scrub):</strong> Client-side forensic metadata inspector and fail-closed sanitizer for JPEG, PNG/APNG, WebP, PDF, DOCX/XLSX/PPTX/ODF, ZIP, MP4/MOV/M4A, and MP3.</li>
+        <li><strong>Cipherlink (/cipherlink/):</strong> Stateless client-side encrypted URL-fragment (#) engine (XC2) combining deflate-raw compression, PBKDF2-SHA512 (1M), native X25519 UKS, Hybrid mode, Dual-Vault (:S1/:S2) plausible deniability, AAD-bound TTL, air-gapped QR, 30s clipboard auto-wipe, and active address-bar scrubbing upon decryption.</li>
+        <li><strong>Nano (/nano):</strong> Adaptive <code>deflate-raw</code> / <code>RAW-OPT</code> text cipher (<code>XN2</code>) with <code>PBKDF2-SHA512</code> (1M), native <code>X25519</code> UKS, <code>HYBRID</code> mode, Dual-Vault (<code>:S1/:S2</code>) plausible deniability, <code>COMPACT</code>/<code>ARMORED</code> output, air-gapped QR, and zero-clipboard <code>.txt</code> export.</li>
+        <li><strong>Nebula (/nebula):</strong> Dual-engine text steganography featuring WhatsApp-safe 3-bit dispersed zero-width (<code>STEALTH-ZW</code>) and zero-width-free 2-bit Unicode space modulation (<code>SPACE-4WAY</code>) over <code>X2</code> binary packets with <code>PBKDF2-SHA512</code> (1M), native <code>X25519</code> UKS, Dual-Vault (<code>:S1/:S2</code>), and Anti-Canary audit.</li>
+        <li><strong>Encrypt (/encrypt):</strong> Streamed 10MB-chunked AES-256-GCM (.XQR XQR2 Envelope-AEAD) hybrid X25519 + passphrase file, folder, and text vault featuring a CRC-32 48B header, 368B Ed25519 Sealed Sender (xqrsig1_), Reed-Solomon RS(255,223) ECC, 4-slot keyring (outer/hidden RE-KEY SLOTS), 16,412B encrypted manifest (DEFLATE-RAW &lt; 64 MB), PBKDF2-SHA512 (1.2M/3.0M rounds), HKDF-SHA512, optional HMAC-SHA512 keyfiles, O(1) RAM View/Seek, 1MB-aligned hidden volume, bucket padding, .sha256.txt receipts, and an Ephemeral RAM Sandbox.</li>
+        <li><strong>Stego (/stego):</strong> Dual-engine steganography (<code>XEVQOR88-V2</code>) uniting format-aware Pre-EOF structural container injection (<code>xqRv</code>, <code>APP12</code>, <code>%XQR88:</code>) and WhatsApp-surviving <code>1280px</code> <code>2D-DCT + Hamming(7,4)</code> image vaults with <code>X25519</code>, Dual-Vault (<code>:S1/:S2</code>), auto-scrubbing, and carrier audit.</li>
+        <li><strong>Dice (/dice):</strong> OS-level Cryptographically Secure Pseudo-Random Number Generator (window.crypto.getRandomValues) with rejection sampling 3D dice simulator for Big, Small, and Triple outcomes.</li>
+        <li><strong>QR (/qr):</strong> Offline-first ISO/IEC 18004 QR Code generator with GF(256) Reed-Solomon error correction (L/M/Q/H), customizable center logo overlay with SVG clip-path, real-time scannability audit, and PNG/SVG export.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    // ================= OFFLINE CLIENT-SIDE QR SVG GENERATOR =================
+    const OfflineQR = (() => {
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const mul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+      function rsEncode(data, ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= mul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const c = res[i];
+          if (c !== 0) {
+            for (let j = 1; j < poly.length; j++) res[i + j] ^= mul(poly[j], c);
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Single-block versions 1-5 (Error Correction Level L)
+      const SPECS = [
+        null,
+        { cap: 17, data: 19, ec: 7, align: [] },
+        { cap: 32, data: 34, ec: 10, align: [6, 18] },
+        { cap: 53, data: 55, ec: 15, align: [6, 22] },
+        { cap: 78, data: 80, ec: 20, align: [6, 26] },
+        { cap: 106, data: 108, ec: 26, align: [6, 30] }
+      ];
+
+      function formatBits(mask) {
+        const d = (1 << 3) | mask;
+        let rem = d << 10;
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+        }
+        return ((d << 10) | rem) ^ 0x5412;
+      }
+
+      function applyFormat(grid, size, mask) {
+        const bits = formatBits(mask);
+        const c1 = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        for (let i = 0; i < 15; i++) {
+          const v = (bits >> (14 - i)) & 1;
+          grid[c1[i][0]][c1[i][1]] = v;
+          if (i < 7) grid[size - 1 - i][8] = v;
+          else grid[8][size - 15 + i] = v;
+        }
+      }
+
+      function maskCond(m, r, c) {
+        switch (m) {
+          case 0: return ((r + c) & 1) === 0;
+          case 1: return (r & 1) === 0;
+          case 2: return (c % 3) === 0;
+          case 3: return ((r + c) % 3) === 0;
+          case 4: return (((r >> 1) + Math.floor(c / 3)) & 1) === 0;
+          case 5: return ((r * c) & 1) + ((r * c) % 3) === 0;
+          case 6: return ((((r * c) & 1) + ((r * c) % 3)) & 1) === 0;
+          default: return ((((r + c) & 1) + ((r * c) % 3)) & 1) === 0;
+        }
+      }
+
+      function score(grid, size) {
+        let pen = 0, dark = 0;
+        for (let r = 0; r < size; r++) {
+          let runR = 1, runC = 1;
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c]) dark++;
+            if (c > 0) {
+              if (grid[r][c] === grid[r][c - 1]) {
+                runR++;
+                if (runR === 5) pen += 3;
+                else if (runR > 5) pen += 1;
+              } else runR = 1;
+              if (grid[c][r] === grid[c - 1][r]) {
+                runC++;
+                if (runC === 5) pen += 3;
+                else if (runC > 5) pen += 1;
+              } else runC = 1;
+            }
+            if (r < size - 1 && c < size - 1) {
+              const v = grid[r][c];
+              if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) pen += 3;
+            }
+          }
+        }
+        pen += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+        return pen;
+      }
+
+      function toSVG(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        while (ver < SPECS.length && bytes.length > SPECS[ver].cap) ver++;
+        const spec = SPECS[ver];
+
+        // Build byte-mode bitstream
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        const maxBits = spec.data * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length & 7) bits.push(0);
+
+        const data = new Uint8Array(spec.data);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          data[i] = b;
+        }
+        const pads = [0xec, 0x11];
+        for (let i = bits.length / 8, p = 0; i < spec.data; i++, p ^= 1) data[i] = pads[p];
+
+        const ec = rsEncode(data, spec.ec);
+        const codewords = new Uint8Array(data.length + ec.length);
+        codewords.set(data);
+        codewords.set(ec, data.length);
+
+        const size = 17 + 4 * ver;
+        const base = Array.from({ length: size }, () => new Uint8Array(size));
+        const func = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, v) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            base[r][c] = v;
+            func[r][c] = 1;
+          }
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFunc(r0 + dr, c0 + dc, on ? 1 : 0);
+            }
+          }
+        };
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        if (spec.align.length) {
+          const last = spec.align[spec.align.length - 1];
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+              setFunc(last + dr, last + dc, on ? 1 : 0);
+            }
+          }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, (i & 1) === 0 ? 1 : 0);
+          setFunc(i, 6, (i & 1) === 0 ? 1 : 0);
+        }
+        setFunc(size - 8, 8, 1);
+
+        // Reserve format info cells
+        for (let i = 0; i <= 8; i++) {
+          if (!func[8][i]) func[8][i] = 1;
+          if (!func[i][8]) func[i][8] = 1;
+        }
+        for (let i = 0; i < 8; i++) func[8][size - 1 - i] = 1;
+        for (let i = 0; i < 7; i++) func[size - 1 - i][8] = 1;
+
+        let bestGrid = null, bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const g = base.map(row => new Uint8Array(row));
+          let bitIdx = 0, right = size - 1, up = true;
+          while (right >= 1) {
+            if (right === 6) right--;
+            for (let i = 0; i < size; i++) {
+              const r = up ? size - 1 - i : i;
+              for (let dx = 0; dx < 2; dx++) {
+                const c = right - dx;
+                if (!func[r][c]) {
+                  let bit = 0;
+                  if (bitIdx < codewords.length * 8) {
+                    bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                    bitIdx++;
+                  }
+                  g[r][c] = maskCond(m, r, c) ? (bit ^ 1) : bit;
+                }
+              }
+            }
+            right -= 2;
+            up = !up;
+          }
+          applyFormat(g, size, m);
+          const s = score(g, size);
+          if (s < bestScore) { bestScore = s; bestGrid = g; }
+        }
+
+        let d = '';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (bestGrid[r][c]) d += `M${c} ${r}h1v1h-1z`;
+          }
+        }
+        const vb = `-4 -4 ${size + 8} ${size + 8}`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="100%" height="100%" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${size + 8}" height="${size + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+      }
+
+      return { toSVG };
+    })();
+
+    // ================= CRYPTO DATA =================
+    const cryptoData = [
+      { id: 'BTC', name: 'BTC', address: 'bc1qt9jjc2za9k9ms3ll2k5yv4285ptygv5jmd2s98' },
+      { id: 'ETH', name: 'ETH', address: '0x4b9C973acA4135cFB86558Cc5d60D748612fa312' },
+      { id: 'ARBITRUM', name: 'ARB', address: '0x4b9C973acA4135cFB86558Cc5d60D748612fa312' },
+      { id: 'BASE', name: 'BASE', address: '0x4b9C973acA4135cFB86558Cc5d60D748612fa312' },
+      { id: 'BNB', name: 'BNB', address: '0x4b9C973acA4135cFB86558Cc5d60D748612fa312' },
+      { id: 'SOL', name: 'SOL', address: 'FV46cv542kLrF6mYwfhjD6s7RDRz2FcyL6FquzwWLYVG' },
+      { id: 'TRON', name: 'TRX', address: 'TGSwSebkuKSqWTae1D8jpX2LRbZMHi3DnF' }
+    ];
+
+    let currentCrypto = cryptoData[0];
+
+    // ================= MODAL LOGIC =================
+    const modal = document.getElementById('donateModal');
+    const tabsContainer = document.getElementById('cryptoTabs');
+    const addressText = document.getElementById('addressText');
+    const qrContainer = document.getElementById('qrContainer');
+    const copyBtn = document.getElementById('copyBtn');
+
+    function openModal() {
+      modal.classList.add('active');
+      renderTabs();
+      selectCrypto(currentCrypto);
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+
+    function renderTabs() {
+      tabsContainer.innerHTML = '';
+      cryptoData.forEach(coin => {
+        const btn = document.createElement('button');
+        btn.className = `crypto-tab ${coin.id === currentCrypto.id ? 'active' : ''}`;
+        btn.innerText = coin.name;
+        btn.onclick = () => selectCrypto(coin);
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    function selectCrypto(coin) {
+      currentCrypto = coin;
+      Array.from(tabsContainer.children).forEach((btn, index) => {
+        if (cryptoData[index].id === coin.id) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      addressText.innerText = coin.address;
+      qrContainer.innerHTML = OfflineQR.toSVG(coin.address);
+      copyBtn.innerText = 'COPY';
+      copyBtn.style.color = '#fff';
+    }
+
+    function copyAddress() {
+      const text = currentCrypto.address;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.innerText = 'COPIED!';
+          copyBtn.style.color = '#4dff88';
+          setTimeout(() => {
+            copyBtn.innerText = 'COPY';
+            copyBtn.style.color = '#fff';
+          }, 2000);
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        copyBtn.innerText = 'COPIED!';
+        copyBtn.style.color = '#4dff88';
+        setTimeout(() => {
+          copyBtn.innerText = 'COPY';
+          copyBtn.style.color = '#fff';
+        }, 2000);
+      } catch (err) {
+        copyBtn.innerText = 'FAILED';
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ================= DUST PARTICLES =================
+    (() => {
+      const canvas = document.getElementById('dust');
+      const ctx = canvas.getContext('2d');
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      let W = 0, H = 0;
+      const motes = [];
+
+      const SPRITE = (() => {
+        const S = 48;
+        const c = document.createElement('canvas');
+        c.width = c.height = S;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+        grad.addColorStop(0.00, 'rgba(255, 255, 255, 0.95)');
+        grad.addColorStop(0.18, 'rgba(220, 225, 240, 0.5)');
+        grad.addColorStop(0.45, 'rgba(200, 210, 230, 0.16)');
+        grad.addColorStop(1.00, 'rgba(200, 210, 230, 0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, S, S);
+        return c;
+      })();
+
+      class Mote {
+        constructor(init) { this.reset(init); }
+        reset(init) {
+          this.x = Math.random() * W;
+          this.y = init ? Math.random() * H : H + 16;
+          this.r = 0.35 + Math.random() * 1.0;
+          this.vy = -(0.04 + Math.random() * 0.16);
+          this.vx = (Math.random() - 0.5) * 0.07;
+          this.base = 0.03 + Math.random() * 0.24;
+          this.ph = Math.random() * Math.PI * 2;
+          this.sp = 0.007 + Math.random() * 0.014;
+        }
+        step() {
+          this.ph += this.sp;
+          this.y += this.vy;
+          this.x += this.vx + Math.sin(this.ph) * 0.05;
+          if (this.y < -16) this.reset(false);
+          if (this.x < -16) this.x = W + 16;
+          if (this.x > W + 16) this.x = -16;
+        }
+        draw() {
+          const a = this.base * (0.4 + 0.6 * Math.sin(this.ph));
+          if (a <= 0.002) return;
+          ctx.globalAlpha = a;
+          const s = this.r * 8;
+          ctx.drawImage(SPRITE, this.x - s / 2, this.y - s / 2, s, s);
+        }
+      }
+
+      const target = () => Math.max(14, Math.min(40, Math.round((W * H) / 36000)));
+
+      function sync() {
+        const t = target();
+        while (motes.length < t) motes.push(new Mote(true));
+        while (motes.length > t) motes.pop();
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        sync();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < motes.length; i++) {
+          motes[i].step();
+          motes[i].draw();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      }
+
+      let rt;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(resize, 140);
+      });
+
+      resize();
+      loop();
+    })();
+
+    // ================= PWA SERVICE WORKER =================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  
+(function(){function run(el,code,ev){if(!code)return;if(code==="location.reload()"){location.reload();return;}if(code==="if(event.target===this)hideModal()"){if(ev.target===el){if(window.hideModal)window.hideModal();}return;}var m=code.match(/^([a-zA-Z0-9_]+)\((.*)\)$/);if(!m)return;if(typeof window[m[1]]!=="function")return;var raw=m[2].trim(),args=[];if(raw.length){var parts=raw.split(",");for(var j=0;j<parts.length;j++){var p=parts[j].trim();if(p==="this")args.push(el);else if(/^'.*'$/.test(p))args.push(p.slice(1,-1));else if(/^-?\d+(\.\d+)?$/.test(p))args.push(Number(p));}}window[m[1]].apply(el,args);}document.addEventListener("click",function(e){var t=e.target.closest("[data-click]");if(t)run(t,t.getAttribute("data-click"),e);});document.addEventListener("change",function(e){var t=e.target.closest("[data-change]");if(t)run(t,t.getAttribute("data-change"),e);});})();
+</script>
+</body>
+</html>

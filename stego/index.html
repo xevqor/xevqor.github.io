@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>XEVQOR // STEGO — Dual-Engine Pre-EOF &amp; WA-DCT Steganography</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-B5Z3ZGN+wYiEYhtdH96ktY+WKAhuDfnxDhP7fEsHjSY='; style-src 'self' 'sha256-Zh1bscudda7i4noPw5nx5WzJCsDuBZx4yY86YfASZJQ='; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+<meta name="referrer" content="no-referrer" />
+<style>
+:root{--platinum:#e8ebf2;--platinum-glow:rgba(220,225,240,.15);--silver:#8a8c92;--ice:#fff;--bg:#000;--card:#050505;--alert:#ff4d4d;--ok:#4dff88;--input-bg:#000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;color:#f5f5f7;padding:14px;position:relative}
+body::before{content:"";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,650px);height:min(90vh,700px);background:radial-gradient(ellipse at center,rgba(220,225,240,.05) 0%,transparent 70%);filter:blur(50px);z-index:0;pointer-events:none}
+.vault{width:100%;max-width:620px;max-height:92dvh;background:var(--card);padding:1.6rem;border-radius:1.5rem;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);display:flex;flex-direction:column;position:relative;overflow-y:auto;scrollbar-width:none;z-index:1}
+.vault::-webkit-scrollbar{display:none}
+.header-ambient{width:100%;height:1px;margin-bottom:1rem;background:linear-gradient(90deg,transparent,var(--platinum),transparent)}
+h1{margin:0;font-family:'Cinzel',Georgia,serif;font-weight:500;font-size:1.75rem;letter-spacing:5px;background:linear-gradient(180deg,#fff 0%,#a8adb8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-align:center;text-transform:uppercase}
+#xevqorClock{text-align:center;font-size:.55rem;color:var(--silver);letter-spacing:3px;margin-top:6px;text-transform:uppercase}
+#xqrNote{font-size:.66rem;color:var(--silver);text-align:center;margin-top:8px;line-height:1.45;opacity:.82}
+.mode-switch{display:flex;gap:8px;margin:1.2rem 0}
+.mode-btn{flex:1;padding:.8rem;background:transparent;color:var(--silver);border:1px solid #333;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;font-size:.62rem;transition:.25s;border-radius:2rem;font-weight:600}
+.mode-btn.active{border-color:var(--platinum);color:var(--platinum);box-shadow:0 0 18px rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.section{margin-bottom:.9rem;padding:1rem;border:1px solid #222;background:var(--input-bg);border-radius:1rem}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.label{font-size:.58rem;color:var(--platinum);text-transform:uppercase;letter-spacing:2px;font-weight:600;display:block;margin-bottom:8px}
+.sec-head .label{margin-bottom:0}
+.adv-toggle{background:transparent;border:1px solid #333;color:var(--silver);font-size:.55rem;letter-spacing:1.5px;padding:4px 10px;border-radius:1rem;cursor:pointer;text-transform:uppercase;transition:.2s}
+.adv-toggle:hover,.adv-toggle.open{border-color:var(--platinum);color:var(--platinum)}
+.file-wrapper{position:relative;overflow:hidden;width:100%}
+.btn-file{border:1px dashed rgba(255,255,255,.22);color:var(--silver);background:transparent;padding:.9rem;border-radius:1rem;font-size:.63rem;display:block;text-align:center;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:.25s}
+.btn-file:hover{border-color:var(--platinum);color:var(--platinum);box-shadow:0 0 15px var(--platinum-glow)}
+.file-wrapper input[type=file]{position:absolute;left:0;top:0;opacity:0;width:100%;height:100%;cursor:pointer}
+input[type="password"],input[type="text"],textarea,select{width:100%;background:var(--input-bg);color:var(--ice);border:1px solid #222;padding:.85rem;font-family:inherit;outline:none;border-radius:.9rem;font-size:.82rem;transition:.25s}
+input:focus,textarea:focus,select:focus{border-color:var(--platinum);box-shadow:0 0 18px var(--platinum-glow)}
+textarea{height:76px;resize:vertical}
+textarea::placeholder,input::placeholder{color:#444;font-weight:300;letter-spacing:1px}
+.pass-wrapper{position:relative;width:100%}
+input.pass-input{text-align:center;letter-spacing:3px;padding-right:38px}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--silver);cursor:pointer;font-size:.95rem;opacity:.6}
+.eye-btn:hover{opacity:1;color:var(--platinum)}
+.adv-drawer{margin-top:10px;padding:12px;border:1px solid #1d1d20;border-radius:.9rem;background:#08080a;display:flex;flex-direction:column;gap:10px}
+.adv-row{display:flex;flex-direction:column;gap:5px}
+.sub-lbl{font-size:.54rem;color:var(--silver);letter-spacing:1.5px;text-transform:uppercase}
+.chk-row{display:flex;align-items:center;gap:8px;font-size:.6rem;color:var(--silver);cursor:pointer;letter-spacing:.5px}
+.chk-row input{width:auto;accent-color:var(--platinum)}
+.mini-btn{padding:6px 10px;background:transparent;border:1px solid #333;color:var(--platinum);border-radius:.8rem;font-size:.55rem;letter-spacing:1px;cursor:pointer;text-transform:uppercase;transition:.2s}
+.mini-btn:hover{border-color:var(--platinum);background:rgba(255,255,255,.04)}
+.key-box{font-family:monospace;font-size:.65rem;color:var(--ok);background:#000;border:1px solid #1e2a22;padding:8px;border-radius:.6rem;word-break:break-all;line-height:1.4}
+.btn-exec{width:100%;padding:.95rem;background:transparent;border:1px solid var(--platinum);color:var(--platinum);font-weight:600;text-transform:uppercase;letter-spacing:2px;cursor:pointer;transition:.25s;border-radius:2rem;font-size:.72rem;margin-top:6px}
+.btn-exec:hover{background:rgba(255,255,255,.04);box-shadow:0 0 20px rgba(255,255,255,.12);color:#fff}
+.btn-row{display:flex;gap:8px;margin-top:8px}
+.btn-util{flex:1;padding:.75rem;background:transparent;color:var(--silver);border:1px solid #333;font-size:.58rem;text-transform:uppercase;cursor:pointer;border-radius:2rem;font-weight:500;letter-spacing:1px;transition:.2s}
+.btn-util:hover{color:var(--alert);border-color:var(--alert);background:rgba(255,77,77,.1)}
+.btn-copy:hover{color:#fff;border-color:var(--platinum);background:rgba(255,255,255,.04)}
+.audit-box{margin-top:10px;padding:10px;border:1px solid #1e1e22;border-radius:.8rem;background:#030304;font-family:monospace;font-size:.66rem;color:#b8c7d9;white-space:pre-wrap;line-height:1.45}
+#status{text-align:center;margin-top:1rem;font-size:.55rem;letter-spacing:2px;color:#556;text-transform:uppercase;font-weight:600}
+.hidden{display:none!important}
+.file-name-display{font-size:.62rem;color:var(--ice);margin-top:6px;text-align:center;display:block;font-style:italic}
+.row-2{display:flex;gap:8px}
+.row-2>*{flex:1}
+.mt8{margin-top:8px}.pd-box{display:flex;flex-direction:column;gap:6px;border-top:1px solid #222;padding-top:8px}.lbl-ok{color:var(--ok)}
+</style>
+<meta name="description" content="Dual-engine client-side steganography: format-aware pre-EOF container injection (XEVQOR88) and 2D-DCT + ECC image embedding with X25519 public-key and plausible deniability.">
+<link rel="canonical" href="https://xevqor.org/stego/">
+</head>
+<body>
+<div class="vault">
+<div class="header-ambient"></div>
+<h1>XEVQOR STEGO</h1>
+<div id="xevqorClock">SYNCING CHRONOMETER...</div>
+<div id="xqrNote">Dual-Engine Steganography: Pre-EOF Structural Container (Document/File) &amp; 2D-DCT+ECC (WA Photo).</div>
+<div class="mode-switch">
+<button class="mode-btn active" id="btn-hide" data-click="switchMode('hide')">INJECT</button>
+<button class="mode-btn" id="btn-extract" data-click="switchMode('extract')">EXTRACT</button>
+<button class="mode-btn" id="btn-audit" data-click="switchMode('audit')">AUDIT</button>
+</div>
+<div class="section">
+<span class="label">Step 1: Carrier (Image / File)</span>
+<div class="file-wrapper">
+<span class="btn-file" id="carrierLabel">CHOOSE CARRIER FILE</span>
+<input type="file" id="carrierFile" data-change="onFile('carrierFile','carrierLabel','fileNameCarrier')">
+</div>
+<span id="fileNameCarrier" class="file-name-display"></span>
+</div>
+<div id="payloadArea" class="section">
+<span class="label" id="step2Label">Step 2: Secret Payload</span>
+<select id="payloadType" data-change="updatePayloadUI()">
+<option value="text">ENCRYPTED TEXT</option>
+<option value="file">HIDDEN FILE (CONTAINER MODE)</option>
+</select>
+<div id="textInputWrapper" class="mt8">
+<textarea id="payloadText" placeholder="WRITE SECRET MESSAGE HERE..."></textarea>
+</div>
+<div id="fileInputWrapper" class="hidden mt8">
+<div class="file-wrapper">
+<span class="btn-file" id="payloadLabel">SELECT PAYLOAD FILE</span>
+<input type="file" id="payloadFile" data-change="onFile('payloadFile','payloadLabel','fileNamePayload')">
+</div>
+<span id="fileNamePayload" class="file-name-display"></span>
+</div>
+</div>
+<div id="vaultSection" class="section">
+<div class="sec-head">
+<span class="label" id="step3Label">Step 3: Master Vault Key</span>
+<button type="button" class="adv-toggle" id="advToggleBtn" data-click="toggleAdv()">+ ADVANCE</button>
+</div>
+<div id="passRow" class="pass-wrapper">
+<input type="password" id="passphrase" class="pass-input" placeholder="ENTER PASSKEY">
+<button type="button" class="eye-btn" data-click="togglePass('passphrase','eyeIcon')" id="eyeIcon">👁️</button>
+</div>
+<div id="pubKeyRow" class="hidden mt8">
+<input type="text" id="recipientPubKey" placeholder="RECIPIENT PUBLIC KEY (xqrpk1_...)">
+</div>
+<div id="privKeyRow" class="hidden mt8">
+<div class="pass-wrapper">
+<input type="password" id="recipientPrivKey" class="pass-input" placeholder="YOUR PRIVATE KEY (xqrsk1_...)">
+<button type="button" class="eye-btn" data-click="togglePass('recipientPrivKey','eyePriv')" id="eyePriv">👁️</button>
+</div>
+</div>
+<div id="advDrawer" class="adv-drawer hidden">
+<div class="row-2">
+<div class="adv-row">
+<span class="sub-lbl">Delivery Engine</span>
+<select id="engineSelect" data-change="updateVaultUI()">
+<option value="container">CONTAINER (PRE-EOF)</option>
+<option value="waphoto">WA-PHOTO (2D-DCT+ECC)</option>
+</select>
+</div>
+<div class="adv-row">
+<span class="sub-lbl">Cipher Mode</span>
+<select id="encModeSelect" data-change="updateVaultUI()">
+<option value="pass">PASSKEY (SHA-512)</option>
+<option value="x25519">PUBLIC KEY (X25519)</option>
+<option value="hybrid">HYBRID (PASS + X25519)</option>
+</select>
+</div>
+</div>
+<div class="adv-row">
+<button type="button" class="mini-btn" data-click="genX25519()">GENERATE X25519 KEYPAIR (xqrpk1 / xqrsk1)</button>
+<div id="keypairOut" class="key-box hidden"></div>
+</div>
+<label class="chk-row"><input type="checkbox" id="scrubToggle" checked> AUTO-SCRUB CARRIER METADATA (EXIF/GPS/XMP)</label>
+<label class="chk-row"><input type="checkbox" id="pdToggle" data-change="updateVaultUI()"> DUAL-VAULT PLAUSIBLE DENIABILITY (DECOY + HIDDEN)</label>
+<div id="pdBox" class="hidden pd-box">
+<span class="sub-lbl lbl-ok">Slot 2: Hidden Vault (True Secret)</span>
+<textarea id="hiddenText" placeholder="HIDDEN SECRET MESSAGE..."></textarea>
+<div class="pass-wrapper">
+<input type="password" id="hiddenPass" class="pass-input" placeholder="HIDDEN PASSKEY">
+<button type="button" class="eye-btn" data-click="togglePass('hiddenPass','eyeHid')" id="eyeHid">👁️</button>
+</div>
+<input type="text" id="hiddenPubKey" placeholder="OR HIDDEN RECIPIENT X25519 (xqrpk1_...)">
+</div>
+</div>
+</div>
+<button type="button" class="btn-exec" id="execBtn" data-click="process()">EXECUTE INJECTION</button>
+<div class="btn-row">
+<button type="button" id="copyBtn" class="btn-util btn-copy hidden" data-click="copyOut()">COPY TEXT</button>
+<button type="button" class="btn-util" data-click="wipeSystem()">WIPE SYSTEM</button>
+</div>
+<div id="auditOut" class="audit-box hidden"></div>
+<div id="status">SYSTEM STANDBY</div>
+</div>
+<script>
+let mode='hide',lastBlobUrl=null,busy=false;
+const $=id=>document.getElementById(id),te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});
+function updateClock(){const s=new Date().toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});$('xevqorClock').innerText=s.toUpperCase();}
+setInterval(updateClock,1000);updateClock();
+function togglePass(id,ic){const p=$(id),i=$(ic);p.type=p.type==='password'?'text':'password';i.innerText=p.type==='password'?'👁️':'🔒';}
+function toggleAdv(){const d=$('advDrawer'),b=$('advToggleBtn');const open=d.classList.toggle('hidden');b.classList.toggle('open',!open);b.innerText=open?'+ ADVANCE':'- ADVANCE';}
+function updateStatus(m,c='#8a8c92'){const s=$('status');s.innerText=m;s.style.color=c;}
+function switchMode(m){
+  if(busy)return updateStatus('WAIT FOR CURRENT OPERATION','#ffbe4d');
+  mode=m;
+  ['hide','extract','audit'].forEach(k=>$('btn-'+k).classList.toggle('active',k===m));
+  $('payloadArea').classList.toggle('hidden',m!=='hide');
+  $('vaultSection').classList.toggle('hidden',m==='audit');
+  $('auditOut').classList.add('hidden');
+  $('copyBtn').classList.add('hidden');
+  $('execBtn').innerText=m==='hide'?'EXECUTE INJECTION':(m==='extract'?'EXTRACT & REVEAL':'INSPECT CARRIER');
+  updateVaultUI();updateStatus('READY: '+m.toUpperCase());
+}
+function updatePayloadUI(){
+  const wa=$('engineSelect').value==='waphoto';
+  const fo=$('payloadType').querySelector('option[value="file"]');
+  if(fo)fo.disabled=wa;
+  if(wa&&$('payloadType').value==='file'){$('payloadType').value='text';updateStatus('WA-PHOTO CANNOT CARRY FILES - USE CONTAINER ENGINE','#ffbe4d');}
+  const t=$('payloadType').value;
+  $('textInputWrapper').classList.toggle('hidden',t!=='text');
+  $('fileInputWrapper').classList.toggle('hidden',t!=='file');
+}
+function onFile(inId,lblId,dispId){
+  const f=$(inId).files[0];
+  if(f){$(dispId).innerText='LOADED: '+f.name+' ('+f.size+' B)';$(lblId).innerText='CHANGE FILE';}
+}
+function zeroize(...a){a.forEach(x=>{if(x&&x.fill)x.fill(0);});}
+function b64uEnc(u8){let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64uDec(str){const b=str.trim().replace(/-/g,'+').replace(/_/g,'/');const pad=b.length%4?b+'='.repeat(4-b.length%4):b;const bin=atob(pad),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function updateVaultUI(){
+  const eng=$('engineSelect').value,em=$('encModeSelect').value,pd=$('pdToggle').checked;
+  if(eng==='waphoto'){$('payloadType').value='text';updatePayloadUI();}
+  $('passRow').classList.toggle('hidden',mode!=='extract'&&em==='x25519');
+  $('pubKeyRow').classList.toggle('hidden',!(mode==='hide'&&em!=='pass'));
+  $('privKeyRow').classList.toggle('hidden',mode!=='extract');
+  $('pdBox').classList.toggle('hidden',!(mode==='hide'&&pd));
+  $('step2Label').innerText=pd?'Step 2: Slot 1 Decoy Payload':'Step 2: Secret Payload';
+  $('step3Label').innerText=pd?'Step 3: Slot 1 Decoy Key & Advance':'Step 3: Master Vault Key';
+}
+function copyOut(){
+  const t=$('payloadText').value;
+  if(!t)return updateStatus('NOTHING TO COPY','#ff6b6b');
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(t).then(()=>{
+      updateStatus('COPIED (AUTO-WIPE 45S)','#4dff88');
+      setTimeout(()=>{navigator.clipboard.readText().then(c=>{if(c===t)navigator.clipboard.writeText('');}).catch(()=>{try{navigator.clipboard.writeText('');}catch(_){}});},45000);
+    }).catch(()=>fallbackCopy(t));
+  }else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.left='-9999px';
+  document.body.appendChild(a);a.select();
+  try{document.execCommand('copy');updateStatus('COPIED TO CLIPBOARD','#4dff88');}catch(e){updateStatus('COPY FAILED','#ff6b6b');}
+  document.body.removeChild(a);
+}
+function wipeSystem(){
+  if(lastBlobUrl){URL.revokeObjectURL(lastBlobUrl);lastBlobUrl=null;}
+  ['passphrase','recipientPubKey','recipientPrivKey','payloadText','hiddenText','hiddenPass','hiddenPubKey'].forEach(id=>{if($(id))$(id).value='';});
+  location.reload();
+}
+const PKCS8_X25519=new Uint8Array([48,46,2,1,0,48,5,6,3,43,101,110,4,34,4,32]);
+const SPKI_X25519=new Uint8Array([48,42,48,5,6,3,43,101,110,3,33,0]);
+async function genX25519(){
+  try{
+    if(!window.crypto||!crypto.subtle)throw new Error('WEBCRYPTO UNAVAILABLE');
+    const kp=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);
+    const pubRaw=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey));
+    const pkcs8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));
+    const privRaw=pkcs8.slice(16,48);
+    const pubStr='xqrpk1_'+b64uEnc(pubRaw),privStr='xqrsk1_'+b64uEnc(privRaw);
+    const box=$('keypairOut');box.classList.remove('hidden');
+    box.innerText='PUBLIC : '+pubStr+'\nPRIVATE: '+privStr;
+    $('recipientPubKey').value=pubStr;
+    $('recipientPrivKey').value=privStr;
+    zeroize(pkcs8,privRaw);
+    updateStatus('X25519 KEYPAIR GENERATED','#4dff88');
+  }catch(e){updateStatus('X25519 MINT FAILED: '+(e.message||'UNSUPPORTED BROWSER'),'#ff6b6b');}
+}
+async function importXPub(str){
+  if(!str||!str.startsWith('xqrpk1_'))throw new Error('INVALID X25519 PUBLIC KEY');
+  const raw=b64uDec(str.slice(7));if(raw.length!==32)throw new Error('BAD PUBKEY LEN');
+  const spki=new Uint8Array(44);spki.set(SPKI_X25519,0);spki.set(raw,12);
+  return crypto.subtle.importKey('spki',spki,{name:'X25519'},false,[]);
+}
+function x25519Pub(sk){
+  const P=(1n<<255n)-19n,mod=x=>((x%P)+P)%P,inv=x=>{let r=1n,b=mod(x),e=P-2n;while(e>0n){if(e&1n)r=mod(r*b);b=mod(b*b);e>>=1n;}return r;};
+  const c=new Uint8Array(sk);c[0]&=248;c[31]=(c[31]&127)|64;let k=0n;for(let i=31;i>=0;i--)k=(k<<8n)|BigInt(c[i]);
+  let x1=9n,x2=1n,z2=0n,x3=9n,z3=1n,sw=0n;
+  for(let t=254n;t>=0n;t--){const kt=(k>>t)&1n;sw^=kt;if(sw){[x2,x3]=[x3,x2];[z2,z3]=[z3,z2];}sw=kt;const A=mod(x2+z2),AA=mod(A*A),B=mod(x2-z2),BB=mod(B*B),E=mod(AA-BB),C=mod(x3+z3),D=mod(x3-z3),DA=mod(D*A),CB=mod(C*B);x3=mod((DA+CB)*(DA+CB));z3=mod(x1*(DA-CB)*(DA-CB));x2=mod(AA*BB);z2=mod(E*(AA+121665n*E));}
+  if(sw){[x2,x3]=[x3,x2];[z2,z3]=[z3,z2];}c.fill(0);let r=mod(x2*inv(z2));const o=new Uint8Array(32);for(let i=0;i<32;i++){o[i]=Number(r&255n);r>>=8n;}return o;
+}
+async function importXPriv(str){
+  if(!str||!str.startsWith('xqrsk1_'))throw new Error('INVALID X25519 PRIVATE KEY');
+  const raw=b64uDec(str.slice(7));if(raw.length!==32)throw new Error('BAD PRIVKEY LEN');
+  const pubRaw=x25519Pub(raw),pkcs8=new Uint8Array(48);pkcs8.set(PKCS8_X25519,0);pkcs8.set(raw,16);
+  const k=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'X25519'},false,['deriveBits']);
+  zeroize(raw,pkcs8);return{k,pubRaw};
+}
+async function deriveAesKey(pass,salt,ecdhBits,ctx,use){
+  const parts=[];
+  if(pass){
+    const bk=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveBits']);
+    parts.push(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:1000000,hash:'SHA-512'},bk,256)));
+  }
+  if(ecdhBits)parts.push(new Uint8Array(ecdhBits));
+  const ikm=new Uint8Array(parts.reduce((a,b)=>a+b.length,0));
+  let o=0;parts.forEach(p=>{ikm.set(p,o);o+=p.length;zeroize(p);});
+  const hk=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveKey']);
+  const ak=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-512',salt,info:concatU8([te.encode('XEVQOR-STEGO-V2'),ctx])},hk,{name:'AES-GCM',length:256},false,[use]);
+  zeroize(ikm);return ak;
+}
+async function deflateRaw(u8){
+  if(typeof CompressionStream==='undefined')return{raw:true,data:u8};
+  const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();
+  w.write(u8);w.close();
+  const out=new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  return out.length<u8.length?{raw:false,data:out}:{raw:true,data:u8};
+}
+async function inflateRaw(u8,isRaw){
+  if(isRaw)return u8;
+  const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
+  w.write(u8);w.close();
+  const r=ds.readable.getReader(),chunks=[];let tot=0;
+  while(true){const{value,done}=await r.read();if(done)break;tot+=value.byteLength;if(tot>67108864)throw new Error('DECOMPRESS LIMIT');chunks.push(value);}
+  const out=new Uint8Array(tot);let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.byteLength;});return out;
+}
+const CRC_TBL=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TBL[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+async function sealSlot(payloadBytes,meta,pass,pubStr,aad){
+  const mBytes=te.encode(JSON.stringify(meta));
+  const inner=new Uint8Array(4+mBytes.length+payloadBytes.length);
+  new DataView(inner.buffer).setUint32(0,mBytes.length,true);
+  inner.set(mBytes,4);inner.set(payloadBytes,4+mBytes.length);
+  const comp=await deflateRaw(inner);if(comp.data!==inner)zeroize(inner);
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  let ephPub=new Uint8Array(0),ecdh=null,ctx=new Uint8Array(0);
+  if(pubStr){
+    const rPub=await importXPub(pubStr);
+    const eph=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);
+    ephPub=new Uint8Array(await crypto.subtle.exportKey('raw',eph.publicKey));
+    ecdh=await crypto.subtle.deriveBits({name:'X25519',public:rPub},eph.privateKey,256);ctx=concatU8([ephPub,b64uDec(pubStr.slice(7))]);
+  }
+  const flg=(pass?1:0)|(pubStr?2:0)|(comp.raw?4:0);
+  const key=await deriveAesKey(pass,salt,ecdh,ctx,'encrypt');
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,comp.data));
+  zeroize(comp.data);
+  const out=new Uint8Array(29+ephPub.length+ct.length);
+  out[0]=flg;out.set(salt,1);out.set(iv,17);out.set(ephPub,29);out.set(ct,29+ephPub.length);
+  return out;
+}
+async function openSlot(slotBytes,pass,privStr,aad){
+  if(slotBytes.length<46)throw new Error('CORRUPT SLOT');
+  const flg=slotBytes[0],needPass=(flg&1)!==0,needPub=(flg&2)!==0,isRaw=(flg&4)!==0;
+  if(needPass&&!pass)throw new Error('PASSKEY REQUIRED');
+  if(needPub&&!privStr)throw new Error('X25519 PRIVATE KEY REQUIRED');
+  const salt=slotBytes.slice(1,17),iv=slotBytes.slice(17,29);
+  let pos=29,ecdh=null,ctx=new Uint8Array(0);
+  if(needPub){
+    const ephRaw=slotBytes.slice(29,61);pos=61;
+    const ephPub=await crypto.subtle.importKey('raw',ephRaw,{name:'X25519'},false,[]);
+    const my=await importXPriv(privStr);
+    ecdh=await crypto.subtle.deriveBits({name:'X25519',public:ephPub},my.k,256);ctx=concatU8([ephRaw,my.pubRaw]);
+  }
+  const ct=slotBytes.slice(pos);
+  const key=await deriveAesKey(needPass?pass:null,salt,ecdh,ctx,'decrypt');
+  const plainComp=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad},key,ct));
+  const inner=await inflateRaw(plainComp,isRaw);if(inner!==plainComp)zeroize(plainComp);
+  const mLen=new DataView(inner.buffer,inner.byteOffset,inner.byteLength).getUint32(0,true);
+  if(4+mLen>inner.length)throw new Error('BAD META');
+  const meta=JSON.parse(td.decode(inner.slice(4,4+mLen)));
+  const data=inner.slice(4+mLen);
+  zeroize(inner);return{meta,data};
+}
+const MAGIC88=new Uint8Array([88,69,86,81,79,82,56,56]),AAD_S1=te.encode('XEVQOR88-V2:S1'),AAD_S2=te.encode('XEVQOR88-V2:S2');
+function packVault(s1,s2){
+  const tot=14+s1.length+(s2?4+s2.length:0),out=new Uint8Array(tot),dv=new DataView(out.buffer);
+  out.set(MAGIC88,0);out[8]=2;out[9]=s2?1:0;dv.setUint32(10,s1.length,true);out.set(s1,14);
+  if(s2){dv.setUint32(14+s1.length,s2.length,true);out.set(s2,18+s1.length);}
+  return out;
+}
+function unpackVault(b){
+  if(b.length<18)throw new Error('INVALID VAULT SIZE');
+  for(let i=0;i<8;i++)if(b[i]!==MAGIC88[i])throw new Error('NO XEVQOR88 MAGIC');
+  if(b[8]!==2)throw new Error('UNSUPPORTED VAULT VER');
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),l1=dv.getUint32(10,true);
+  if(14+l1>b.length)throw new Error('TRUNCATED SLOT 1');
+  const s1=b.slice(14,14+l1);let s2=null;
+  if(b[9]&1){const p=14+l1,l2=dv.getUint32(p,true);if(p+4+l2>b.length)throw new Error('TRUNCATED SLOT 2');s2=b.slice(p+4,p+4+l2);}
+  return{s1,s2};
+}
+function scrubMeta(u8){
+  if(u8.length>8&&u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47){
+    const keep=new Set(['IHDR','PLTE','IDAT','IEND','tRNS','gAMA','cHRM','sRGB']);
+    const out=[u8.slice(0,8)];let p=8,dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+    while(p+12<=u8.length){const len=dv.getUint32(p,false),tp=String.fromCharCode(u8[p+4],u8[p+5],u8[p+6],u8[p+7]);if(p+12+len>u8.length)break;if(keep.has(tp))out.push(u8.slice(p,p+12+len));p+=12+len;if(tp==='IEND')break;}
+    return concatU8(out);
+  }
+  if(u8.length>4&&u8[0]===0xFF&&u8[1]===0xD8){
+    const out=[u8.slice(0,2)];let p=2;
+    while(p+3<u8.length){if(u8[p]!==0xFF)break;const m=u8[p+1];if(m===0xDA||m===0xD9){out.push(u8.slice(p));break;}if(m===0x01||(m>=0xD0&&m<=0xD7)){out.push(u8.slice(p,p+2));p+=2;continue;}const len=(u8[p+2]<<8)|u8[p+3];if(p+2+len>u8.length)break;if(m!==0xE1&&m!==0xE2&&m!==0xED&&m!==0xFE)out.push(u8.slice(p,p+2+len));p+=2+len;}
+    return concatU8(out);
+  }
+  return u8;
+}
+function concatU8(arr){const t=arr.reduce((a,b)=>a+b.length,0),r=new Uint8Array(t);let o=0;arr.forEach(x=>{r.set(x,o);o+=x.length;});return r;}
+function makePngChunk(type,data){
+  const tBytes=te.encode(type),out=new Uint8Array(12+data.length),dv=new DataView(out.buffer);
+  dv.setUint32(0,data.length,false);out.set(tBytes,4);out.set(data,8);
+  const crcIn=new Uint8Array(4+data.length);crcIn.set(tBytes,0);crcIn.set(data,4);
+  dv.setUint32(8+data.length,crc32(crcIn),false);return out;
+}
+function injectContainer(carrier,vault){
+  if(carrier.length>8&&carrier[0]===0x89&&carrier[1]===0x50&&carrier[2]===0x4E&&carrier[3]===0x47){
+    let p=8,dv=new DataView(carrier.buffer,carrier.byteOffset,carrier.byteLength);
+    while(p+12<=carrier.length){
+      const len=dv.getUint32(p,false),tp=String.fromCharCode(carrier[p+4],carrier[p+5],carrier[p+6],carrier[p+7]);
+      if(tp==='IEND'){
+        const chunk=makePngChunk('xqRv',vault);
+        return{bytes:concatU8([carrier.slice(0,p),chunk,carrier.slice(p)]),method:'PNG PRE-IEND (xqRv)'};
+      }
+      p+=12+len;
+    }
+  }
+  if(carrier.length>4&&carrier[0]===0xFF&&carrier[1]===0xD8){
+    let p=2;
+    while(p+3<carrier.length){
+      if(carrier[p]!==0xFF)break;
+      const m=carrier[p+1];
+      if(m===0xDA||m===0xD9){
+        const maxSeg=65500,tot=Math.ceil(vault.length/maxSeg),segs=[];
+        for(let i=0;i<tot;i++){
+          const sl=vault.slice(i*maxSeg,(i+1)*maxSeg),hdr=new Uint8Array(16+sl.length);
+          hdr.set([0xFF,0xEC],0);new DataView(hdr.buffer).setUint16(2,14+sl.length,false);
+          hdr.set(te.encode('XQR88SEG'),4);new DataView(hdr.buffer).setUint16(12,i,false);
+          new DataView(hdr.buffer).setUint16(14,tot,false);hdr.set(sl,16);segs.push(hdr);
+        }
+        return{bytes:concatU8([carrier.slice(0,p),...segs,carrier.slice(p)]),method:'JPEG PRE-SOS APP12 ('+tot+' SEG)'};
+      }
+      if(m===0x01||(m>=0xD0&&m<=0xD7)){p+=2;continue;}
+      const len=(carrier[p+2]<<8)|carrier[p+3];p+=2+len;
+    }
+  }
+  if(carrier.length>16&&carrier[0]===0x25&&carrier[1]===0x50&&carrier[2]===0x44&&carrier[3]===0x46){
+    const start=Math.max(0,carrier.length-1024);
+    for(let i=carrier.length-5;i>=start;i--){
+      if(carrier[i]===0x25&&carrier[i+1]===0x25&&carrier[i+2]===0x45&&carrier[i+3]===0x4F&&carrier[i+4]===0x46){
+        const tag=te.encode('\n%XQR88:'+b64uEnc(vault)+'\n');
+        return{bytes:concatU8([carrier.slice(0,i),tag,carrier.slice(i)]),method:'PDF PRE-%%EOF COMMENT'};
+      }
+    }
+  }
+  return{bytes:concatU8([carrier,vault]),method:'RAW CONTAINER APPEND'};
+}
+function extractContainer(carrier){
+  if(carrier.length>8&&carrier[0]===0x89&&carrier[1]===0x50&&carrier[2]===0x4E&&carrier[3]===0x47){
+    let p=8,dv=new DataView(carrier.buffer,carrier.byteOffset,carrier.byteLength);
+    while(p+12<=carrier.length){
+      const len=dv.getUint32(p,false),tp=String.fromCharCode(carrier[p+4],carrier[p+5],carrier[p+6],carrier[p+7]);
+      if(p+12+len>carrier.length)break;
+      if(tp==='xqRv')return{vault:carrier.slice(p+8,p+8+len),method:'PNG PRE-IEND (xqRv)'};
+      p+=12+len;if(tp==='IEND')break;
+    }
+  }
+  if(carrier.length>4&&carrier[0]===0xFF&&carrier[1]===0xD8){
+    let p=2,segs=[],tot=0;
+    while(p+3<carrier.length){
+      if(carrier[p]!==0xFF)break;
+      const m=carrier[p+1];if(m===0xDA||m===0xD9)break;
+      if(m===0x01||(m>=0xD0&&m<=0xD7)){p+=2;continue;}
+      const len=(carrier[p+2]<<8)|carrier[p+3];if(p+2+len>carrier.length)break;
+      if(m===0xEC&&len>=14&&carrier[p+4]===88&&carrier[p+5]===81&&carrier[p+6]===82&&carrier[p+7]===56&&carrier[p+8]===56&&carrier[p+9]===83&&carrier[p+10]===69&&carrier[p+11]===71){
+        const dv=new DataView(carrier.buffer,carrier.byteOffset+p+12,4);
+        const idx=dv.getUint16(0,false);tot=dv.getUint16(2,false);
+        segs[idx]=carrier.slice(p+16,p+2+len);
+      }
+      p+=2+len;
+    }
+    if(tot>0&&segs.filter(Boolean).length===tot)return{vault:concatU8(segs),method:'JPEG PRE-SOS APP12 ('+tot+' SEG)'};
+  }
+  if(carrier.length>16&&carrier[0]===0x25&&carrier[1]===0x50&&carrier[2]===0x44&&carrier[3]===0x46){
+    const sig=[37,88,81,82,56,56,58],minEof=Math.max(0,carrier.length-1024);
+    let eofPos=-1;
+    for(let i=carrier.length-5;i>=minEof;i--){
+      if(carrier[i]===37&&carrier[i+1]===37&&carrier[i+2]===69&&carrier[i+3]===79&&carrier[i+4]===70){eofPos=i;break;}
+    }
+    if(eofPos>0){
+      let p=eofPos-1;
+      for(let ln=0;ln<4&&p>=0;ln++){
+        while(p>=0&&(carrier[p]===10||carrier[p]===13))p--;
+        if(p<0)break;
+        const le=p+1;let ls=p;
+        while(ls>0&&carrier[ls-1]!==10&&carrier[ls-1]!==13)ls--;
+        if(le-ls>=7){
+          let ok=true;for(let k=0;k<7;k++)if(carrier[ls+k]!==sig[k]){ok=false;break;}
+          if(ok)return{vault:b64uDec(new TextDecoder('latin1').decode(carrier.slice(ls+7,le))),method:'PDF PRE-%%EOF COMMENT'};
+        }
+        p=ls-1;
+      }
+    }
+  }
+  const minRaw=Math.max(0,carrier.length-4194304);for(let i=carrier.length-18;i>=minRaw;i--){
+    let ok=true;for(let k=0;k<8;k++)if(carrier[i+k]!==MAGIC88[k]){ok=false;break;}
+    if(ok)return{vault:carrier.slice(i),method:'RAW CONTAINER APPEND'};
+  }
+  return null;
+}
+const DCT_C=(()=>{const c=new Float64Array(64);for(let u=0;u<8;u++)for(let x=0;x<8;x++)c[u*8+x]=(u===0?1/Math.SQRT2:1)*0.5*Math.cos(((2*x+1)*u*Math.PI)/16);return c;})();
+function dct8x8(blk){
+  const tmp=new Float64Array(64),out=new Float64Array(64);
+  for(let r=0;r<8;r++)for(let u=0;u<8;u++){let s=0;for(let x=0;x<8;x++)s+=blk[r*8+x]*DCT_C[u*8+x];tmp[r*8+u]=s;}
+  for(let u=0;u<8;u++)for(let v=0;v<8;v++){let s=0;for(let y=0;y<8;y++)s+=tmp[y*8+u]*DCT_C[v*8+y];out[v*8+u]=s;}
+  return out;
+}
+function idct8x8(cof){
+  const tmp=new Float64Array(64),out=new Float64Array(64);
+  for(let v=0;v<8;v++)for(let x=0;x<8;x++){let s=0;for(let u=0;u<8;u++)s+=cof[v*8+u]*DCT_C[u*8+x];tmp[v*8+x]=s;}
+  for(let x=0;x<8;x++)for(let y=0;y<8;y++){let s=0;for(let v=0;v<8;v++)s+=tmp[v*8+x]*DCT_C[v*8+y];out[y*8+x]=s;}
+  return out;
+}
+function bytesToCanvas(u8,mime,maxDim,exact=false){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(new Blob([u8],{type:mime||'image/jpeg'}));
+    const img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let w=img.naturalWidth,h=img.naturalHeight;
+      if(maxDim&&(exact?Math.max(w,h)!==maxDim:Math.max(w,h)>maxDim)){const sc=maxDim/Math.max(w,h);w=Math.max(8,Math.round(w*sc));h=Math.max(8,Math.round(h*sc));}
+      w-=w%8;h-=h%8;if(w<64||h<64)return rej(new Error('IMAGE TOO SMALL (MIN 64x64)'));
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);res(cv);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('INVALID IMAGE CARRIER'));};
+    img.src=url;
+  });
+}
+function hamEncNib(n){
+  const d0=n&1,d1=(n>>1)&1,d2=(n>>2)&1,d3=(n>>3)&1;
+  const p0=d0^d1^d3,p1=d0^d2^d3,p2=d1^d2^d3;
+  return[p0,p1,d0,p2,d1,d2,d3];
+}
+function hamDecNib(b){
+  const s0=b[0]^b[2]^b[4]^b[6],s1=b[1]^b[2]^b[5]^b[6],s2=b[3]^b[4]^b[5]^b[6];
+  const err=s0|(s1<<1)|(s2<<2);
+  if(err>0&&err<=7)b[err-1]^=1;
+  return b[2]|(b[4]<<1)|(b[5]<<2)|(b[6]<<3);
+}
+function bytesToEccBits(u8){
+  const bits=new Uint8Array(u8.length*14);let o=0;
+  for(let i=0;i<u8.length;i++){
+    const lo=hamEncNib(u8[i]&15),hi=hamEncNib((u8[i]>>4)&15);
+    for(let k=0;k<7;k++)bits[o++]=lo[k];
+    for(let k=0;k<7;k++)bits[o++]=hi[k];
+  }
+  return bits;
+}
+function eccBitsToBytes(bits,byteLen){
+  const out=new Uint8Array(byteLen);
+  for(let i=0;i<byteLen;i++){
+    const o=i*14;
+    const lo=hamDecNib([bits[o],bits[o+1],bits[o+2],bits[o+3],bits[o+4],bits[o+5],bits[o+6]]);
+    const hi=hamDecNib([bits[o+7],bits[o+8],bits[o+9],bits[o+10],bits[o+11],bits[o+12],bits[o+13]]);
+    out[i]=lo|(hi<<4);
+  }
+  return out;
+}
+function blockOrder(bx,by){
+  const n=bx*by,idx=Array.from({length:n},(_,i)=>i),pri=new Uint32Array(n);
+  for(let i=0;i<n;i++){const u=Math.floor(((i%bx)+0.5)*1024/bx),v=Math.floor((Math.floor(i/bx)+0.5)*1024/by);let h=(0x58514F52^u^Math.imul(v,0x9E3779B1))>>>0;h=Math.imul(h^(h>>>16),0x85EBCA6B)>>>0;pri[i]=(h^(h>>>13))>>>0;}
+  idx.sort((a,b)=>(pri[a]-pri[b])||(a-b));return Uint32Array.from(idx);
+}
+function canvasToJpeg(cv,q){
+  return new Promise((res,rej)=>cv.toBlob(async b=>b?res(new Uint8Array(await b.arrayBuffer())):rej(new Error('JPEG ENCODE FAIL')),'image/jpeg',q));
+}
+async function embedWaDct(u8,mime,vault){
+  const cv=await bytesToCanvas(u8,mime,1280,true),w=cv.width,h=cv.height,bx=w>>3,by=h>>3,nBlk=bx*by;
+  const pkt=new Uint8Array(10+vault.length),dv=new DataView(pkt.buffer);
+  pkt.set([88,87,68,50],0);dv.setUint16(4,vault.length,false);dv.setUint32(6,crc32(vault),false);pkt.set(vault,10);
+  const bits=bytesToEccBits(pkt);
+  if(bits.length>nBlk)throw new Error('PAYLOAD TOO LARGE FOR WA-PHOTO ('+vault.length+'B > MAX '+(Math.floor(nBlk/14)-10)+'B)');
+  const ctx=cv.getContext('2d',{willReadFrequently:true}),img=ctx.getImageData(0,0,w,h),px=img.data;
+  const order=blockOrder(bx,by),blk=new Float64Array(64),DELTA=28;
+  for(let i=0;i<bits.length;i++){
+    if(i>0&&(i&511)===0)await new Promise(r=>setTimeout(r,0));
+    const bi=order[i],gx=(bi%bx)<<3,gy=Math.floor(bi/bx)<<3;
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=((gy+y)*w+(gx+x))<<2;blk[y*8+x]=0.299*px[p]+0.587*px[p+1]+0.114*px[p+2];}
+    const c=dct8x8(blk),bit=bits[i],diff=c[19]-c[26];
+    if(bit===1&&diff<DELTA){const adj=(DELTA-diff)*0.5;c[19]+=adj;c[26]-=adj;}
+    else if(bit===0&&diff>-DELTA){const adj=(DELTA+diff)*0.5;c[19]-=adj;c[26]+=adj;}
+    const rec=idct8x8(c);
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      const idx=y*8+x,p=((gy+y)*w+(gx+x))<<2,dy=rec[idx]-blk[idx];
+      px[p]=Math.min(255,Math.max(0,Math.round(px[p]+dy)));
+      px[p+1]=Math.min(255,Math.max(0,Math.round(px[p+1]+dy)));
+      px[p+2]=Math.min(255,Math.max(0,Math.round(px[p+2]+dy)));
+    }
+  }
+  ctx.putImageData(img,0,0);
+  const outBytes=await canvasToJpeg(cv,0.92);
+  const q68Ok=await verifyWaSurvival(outBytes,vault);
+  return{bytes:outBytes,q68Ok,dims:w+'x'+h};
+}
+async function extractWaDct(u8,mime){
+  const cv=await bytesToCanvas(u8,mime,1280,true),w=cv.width,h=cv.height,bx=w>>3,by=h>>3,nBlk=bx*by;
+  if(nBlk<140)return null;
+  const px=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+  const order=blockOrder(bx,by),blk=new Float64Array(64);
+  const readBits=async(start,cnt)=>{
+    const out=new Uint8Array(cnt);
+    for(let i=0;i<cnt;i++){
+      if(i>0&&(i&511)===0)await new Promise(r=>setTimeout(r,0));
+      const bi=order[start+i],gx=(bi%bx)<<3,gy=Math.floor(bi/bx)<<3;
+      for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=((gy+y)*w+(gx+x))<<2;blk[y*8+x]=0.299*px[p]+0.587*px[p+1]+0.114*px[p+2];}
+      const c=dct8x8(blk);out[i]=c[19]>=c[26]?1:0;
+    }
+    return out;
+  };
+  const hdr=eccBitsToBytes(await readBits(0,140),10);
+  if(hdr[0]!==88||hdr[1]!==87||hdr[2]!==68||hdr[3]!==50)return null;
+  const dv=new DataView(hdr.buffer),vLen=dv.getUint16(4,false),expCrc=dv.getUint32(6,false);
+  if(!vLen||(10+vLen)*14>nBlk)return null;
+  const vault=eccBitsToBytes(await readBits(140,vLen*14),vLen);
+  if(crc32(vault)!==expCrc)throw new Error('WA-PHOTO ECC CRC MISMATCH (CORRUPTED)');
+  return{vault,method:'WA-PHOTO 2D-DCT+ECC ('+w+'x'+h+')'};
+}
+async function verifyWaSurvival(jpegBytes,expVault){
+  try{
+    const chk=async(dim)=>{
+      const cv=await bytesToCanvas(jpegBytes,'image/jpeg',dim,true);
+      const jpg=await canvasToJpeg(cv,0.68);
+      const ext=await extractWaDct(jpg,'image/jpeg');
+      if(!ext||ext.vault.length!==expVault.length)return false;
+      for(let i=0;i<expVault.length;i++)if(ext.vault[i]!==expVault[i])return false;
+      return true;
+    };
+    return (await chk(1280))&&(await chk(1024));
+  }catch(e){return false;}
+}
+async function runAudit(u8,file){
+  const lines=['=== XEVQOR STEGO FORENSIC AUDIT ===','FILE   : '+file.name+' ('+u8.length+' B)'];
+  let fmt='BINARY / GENERIC',metaFound=[];
+  if(u8.length>8&&u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47){
+    fmt='PNG IMAGE';let p=8,dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+    while(p+12<=u8.length){const len=dv.getUint32(p,false),tp=String.fromCharCode(u8[p+4],u8[p+5],u8[p+6],u8[p+7]);if(p+12+len>u8.length)break;if(['eXIf','tEXt','iTXt','zTXt'].includes(tp))metaFound.push(tp);p+=12+len;if(tp==='IEND')break;}
+  }else if(u8.length>4&&u8[0]===0xFF&&u8[1]===0xD8){
+    fmt='JPEG IMAGE';let p=2;
+    while(p+3<u8.length){if(u8[p]!==0xFF)break;const m=u8[p+1];if(m===0xDA||m===0xD9)break;if(m===0x01||(m>=0xD0&&m<=0xD7)){p+=2;continue;}const len=(u8[p+2]<<8)|u8[p+3];if(p+2+len>u8.length)break;if(m===0xE1)metaFound.push('APP1(EXIF/XMP)');if(m===0xE2)metaFound.push('APP2(ICC/MPF)');if(m===0xED)metaFound.push('APP13(IPTC)');if(m===0xFE)metaFound.push('COM');p+=2+len;}
+  }else if(u8.length>4&&u8[0]===0x25&&u8[1]===0x50&&u8[2]===0x44&&u8[3]===0x46)fmt='PDF DOCUMENT';
+  lines.push('FORMAT : '+fmt);
+  lines.push('META   : '+(metaFound.length?metaFound.join(', '):'CLEAN (NO EXIF/XMP/TEXT CHUNKS)'));
+  let found=extractContainer(u8);
+  if(!found&&file.type.startsWith('image/')){try{found=await extractWaDct(u8,file.type);}catch(e){lines.push('WA-DCT : '+e.message);}}
+  if(found){
+    lines.push('VAULT  : DETECTED ['+found.method+']');
+    try{
+      const v=unpackVault(found.vault);
+      lines.push('SLOTS  : '+(v.s2?'DUAL-VAULT (DECOY + HIDDEN)':'SINGLE SLOT'));
+      lines.push('CIPHER : '+((v.s1[0]&1)?'PASSKEY ':'')+((v.s1[0]&2)?'X25519':''));
+    }catch(e){
+      lines.push('SLOTS  : UNREADABLE - '+(e.message||'CORRUPT'));
+      lines.push('VERDICT: TRAILER PRESENT BUT CONTAINER DAMAGED');
+    }
+  }else lines.push('VAULT  : NONE DETECTED');
+  if(file.type.startsWith('image/')){try{const cv=await bytesToCanvas(u8,file.type,1280,true);lines.push('WA-CAP : ~'+(Math.floor(((cv.width>>3)*(cv.height>>3))/14)-10)+' B MAX PAYLOAD');}catch(e){}}
+  const box=$('auditOut');box.classList.remove('hidden');box.innerText=lines.join('\n');
+  updateStatus('AUDIT COMPLETE','#4dff88');
+}
+function triggerDownload(u8,mime,name){
+  if(lastBlobUrl)URL.revokeObjectURL(lastBlobUrl);
+  lastBlobUrl=URL.createObjectURL(new Blob([u8],{type:mime}));
+  const a=document.createElement('a');a.href=lastBlobUrl;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+async function process(){
+  if(busy)return updateStatus('OPERATION ALREADY RUNNING','#ffbe4d');
+  busy=true;$('execBtn').disabled=true;
+  try{
+    const f=$('carrierFile').files[0];
+    if(!f)return updateStatus('SELECT CARRIER FILE FIRST','#ff6b6b');
+    if(mode==='hide'&&$('engineSelect').value==='waphoto'){if(!f.type.startsWith('image/'))return updateStatus('WA-PHOTO REQUIRES IMAGE CARRIER','#ff6b6b');if(f.size>36700160)return updateStatus('WA IMAGE TOO LARGE (MAX 35 MB)','#ff6b6b');}if(f.size>157286400)return updateStatus('CARRIER TOO LARGE (MAX 150 MB)','#ff6b6b');let u8=new Uint8Array(await f.arrayBuffer());
+    if(mode==='audit')return await runAudit(u8,f);
+    if(mode==='hide'){
+      const eng=$('engineSelect').value,em=$('encModeSelect').value,pd=$('pdToggle').checked,scrub=$('scrubToggle').checked;
+      if(scrub)u8=scrubMeta(u8);
+      const pass=em!=='x25519'?$('passphrase').value:'';
+      const pub=em!=='pass'?$('recipientPubKey').value.trim():'';
+      if(em!=='x25519'&&!pass)return updateStatus('PASSKEY REQUIRED','#ff6b6b');
+      if(em!=='pass'&&!pub)return updateStatus('RECIPIENT PUBLIC KEY REQUIRED','#ff6b6b');
+      let pBytes,meta;
+      if($('payloadType').value==='file'&&eng==='container'){
+        const pf=$('payloadFile').files[0];if(!pf)return updateStatus('SELECT PAYLOAD FILE','#ff6b6b');if(pf.size>52428800)return updateStatus('PAYLOAD TOO LARGE (MAX 50 MB)','#ff6b6b');
+        pBytes=new Uint8Array(await pf.arrayBuffer());
+        meta={t:'file',name:pf.name,mime:pf.type||'application/octet-stream',ts:Date.now()};
+      }else{
+        if($('payloadType').value==='file')return updateStatus('WA-PHOTO CANNOT CARRY FILES - SWITCH ENGINE TO CONTAINER','#ff6b6b');const txt=$('payloadText').value;if(!txt)return updateStatus('ENTER SECRET MESSAGE','#ff6b6b');
+        pBytes=te.encode(txt);meta={t:'text',ts:Date.now()};
+      }
+      updateStatus('SEALING VAULT (PBKDF2-SHA512 / X25519)...','#e8ebf2');
+      const s1=await sealSlot(pBytes,meta,pass||null,pub||null,AAD_S1);zeroize(pBytes);
+      let s2=null;
+      if(pd){
+        const hTxt=$('hiddenText').value,hPass=$('hiddenPass').value,hPub=$('hiddenPubKey').value.trim();
+        if(!hTxt)return updateStatus('ENTER HIDDEN VAULT MESSAGE','#ff6b6b');
+        if(!hPass&&!hPub)return updateStatus('HIDDEN VAULT KEY REQUIRED','#ff6b6b');
+        const hBytes=te.encode(hTxt);
+        s2=await sealSlot(hBytes,{t:'text',slot:2,ts:Date.now()},hPass||null,hPub||null,AAD_S2);zeroize(hBytes);
+      }
+      const vault=packVault(s1,s2);zeroize(s1);if(s2)zeroize(s2);
+      if(eng==='waphoto'){
+        
+        updateStatus('EMBEDDING 2D-DCT + ECC & TESTING Q68...','#e8ebf2');
+        const res=await embedWaDct(u8,f.type,vault);zeroize(vault);
+        const base=f.name.replace(/\.[^.]+$/,'')||'xevqor_wa';
+        triggerDownload(res.bytes,'image/jpeg',base+'_wa.jpg');
+        updateStatus('INJECTED WA-DCT ('+res.dims+') | Q68+1024PX: '+(res.q68Ok?'PASS':'WARN'),res.q68Ok?'#4dff88':'#ffbe4d');
+      }else{
+        const res=injectContainer(u8,vault);zeroize(vault);
+        triggerDownload(res.bytes,f.type||'application/octet-stream','stego_'+f.name);
+        updateStatus('INJECTED VIA '+res.method,'#4dff88');
+      }
+      return;
+    }
+    if(mode==='extract'){
+      // PATCH-EXTRACT-DUAL: slot flags decide, not the dropdown
+      const pass=$('passphrase').value;
+      const priv=$('recipientPrivKey').value.trim();
+      if(!pass&&!priv)return updateStatus('ENTER PASSKEY OR PRIVATE KEY','#ff6b6b');
+      updateStatus('SCANNING CARRIER...','#e8ebf2');
+      let found=extractContainer(u8);
+      if(!found&&f.type.startsWith('image/'))found=await extractWaDct(u8,f.type);
+      if(!found)return updateStatus('NO HIDDEN VAULT FOUND','#ff6b6b');
+      const v=unpackVault(found.vault);
+      let opened=null,slotUsed=1;
+      if(v.s2){try{opened=await openSlot(v.s2,pass||null,priv||null,AAD_S2);slotUsed=2;}catch(e){const m=String(e&&e.message||'');if(e.name!=='OperationError'&&!/REQUIRED|CORRUPT SLOT/.test(m))throw e;}}
+      if(!opened)opened=await openSlot(v.s1,pass||null,priv||null,AAD_S1);
+      if(opened.meta.t==='file'){
+        triggerDownload(opened.data,opened.meta.mime||'application/octet-stream',opened.meta.name||'extracted.bin');
+        zeroize(opened.data);
+        updateStatus('EXTRACTED FILE ('+found.method+')','#4dff88');
+      }else{
+        const txt=td.decode(opened.data);zeroize(opened.data);
+        $('payloadArea').classList.remove('hidden');$('payloadType').value='text';updatePayloadUI();
+        $('payloadText').value=txt;$('copyBtn').classList.remove('hidden');
+        updateStatus('EXTRACTED SLOT '+slotUsed+' ('+found.method+')','#4dff88');
+      }
+    }
+  }catch(err){updateStatus('ERROR: '+(err.message||'OPERATION FAILED'),'#ff6b6b');}finally{busy=false;$('execBtn').disabled=false;}
+}
+const ACTIONS={switchMode,updatePayloadUI,onFile,toggleAdv,togglePass,updateVaultUI,genX25519,process,copyOut,wipeSystem};
+function runAttr(el,attr){
+  const raw=el.getAttribute(attr);if(!raw)return;
+  const m=raw.match(/^([a-zA-Z0-9_]+)\((.*)\)$/);if(!m||!ACTIONS[m[1]])return;
+  const args=m[2]?m[2].split(',').map(s=>s.trim().replace(/^['"]|['"]$/g,'')):[];
+  ACTIONS[m[1]](...args);
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-click]');if(el)runAttr(el,'data-click');});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-change]');if(el)runAttr(el,'data-change');});
+</script>
+</body>
+</html>
