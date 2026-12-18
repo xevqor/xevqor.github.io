@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ca8VMsfrqRvkQFv9guxd1lsxqzfphlkWiR/twh2fjKA='; style-src 'sha256-eSNgeBkCmxQHIezoVJW4Hqe/1PiDyCesZtbGJm3UzBA='; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>XEVQOR // KEYPASS — Deterministic Client-Side Password & Key Generator</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<style>
+    :root {
+        --platinum: #b8c7d9;
+        --silver: #9aaebf;
+        --ice: #c8d8e8;
+        --bg: #000000;
+        --card: #0d0d0f;
+        --border: #222222;
+        --text-dim: #8a9aa8;
+        --alert: #ff6b6b;
+        --ok: #6bcf9f;
+        --warn: #f5b041;
+        color-scheme: dark;
+    }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #000000; font-family: 'Montserrat', 'Courier New', monospace; display: flex; align-items: center; justify-content: center; color: #ddd; padding: 15px; box-sizing: border-box; }
+    .noscript { color: var(--alert); font-size: 12px; text-align: center; padding: 20px; }
+
+    .vault {
+        width: 100%; max-width: 500px; background: var(--card); padding: 20px 22px;
+        border-radius: 1.8rem; border: 1px solid var(--border);
+        box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(255,255,255,0.02);
+        display: flex; flex-direction: column; position: relative;
+    }
+
+    .header-ambient { width: 100%; height: 2px; margin-bottom: 14px; background: linear-gradient(90deg, transparent, var(--platinum), var(--ice), var(--platinum), transparent); box-shadow: 0 0 8px rgba(184,199,217,0.4); }
+    h2 { margin: 0; font-weight: 400; letter-spacing: 5px; color: var(--ice); font-size: 1.3rem; text-align: center; text-transform: uppercase; text-shadow: 0 0 4px rgba(200,216,232,0.3); }
+    #xevqorClock { text-align: center; font-size: 9px; color: var(--text-dim); letter-spacing: 1px; margin-top: 6px; font-weight: bold; text-transform: uppercase; }
+
+    .main-area { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .input-box { display: flex; flex-direction: column; gap: 4px; position: relative; }
+    .input-box label { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; font-weight: bold; padding-left: 5px; display: flex; justify-content: space-between; }
+
+    input { width: 100%; background: #000000; border: 1px solid var(--border); color: var(--ice); padding: 10px 12px; border-radius: 2rem; font-size: 13px; outline: none; box-sizing: border-box; transition: 0.2s; font-family: 'Montserrat', monospace; }
+    input:focus { border-color: var(--platinum); box-shadow: 0 0 12px rgba(184,199,217,0.2); }
+    .pass-input { padding-right: 48px; }
+    /* 16px on touch devices stops iOS from auto-zooming on focus (zoom stays enabled for accessibility) */
+    @media (pointer: coarse) { input { font-size: 16px; } }
+
+    .eye-btn { position: absolute; right: 6px; bottom: 0; width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 0; border-radius: 50%; outline: none; }
+    .eye-btn:hover { background: none; color: var(--platinum); }
+    @media (pointer: coarse) { .eye-btn { height: 44px; } }
+
+    #bk-meter { display: flex; align-items: center; gap: 10px; padding: 0 6px; margin: 1px 0; }
+    .bk-track { flex: 1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+    #bk-bar { height: 100%; width: 0%; background: var(--alert); transition: width 0.2s, background 0.2s; }
+    #bk-txt { font-size: 9px; letter-spacing: 1px; color: var(--text-dim); font-weight: bold; text-transform: uppercase; white-space: nowrap; }
+
+    .dual-results { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 4px; }
+    .kf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kf-btn {
+        width: 100%; padding: 9px 10px; background: #000000; border: 1px solid var(--border);
+        color: var(--silver); border-radius: 2rem; font-size: 9px; letter-spacing: 1.5px;
+        cursor: pointer; text-transform: uppercase; font-weight: bold; transition: 0.2s;
+        outline: none; font-family: 'Montserrat', monospace;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kf-btn:hover:not(:disabled) { border-color: var(--platinum); color: var(--ice); background: #111418; }
+    .kf-btn.linked { border-color: var(--ok); color: var(--ok); background: rgba(107,207,159,0.06); }
+    .kf-btn.dragover { border-color: var(--ice); color: var(--ice); background: rgba(200,216,232,0.08); }
+    .kf-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .sr-file { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -9999px; }
+
+    .res-card {
+        background: #000000; border: 1px solid var(--border); padding: 10px 14px; border-radius: 1.2rem;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .res-content { flex: 1; text-align: left; overflow: hidden; }
+    .res-label { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: block; }
+    .res-out { color: var(--platinum); font-size: 0.85rem; letter-spacing: 1px; word-break: break-all; font-weight: bold; min-height: 20px; }
+
+    .card-btns { display: flex; align-items: center; gap: 5px; }
+    .mini-eye { background: #0d0d0f; border: 1px solid var(--border); color: var(--text-dim); width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; padding: 0; }
+    .mini-eye:hover { border-color: var(--platinum); color: var(--platinum); }
+
+    .mini-copy {
+        background: #0d0d0f; border: 1px solid var(--border); color: var(--silver);
+        padding: 8px; border-radius: 2rem; cursor: pointer; font-size: 9px;
+        transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        min-width: 45px; height: 35px; text-transform: uppercase; font-weight: bold;
+    }
+    .mini-copy:hover { border-color: var(--platinum); color: var(--platinum); background: #111418; }
+    .mini-copy:active { transform: scale(0.9); }
+
+    button.action-btn { width: 100%; padding: 12px; background: #0d0d0f; border-radius: 2rem; font-weight: 600; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: 0.2s ease; font-size: 10px; outline: none; border: 1px solid rgba(184,199,217,0.4); margin-top: 2px; }
+
+    .btn-gen { border-color: var(--platinum); color: var(--platinum); }
+    .btn-wipe { border-color: #7a5a5a; color: var(--alert); }
+
+    button:hover { background: #111418; color: #fff; }
+    .btn-gen:hover { box-shadow: 0 0 14px rgba(184,199,217,0.3); background: rgba(184,199,217,0.1); }
+    .btn-wipe:hover { box-shadow: 0 0 12px rgba(255,107,107,0.2); background: rgba(255,107,107,0.1); }
+    button:disabled { opacity: 0.5; cursor: progress; }
+
+    .drawer-toggle { width: 100%; padding: 8px; background: #08090b; border: 1px dashed #2a323d; color: var(--silver); border-radius: 1.2rem; font-size: 9px; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; font-weight: bold; transition: 0.2s; outline: none; }
+    .drawer-toggle:hover { border-color: var(--platinum); color: var(--ice); }
+    .x-drawer { display: none; flex-direction: column; gap: 8px; padding-top: 2px; }
+    .x-drawer.open { display: flex; }
+
+    .footer-status { font-size: 9px; color: var(--text-dim); margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-top: 1px solid #1a1e22; padding-top: 10px; letter-spacing: 2px; text-transform: uppercase; }
+    #status { font-weight: bold; color: var(--platinum); margin-left: auto; text-align: right; }
+
+    .clip-shadow { position: fixed; opacity: 0; left: -9999px; top: 0; font-size: 16px; }
+
+    /* keyboard focus must be visible (outline was removed above for mouse users) */
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+</style>
+<!-- XEVQOR-SEO-START -->
+<meta name="description" content="Stateless, zero-backend deterministic password and cryptographic key generator running 100% in browser memory with Web Crypto API and strict CSP isolation.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<link rel="canonical" href="https://xevqor.org/keypass/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XEVQOR">
+<meta property="og:title" content="XEVQOR // KEYPASS — Deterministic Client-Side Password & Key Generator">
+<meta property="og:description" content="Stateless, zero-backend deterministic password and cryptographic key generator running 100% in browser memory with Web Crypto API and strict CSP isolation.">
+<meta property="og:url" content="https://xevqor.org/keypass/">
+<meta property="og:image" content="https://xevqor.org/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XEVQOR // KEYPASS — Deterministic Client-Side Password & Key Generator">
+<meta name="twitter:description" content="Stateless, zero-backend deterministic password and cryptographic key generator running 100% in browser memory with Web Crypto API and strict CSP isolation.">
+<meta name="twitter:image" content="https://xevqor.org/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://xevqor.org/#website",
+      "url": "https://xevqor.org/",
+      "name": "XEVQOR"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://xevqor.org/keypass/#app",
+      "name": "XEVQOR // KEYPASS",
+      "url": "https://xevqor.org/keypass/",
+      "applicationCategory": "SecurityApplication",
+      "applicationSubCategory": "Cryptographic Key & Password Derivation",
+      "operatingSystem": "Any (Web Browser)",
+      "description": "Stateless, zero-backend deterministic password and cryptographic key generator running 100% in browser memory with Web Crypto API and strict CSP isolation.",
+      "featureList": [
+        "Stateless deterministic key derivation",
+        "Web Crypto PBKDF2-HMAC-SHA512 stretching with per-slot HKDF-SHA512 expansion",
+        "Zero network transmission (connect-src 'none')"
+      ],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isPartOf": {
+        "@id": "https://xevqor.org/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "XEVQOR",
+          "item": "https://xevqor.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "KEYPASS",
+          "item": "https://xevqor.org/keypass/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- XEVQOR-SEO-END -->
+</head>
+<body>
+<noscript><p class="noscript">JavaScript is required: all key derivation runs locally in your browser.</p></noscript>
+
+<div class="vault">
+    <div class="header-ambient"></div>
+    <h2>XEVQOR KEYPASS</h2>
+    <div id="xevqorClock">SYNCING...</div>
+
+    <div class="main-area">
+        <div class="input-box">
+            <label for="m1">XEVQOR Brain Key</label>
+            <input type="password" id="m1" class="pass-input" placeholder="ENTER PRIMARY KEY" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore>
+            <button type="button" class="eye-btn" data-act="toggle" data-t="m1" aria-label="Show or hide brain key" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+        </div>
+
+        <div class="input-box">
+            <label for="m2">Confirm Brain Key</label>
+            <input type="password" id="m2" class="pass-input" placeholder="VERIFY PRIMARY KEY" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore>
+            <button type="button" class="eye-btn" data-act="toggle" data-t="m2" aria-label="Show or hide confirmation key" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+        </div>
+
+        <div id="bk-meter" title="Upper-bound estimate: assumes random characters. Words, phrases and patterns are weaker than shown.">
+            <div class="bk-track"><div id="bk-bar"></div></div>
+            <div id="bk-txt">ENTROPY: 0 BITS</div>
+        </div>
+
+        <div class="kf-row">
+            <input type="file" id="kfInput" class="sr-file" tabindex="-1" aria-label="Select optional keyfile">
+            <button type="button" id="btnKfLink" class="kf-btn" data-act="kfLink" title="Optional keyfile: can replace or combine with Brain Key">+ LINK KEYFILE</button>
+            <button type="button" id="btnKfMint" class="kf-btn" data-act="kfMint" title="Mint and download a 4KB CSPRNG keyfile">MINT 4KB KEYFILE</button>
+        </div>
+
+        <div class="two-col">
+            <div class="input-box">
+                <label for="label1">Identity Label</label>
+                <input type="text" id="label1" placeholder="NAME" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore>
+            </div>
+            <div class="input-box">
+                <label for="label2">Confirm Label</label>
+                <input type="text" id="label2" placeholder="VERIFY" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore>
+            </div>
+        </div>
+
+        <div class="dual-results">
+            <div class="res-card">
+                <div class="res-content">
+                    <span class="res-label">A: Alphanumeric (28 Chars)</span>
+                    <div id="outA" class="res-out">LOCKED</div>
+                </div>
+                <button type="button" class="mini-copy" data-act="copy" data-t="outA" data-label="COPY" aria-label="Copy alphanumeric password">COPY</button>
+            </div>
+            <div class="res-card">
+                <div class="res-content">
+                    <span class="res-label">B: Mixed Symbol (28 Chars)</span>
+                    <div id="outB" class="res-out">LOCKED</div>
+                </div>
+                <button type="button" class="mini-copy" data-act="copy" data-t="outB" data-label="COPY" aria-label="Copy mixed-symbol password">COPY</button>
+            </div>
+        </div>
+
+        <button type="button" id="xDrawerBtn" class="drawer-toggle" data-act="drawer" aria-expanded="false" aria-controls="xDrawer">+X25519 / PIN / PEPPER</button>
+        <div id="xDrawer" class="x-drawer">
+            <div class="input-box">
+                <label for="pepper"><span>Secret Pepper</span><span>OPTIONAL 3FA</span></label>
+                <input type="password" id="pepper" class="pass-input" placeholder="BLANK = PURE STATELESS" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore>
+                <button type="button" class="eye-btn" data-act="toggle" data-t="pepper" aria-label="Show or hide pepper" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            </div>
+            <div class="input-box">
+                <label for="pepper2"><span>Confirm Pepper</span><span>BLANK IF NONE</span></label>
+                <input type="password" id="pepper2" class="pass-input" placeholder="VERIFY PEPPER" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore>
+                <button type="button" class="eye-btn" data-act="toggle" data-t="pepper2" aria-label="Show or hide pepper confirmation" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            </div>
+            <div class="res-card">
+                <div class="res-content"><span class="res-label">C1: X25519 Public Key</span><div id="outPub" class="res-out">LOCKED</div></div>
+                <button type="button" class="mini-copy" data-act="copy" data-t="outPub" data-label="COPY" aria-label="Copy X25519 public key">COPY</button>
+            </div>
+            <div class="res-card">
+                <div class="res-content"><span class="res-label">C2: X25519 Secret Key</span><div id="outPriv" class="res-out">LOCKED</div></div>
+                <div class="card-btns">
+                    <button type="button" class="mini-eye" data-act="mask" data-t="outPriv" aria-label="Show or hide X25519 secret key" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+                    <button type="button" class="mini-copy" data-act="copy" data-t="outPriv" data-label="COPY" aria-label="Copy X25519 secret key">COPY</button>
+                </div>
+            </div>
+            <div class="res-card">
+                <div class="res-content"><span class="res-label">D: 6-Digit PIN</span><div id="outPin" class="res-out">LOCKED</div></div>
+                <div class="card-btns">
+                    <button type="button" class="mini-eye" data-act="mask" data-t="outPin" aria-label="Show or hide PIN" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+                    <button type="button" class="mini-copy" data-act="copy" data-t="outPin" data-label="COPY" aria-label="Copy PIN">COPY</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" id="btnGen" class="action-btn btn-gen" data-act="generate">GENERATE DUAL KEY</button>
+        <button type="button" class="action-btn btn-wipe" data-act="wipe">WIPE MEMORY</button>
+    </div>
+
+    <div class="footer-status">
+        <span>XEVQOR // ZERO-BACKEND</span>
+        <span id="status" role="status" aria-live="polite">STANDBY</span>
+    </div>
+</div>
+
+<script>
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+    const RED = "#ff6b6b", GREEN = "#6bcf9f", AMBER = "#f5b041", PLAT = "#b8c7d9";
+
+    const EYE_OPEN = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    const EYE_SHUT = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+
+    // <core>
+    // ---- Key derivation. Changing ANY constant or step in this block changes every generated secret. ----
+    const enc = new TextEncoder();
+    const KDF_ITERATIONS = 3000000;   // PBKDF2-HMAC-SHA-512: one 64-byte block, so the defender never pays more than the attacker
+    const ALPHA_A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const ALPHA_B = ALPHA_A + "!@#$%^&*()_+-=[]{}|;:,.<>?";
+    const PW_LEN = 28;
+    const CLASS_SPAN = 12;            // every required character class appears within the first 12 chars, so a site's
+                                      // length limit can truncate from the right (down to 12) and rules still hold
+    const PKCS8_X25519 = Uint8Array.of(0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20);
+    const HKDF_SALT = enc.encode("xevqor.keypass.hkdf");
+
+    const normLabel = (s) => s.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+
+    // Length-prefixed concatenation: ("ab","c") and ("a","bc") can never produce the same bytes.
+    function frame(parts) {
+        let n = 0;
+        for (const p of parts) n += 4 + p.length;
+        const out = new Uint8Array(n), dv = new DataView(out.buffer);
+        let o = 0;
+        for (const p of parts) { dv.setUint32(o, p.length, false); out.set(p, o + 4); o += 4 + p.length; }
+        return out;
+    }
+    const u32 = (n) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, false); return b; };
+
+    // One expensive step: brain key + pepper [+ optional 64-byte keyfile SHA-512] with label as salt -> 512-bit master -> HKDF key.
+    async function deriveMaster(k1, l1, pep, kf = null, iterations = KDF_ITERATIONS) {
+        const kb = enc.encode(k1), pb = enc.encode(pep);
+        const secret = kf
+            ? frame([enc.encode("xevqor.keypass.v2"), kb, pb, kf])
+            : frame([kb, pb]);
+        kb.fill(0); pb.fill(0);
+        try {
+            const salt = frame([enc.encode(kf ? "xevqor.keypass.master.v2" : "xevqor.keypass.master"), enc.encode(l1)]);
+            const pk = await crypto.subtle.importKey("raw", secret, "PBKDF2", false, ["deriveBits"]);
+            const master = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt, iterations }, pk, 512));
+            try { return await crypto.subtle.importKey("raw", master, "HKDF", false, ["deriveBits"]); }
+            finally { master.fill(0); }
+        } finally {
+            secret.fill(0);
+        }
+    }
+
+    // Every slot is an independent, domain-separated HKDF-SHA-512 stream of the master.
+    const hkdf = (hk, name, counter, bits) => crypto.subtle.deriveBits(
+        { name: "HKDF", hash: "SHA-512", salt: HKDF_SALT, info: frame([enc.encode("xevqor.keypass/" + name), u32(counter)]) }, hk, bits);
+
+    function sample(bytes, alphabet) {
+        const n = alphabet.length, limit = 256 - (256 % n);   // rejection sampling: no modulo bias
+        let out = "";
+        for (let i = 0; i < bytes.length && out.length < PW_LEN; i++) {
+            if (bytes[i] < limit) out += alphabet[bytes[i] % n];
+        }
+        return out;
+    }
+
+    function hasAllClasses(s, symbols) {
+        const h = s.slice(0, CLASS_SPAN);
+        return /[a-z]/.test(h) && /[A-Z]/.test(h) && /[0-9]/.test(h) && (!symbols || /[^A-Za-z0-9]/.test(h));
+    }
+
+    // Uniform over all valid strings: draw a fresh candidate (next counter) until it satisfies the class rule.
+    async function password(hk, slot, alphabet, symbols) {
+        for (let c = 0; c < 64; c++) {
+            const b = new Uint8Array(await hkdf(hk, slot, c, 1024));
+            const s = sample(b, alphabet);
+            b.fill(0);
+            if (s.length === PW_LEN && hasAllClasses(s, symbols)) return s;
+        }
+        throw new Error(slot + " exhausted");
+    }
+    const slotA = (hk) => password(hk, "slot-a", ALPHA_A, false);   // letters + digits only, for sites that reject symbols
+    const slotB = (hk) => password(hk, "slot-b", ALPHA_B, true);    // full set incl. symbols
+
+    async function slotX(hk) {
+        const seed = new Uint8Array(await hkdf(hk, "x25519", 0, 256));
+        const pkcs8 = new Uint8Array(48);
+        pkcs8.set(PKCS8_X25519, 0);
+        pkcs8.set(seed, 16);
+        seed.fill(0);
+        try {
+            const sk = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "X25519" }, true, ["deriveBits"]);
+            const jwk = await crypto.subtle.exportKey("jwk", sk);
+            return { pub: "xqrpk1_" + jwk.x, priv: "xqrsk1_" + jwk.d };
+        } finally {
+            pkcs8.fill(0);
+        }
+    }
+
+    // Skips trivially guessable PINs (<=2 distinct digits, or a straight ascending/descending run such as 123456).
+    function weakPin(p) {
+        if (new Set(p).size <= 2) return true;
+        let up = true, down = true;
+        for (let i = 1; i < 6; i++) {
+            const d = (+p[i] - +p[i - 1] + 10) % 10;
+            if (d !== 1) up = false;
+            if (d !== 9) down = false;
+        }
+        return up || down;
+    }
+
+    async function slotPin(hk) {
+        for (let c = 0; c < 16; c++) {
+            const bits = await hkdf(hk, "pin6", c, 256), dv = new DataView(bits);
+            try {
+                for (let i = 0; i <= 28; i += 4) {
+                    const v = dv.getUint32(i, false);
+                    if (v >= 4294000000) continue;                       // 4294·10^6 → no modulo bias
+                    const pin = String(v % 1000000).padStart(6, "0");
+                    if (!weakPin(pin)) return pin;
+                }
+            } finally {
+                new Uint8Array(bits).fill(0);
+            }
+        }
+        throw new Error("pin exhausted");
+    }
+    // </core>
+
+    const IDLE_MS = 180000;
+    const CLIP_MS = 45000;
+    const OUT_IDS = ["outA", "outB", "outPub", "outPriv", "outPin"];
+    const MASKED = { outPriv: 28, outPin: 6 };
+    const FIELD_IDS = ["m1", "m2", "label1", "label2", "pepper", "pepper2"];
+
+    const MAX_KF_BYTES = 64 * 1024 * 1024;
+    const vault = Object.create(null);   // generated secrets live here, not in DOM attributes
+    const revealed = new Set();
+
+    let kfDigest = null;     // 64-byte SHA-512 digest of active keyfile in RAM
+    let kfName = "";
+    let kfFp = "";
+    let kfTok = 0;           // bumped by WIPE / unlink / a newer load: an in-flight keyfile read must not link afterwards
+    let lastMintFp = "";     // fingerprint of the last minted keyfile (non-secret), used to confirm the saved copy
+    let gen = 0;             // run token: bumped by wipe / input change so stale runs are discarded
+    let busy = false;
+    let lastAct = Date.now();
+    let idleTimer = null, clipTimer = null, statusTimer = null, clockTimer = null;
+    let clipPending = false;
+    const btnTimers = new WeakMap();
+
+    // ------------------------------------------------------------------ status / render
+    function updateStatus(msg, color, resetMs) {
+        clearTimeout(statusTimer);
+        const s = $("status");
+        s.textContent = msg;
+        s.style.color = color || PLAT;
+        if (resetMs) statusTimer = setTimeout(() => updateStatus("READY"), resetMs);
+    }
+
+    function setEye(btn, shut) {
+        btn.querySelector("svg").innerHTML = shut ? EYE_SHUT : EYE_OPEN;
+        btn.setAttribute("aria-pressed", String(shut));
+    }
+
+    function render(id) {
+        const el = $(id), v = vault[id];
+        if (v === undefined) el.textContent = "LOCKED";
+        else if (MASKED[id] && !revealed.has(id)) el.textContent = "•".repeat(MASKED[id]);
+        else el.textContent = v;
+    }
+
+    function setBusy(b) {
+        busy = b;
+        const g = $("btnGen");
+        g.disabled = b;
+        g.setAttribute("aria-busy", String(b));
+    }
+
+    // Drops every generated value and cancels any run in flight. Returns true if something was showing.
+    function lockOutputs() {
+        gen++;
+        setBusy(false);
+        let had = false;
+        for (const id of OUT_IDS) {
+            if (vault[id] !== undefined) had = true;
+            delete vault[id];
+        }
+        revealed.clear();
+        OUT_IDS.forEach(render);
+        document.querySelectorAll('[data-act="mask"]').forEach((b) => setEye(b, false));
+        return had;
+    }
+
+    function hasSecrets() {
+        return !!($("m1").value || $("m2").value || $("pepper").value || $("pepper2").value || kfDigest) || OUT_IDS.some((id) => vault[id] !== undefined);
+    }
+
+    // ------------------------------------------------------------------ idle / clipboard
+    function resetIdleTimer() {
+        lastAct = Date.now();
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { if (hasSecrets()) clearAll(true); }, IDLE_MS);
+    }
+    ["input", "click", "keydown"].forEach((evt) => document.addEventListener(evt, resetIdleTimer, { passive: true }));
+
+    function armClipWipe() {
+        clearTimeout(clipTimer);
+        clipPending = true;
+        clipTimer = setTimeout(wipeClipboard, CLIP_MS);
+    }
+
+    // Overwrites the clipboard without reading it (readText() raises a permission prompt in Chrome and a
+    // paste bubble in Safari). If the browser refuses because the page is unfocused, retry on next focus.
+    async function wipeClipboard() {
+        if (!clipPending) return;
+        clearTimeout(clipTimer);
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText("");
+                clipPending = false;
+            }
+        } catch (e) { /* retried from focus / visibilitychange */ }
+    }
+
+    function legacyCopy(t) {
+        const d = document.createElement("textarea");
+        d.value = t;
+        d.readOnly = true;
+        d.className = "clip-shadow";
+        document.body.appendChild(d);
+        d.focus();
+        d.select();
+        d.setSelectionRange(0, t.length);
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        d.value = "";
+        d.remove();
+        return ok;
+    }
+
+    async function copy(btn) {
+        const t = vault[btn.dataset.t];
+        if (!t) return;
+        let ok = false;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(t);
+                ok = true;
+            }
+        } catch (e) { ok = false; }
+        if (!ok) ok = legacyCopy(t);
+        if (!ok) { updateStatus("COPY BLOCKED", RED); return; }
+        armClipWipe();
+        clearTimeout(btnTimers.get(btn));
+        btn.textContent = "DONE!";
+        btn.style.color = GREEN;
+        updateStatus("COPIED (45S WIPE)", "#fff", 1500);
+        btnTimers.set(btn, setTimeout(() => { btn.textContent = btn.dataset.label; btn.style.color = ""; }, 1500));
+    }
+
+    // ------------------------------------------------------------------ keyfile
+    function syncKeyfileUI() {
+        const linkBtn = $("btnKfLink"), mintBtn = $("btnKfMint");
+        if (!linkBtn || !mintBtn) return;
+        if (kfDigest) {
+            linkBtn.classList.add("linked");
+            linkBtn.textContent = "KEYFILE · " + kfFp + " ×";
+            linkBtn.title = "Linked: " + kfName + " (SHA-256 prefix: " + kfFp + ") — Click to unlink";
+            mintBtn.disabled = true;
+            mintBtn.title = "Unlink active keyfile first before minting a new one";
+        } else {
+            linkBtn.classList.remove("linked");
+            linkBtn.textContent = "+ LINK KEYFILE";
+            linkBtn.title = "Optional keyfile: can replace or combine with Brain Key";
+            mintBtn.disabled = false;
+            mintBtn.title = "Mint and download a 4KB CSPRNG keyfile";
+        }
+    }
+
+    function unlinkKeyfile(silent) {
+        kfTok++;
+        if (kfDigest) { kfDigest.fill(0); kfDigest = null; }
+        kfName = "";
+        kfFp = "";
+        const inp = $("kfInput");
+        if (inp) inp.value = "";
+        syncKeyfileUI();
+        updateEntropyMeter();
+        if (!silent) {
+            lockOutputs();
+            updateStatus("KEYFILE UNLINKED", AMBER, 1500);
+        }
+    }
+
+    // 16-bit fingerprint: enough to recognise a file, too short to act as a cheap offline oracle for guessing its content
+    const fp16 = (d256) => Array.from(d256.slice(0, 2), (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    async function loadKeyfile(file) {
+        if (!file) return;
+        const tok = ++kfTok;   // a newer load, WIPE or unlink cancels this one
+        const inp = $("kfInput");
+        if (file.size === 0) { inp.value = ""; updateStatus("EMPTY KEYFILE REJECTED", RED); return; }
+        if (file.size > MAX_KF_BYTES) { inp.value = ""; updateStatus("KEYFILE TOO LARGE (MAX 64MB)", RED); return; }
+        let raw = null, d512 = null, d256 = null;
+        try {
+            raw = new Uint8Array(await file.arrayBuffer());
+            d512 = new Uint8Array(await crypto.subtle.digest("SHA-512", raw));
+            d256 = new Uint8Array(await crypto.subtle.digest("SHA-256", raw));
+            if (tok !== kfTok) return;   // wiped or replaced while reading: discard
+            const fp = fp16(d256);
+            if (kfDigest) kfDigest.fill(0);
+            kfDigest = d512;
+            d512 = null;
+            kfName = file.name || "keyfile";
+            kfFp = fp;
+            inp.value = "";
+            lockOutputs();
+            syncKeyfileUI();
+            updateEntropyMeter();
+            resetIdleTimer();
+            if (lastMintFp && fp === lastMintFp) {
+                lastMintFp = "";
+                updateStatus("KEYFILE VERIFIED · MATCHES MINTED · " + fp, GREEN, 3500);
+            } else if (file.size < 32) {
+                updateStatus("TINY KEYFILE (<32B) · " + fp, AMBER, 3000);
+            } else {
+                updateStatus("KEYFILE LINKED · " + fp, GREEN, 1800);
+            }
+        } catch (e) {
+            if (tok === kfTok) updateStatus("KEYFILE READ ERROR", RED);
+        } finally {
+            if (raw) raw.fill(0);
+            if (d256) d256.fill(0);
+            if (d512) d512.fill(0);
+        }
+    }
+
+    async function mintKeyfile() {
+        if (kfDigest) return;
+        const tok = ++kfTok;
+        const raw = crypto.getRandomValues(new Uint8Array(4096));
+        let d512 = null, d256 = null;
+        try {
+            d512 = new Uint8Array(await crypto.subtle.digest("SHA-512", raw));
+            d256 = new Uint8Array(await crypto.subtle.digest("SHA-256", raw));
+            if (tok !== kfTok) return;   // wiped meanwhile: nothing is downloaded or linked
+            const fp = fp16(d256);
+            const fname = "xevqor-keyfile-" + fp.toLowerCase() + ".key";
+            const blob = new Blob([raw], { type: "application/octet-stream" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fname;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            kfDigest = d512;
+            d512 = null;
+            kfName = fname;
+            kfFp = fp;
+            lastMintFp = fp;
+            lockOutputs();
+            syncKeyfileUI();
+            updateEntropyMeter();
+            resetIdleTimer();
+            // the browser cannot tell us whether the download was really saved: say so, and offer a check (re-link the file)
+            updateStatus("MINTED " + fp + " · SAVE 2 COPIES · LOSS = PERMANENT", AMBER, 9000);
+        } finally {
+            raw.fill(0);
+            if (d256) d256.fill(0);
+            if (d512) d512.fill(0);
+        }
+    }
+
+    // ------------------------------------------------------------------ wipe
+    function clearAll(isAuto) {
+        lockOutputs();
+        lastMintFp = "";
+        unlinkKeyfile(true);
+        FIELD_IDS.forEach((id) => {
+            const el = $(id);
+            el.value = "";
+            if (id !== "label1" && id !== "label2") el.type = "password";
+        });
+        document.querySelectorAll('[data-act="toggle"]').forEach((b) => setEye(b, false));
+        updateEntropyMeter();
+        $("xDrawer").classList.remove("open");
+        syncDrawerLabel(false);
+        wipeClipboard();
+        updateStatus(isAuto ? "AUTO-WIPED (IDLE)" : "WIPED", RED, 1500);
+    }
+
+    // ------------------------------------------------------------------ clock (minute resolution, paused when hidden)
+    function updateClock() {
+        const now = new Date();
+        const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        let h = now.getHours();
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        $("xevqorClock").textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} | ${h}:${m} ${ampm}`;
+    }
+    function tickClock() {
+        clearTimeout(clockTimer);
+        updateClock();
+        clockTimer = setTimeout(tickClock, 60000 - (Date.now() % 60000) + 50);
+    }
+
+    // ------------------------------------------------------------------ UI toggles
+    function toggle(btn) {
+        const p = $(btn.dataset.t);
+        const show = p.type === "password";
+        p.type = show ? "text" : "password";
+        setEye(btn, show);
+    }
+
+    function toggleMask(btn) {
+        const id = btn.dataset.t;
+        if (vault[id] === undefined) return;
+        const show = !revealed.has(id);
+        if (show) revealed.add(id); else revealed.delete(id);
+        render(id);
+        setEye(btn, show);
+    }
+
+    function syncDrawerLabel(open) {
+        const b = $("xDrawerBtn");
+        b.textContent = (open ? "-" : "+") + "X25519 / PIN / PEPPER" + ($("pepper").value ? " [PEPPER ON]" : "");
+        b.setAttribute("aria-expanded", String(open));
+    }
+
+    function setDrawer(open) {
+        $("xDrawer").classList.toggle("open", open);
+        syncDrawerLabel(open);
+    }
+
+    function toggleDrawer() { setDrawer(!$("xDrawer").classList.contains("open")); }
+
+    // ------------------------------------------------------------------ entropy meter (upper-bound heuristic)
+    const COMMON = new Set([
+        "password", "passw0rd", "p@ssw0rd", "password1", "password123", "123456", "1234567", "12345678", "123456789",
+        "1234567890", "000000", "111111", "123123", "qwerty", "qwertyuiop", "qwerty123", "asdfgh", "asdfghjkl", "zxcvbn", "abc123",
+        "letmein", "welcome", "admin", "login", "iloveyou", "monkey", "dragon", "master", "sunshine", "princess", "football",
+        "baseball", "shadow", "superman", "trustno", "secret", "changeme", "default", "test", "testing", "guest", "root",
+        "xevqor", "keypass", "brainkey", "passphrase", "masterkey"
+    ]);
+    const KB_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
+    function adjacent(a, b) {
+        const x = a.toLowerCase(), y = b.toLowerCase();
+        const dx = x.codePointAt(0) - y.codePointAt(0);
+        if (dx === 1 || dx === -1) return true;
+        for (const r of KB_ROWS) {
+            const i = r.indexOf(x), j = r.indexOf(y);
+            if (i >= 0 && j >= 0 && Math.abs(i - j) === 1) return true;
+        }
+        return false;
+    }
+
+    function estimateBits(v) {
+        const cps = Array.from(v);
+        const n = cps.length;
+        if (!n) return 0;
+        const pool = (/[a-z]/.test(v) ? 26 : 0) + (/[A-Z]/.test(v) ? 26 : 0) + (/[0-9]/.test(v) ? 10 : 0)
+            + (/[ -\/:-@\[-`{-~]/.test(v) ? 33 : 0) + (/[^\x00-\x7f]/.test(v) ? 64 : 0);
+        // repeated characters add nothing; runs like abc / 321 / qwe count at a quarter
+        let eff = 0, streak = 0;
+        for (let i = 0; i < n; i++) {
+            if (i > 0 && cps[i] === cps[i - 1]) { streak = 0; continue; }
+            if (i > 0 && adjacent(cps[i - 1], cps[i])) { streak++; eff += streak >= 2 ? 0.25 : 1; }
+            else { streak = 0; eff += 1; }
+        }
+        const div = new Set(cps).size / n;
+        let bits = eff * Math.log2(Math.max(pool, 2)) * (0.4 + 0.6 * div);
+        const low = v.toLowerCase();
+        if (COMMON.has(low) || COMMON.has(low.replace(/[^a-z]/g, ""))) bits = Math.min(bits, 18);
+        return Math.round(Math.min(bits, 128));
+    }
+
+    function updateEntropyMeter() {
+        const v = $("m1").value || "";
+        const bar = $("bk-bar"), txt = $("bk-txt");
+        if (!v.length && !kfDigest) {
+            bar.style.width = "0%";
+            bar.style.background = RED;
+            txt.style.color = "";
+            txt.textContent = "ENTROPY: 0 BITS";
+            return;
+        }
+        if (!v.length && kfDigest) {
+            bar.style.width = "100%";
+            bar.style.background = PLAT;
+            txt.style.color = PLAT;
+            txt.textContent = "KEYFILE ONLY · FILE MUST BE SECRET";
+            return;
+        }
+        const bits = estimateBits(v);
+        bar.style.width = Math.min(100, bits) + "%";
+        let color, label;
+        if (bits < 50) { color = RED; label = "WEAK"; }
+        else if (bits < 80) { color = AMBER; label = "MODERATE"; }
+        else { color = GREEN; label = "STRONG"; }
+        bar.style.background = color;
+        txt.style.color = color;
+        txt.textContent = label + " · ≤" + bits + " BITS" + (kfDigest ? " + KEYFILE" : "");
+    }
+
+    // ------------------------------------------------------------------ generate
+    async function generate() {
+        if (busy) return;
+        resetIdleTimer();
+        if (!(window.crypto && crypto.subtle)) { updateStatus("WEB CRYPTO UNAVAILABLE (NEEDS HTTPS)", RED); return; }
+
+        const k1 = $("m1").value.normalize("NFC");
+        const k2 = $("m2").value.normalize("NFC");
+        const l1 = normLabel($("label1").value);
+        const l2 = normLabel($("label2").value);
+        const pep = $("pepper").value.normalize("NFC");
+        const pep2 = $("pepper2").value.normalize("NFC");
+
+        const hasBrain = k1.length > 0 || k2.length > 0;
+        const hasKf = kfDigest !== null;
+
+        // Any failed validation also hides old outputs so a stale password can't be copied by mistake.
+        if (!l1 || !l2) { lockOutputs(); updateStatus("IDENTITY LABEL REQUIRED", RED); return; }
+        if (l1 !== l2) { lockOutputs(); updateStatus("LABELS MISMATCH", RED); return; }
+        if (!hasBrain && !hasKf) { lockOutputs(); updateStatus("BRAIN KEY OR KEYFILE REQUIRED", RED); return; }
+        if (k1 !== k2) { lockOutputs(); updateStatus("KEYS MISMATCH", RED); return; }
+        if (pep !== pep2) { lockOutputs(); setDrawer(true); updateStatus("PEPPER MISMATCH", RED); return; }
+
+        lockOutputs();
+        const my = ++gen;
+        setBusy(true);
+        updateStatus("MUTATING...", PLAT);
+
+        try {
+            const hk = await deriveMaster(k1, l1, pep, kfDigest);
+            const [rA, rB, rX, rP] = await Promise.allSettled([slotA(hk), slotB(hk), slotX(hk), slotPin(hk)]);
+            if (my !== gen) return;   // wiped or edited while running: discard
+
+            if (rA.status !== "fulfilled" || rB.status !== "fulfilled") { updateStatus("FATAL ERROR", RED); return; }
+            vault.outA = rA.value;
+            vault.outB = rB.value;
+            if (rX.status === "fulfilled") { vault.outPub = rX.value.pub; vault.outPriv = rX.value.priv; }
+            if (rP.status === "fulfilled") vault.outPin = rP.value;
+            OUT_IDS.forEach(render);
+
+            const weak = !hasKf && estimateBits(k1) < 50;
+            let modeLabel = "ALL 4 SLOTS REVEALED";
+            if (hasKf && k1 && pep) modeLabel = "HYBRID 3FA READY";
+            else if (hasKf && k1) modeLabel = "BRAIN + KEYFILE READY";
+            else if (hasKf && pep) modeLabel = "KEYFILE + PEPPER READY";
+            else if (hasKf) modeLabel = "KEYFILE + LABEL READY";
+            else if (pep) modeLabel = "4 SLOTS + PEPPER READY";
+
+            if (rX.status !== "fulfilled") updateStatus("A/B READY · X25519 UNSUPPORTED", AMBER);
+            else if (rP.status !== "fulfilled") updateStatus("A/B READY · PIN FAILED", AMBER);
+            else updateStatus(modeLabel + (weak ? " · WEAK BRAIN KEY" : ""), weak ? AMBER : GREEN);
+        } catch (e) {
+            if (my === gen) updateStatus("FATAL ERROR", RED);
+        } finally {
+            if (my === gen) setBusy(false);
+            resetIdleTimer();
+        }
+    }
+
+    // ------------------------------------------------------------------ wiring
+    // Explicit allow-list: markup can only trigger these functions (no lookup on window).
+    const ACTIONS = {
+        toggle: toggle,
+        mask: toggleMask,
+        copy: copy,
+        drawer: toggleDrawer,
+        kfLink: () => { if (kfDigest) unlinkKeyfile(false); else $("kfInput").click(); },
+        kfMint: mintKeyfile,
+        generate: generate,
+        wipe: () => clearAll(false)
+    };
+
+    $("kfInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) loadKeyfile(e.target.files[0]);
+    });
+
+    const kfBtnEl = $("btnKfLink");
+    kfBtnEl.addEventListener("dragover", (e) => { e.preventDefault(); kfBtnEl.classList.add("dragover"); });
+    kfBtnEl.addEventListener("dragleave", () => kfBtnEl.classList.remove("dragover"));
+    kfBtnEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        kfBtnEl.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadKeyfile(e.dataTransfer.files[0]);
+    });
+    // a file dropped anywhere else would make the browser navigate away from this page and lose its state
+    ["dragover", "drop"].forEach((evt) => document.addEventListener(evt, (e) => e.preventDefault()));
+    document.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-act]");
+        if (!t || t.disabled) return;
+        if (Object.prototype.hasOwnProperty.call(ACTIONS, t.dataset.act)) ACTIONS[t.dataset.act](t);
+    });
+
+    // Editing any input invalidates what is on screen (outputs belong to the inputs they were derived from).
+    FIELD_IDS.forEach((id) => $(id).addEventListener("input", () => {
+        const wasBusy = busy;
+        if (lockOutputs() || wasBusy) updateStatus("INPUT CHANGED · LOCKED", AMBER, 1500);
+        if (id === "m1") updateEntropyMeter();
+        if (id === "pepper") syncDrawerLabel($("xDrawer").classList.contains("open"));
+    }));
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+            generate();
+        }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { clearTimeout(clockTimer); return; }
+        tickClock();
+        // timers can be frozen while backgrounded: enforce the idle limit on return
+        if (hasSecrets() && Date.now() - lastAct > IDLE_MS) clearAll(true);
+        else wipeClipboard();
+    });
+    window.addEventListener("focus", wipeClipboard);
+    // back/forward cache would otherwise restore the page with secrets still in it
+    window.addEventListener("pageshow", (e) => { if (e.persisted) clearAll(true); });
+
+    syncDrawerLabel(false);
+    syncKeyfileUI();
+    updateEntropyMeter();
+    tickClock();
+</script>
+</body>
+</html>
